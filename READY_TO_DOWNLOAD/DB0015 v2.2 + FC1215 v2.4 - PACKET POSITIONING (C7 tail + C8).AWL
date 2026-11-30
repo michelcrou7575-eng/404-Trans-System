@@ -30,7 +30,10 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Length (HMI
 //v2.1 2026-11-30: + C8 turntable shadow measurement at the END (DBW202...DBX226.1):
 //B8.2 ON time + C4 length -> C8 speed, CW time that WOULD bring the packet front
 //C8_Gap_mm before the CW exit (C8_D_Exit_mm). C7 / C9 addresses unchanged.
-VERSION : 2.1
+//v2.2 2026-12-01: + C7 drawing from the TAIL (DBW228...DBX242.0): C7 speed measured
+//(B7.4 ON time vs C4 length), B7.4 -> finger 4 = 910 mm (280 + 3 x 210), tail
+//= speed x time + coast - 910, front = tail + length (both from finger 4).
+VERSION : 2.2
 
   STRUCT 
    Length_mm : INT ;	//Packet Length Used [mm] ("HOUSE_KEEPING DB".C4_Packet_Length_mm)
@@ -106,6 +109,17 @@ VERSION : 2.1
    C8_On_Run_ms : INT ;	//C8: Running B8.2 ON Time [mS] - Internal (DBW224)
    C8_FP_On : BOOL ;	//C8: Edge Memory (DBX226.0)
    C8_FP_In : BOOL ;	//C8: Edge Memory (DBX226.1)
+   C7_B74_F4_mm : INT  := 910;	//C7 SET: B7.4 to Finger 4 Centre Along the Belt [mm] (280 + 3 x 210) (DBW228)
+   C7_Coast_mm : INT ;	//C7 SET: Extra Travel After the Stop (VFD Ramp) [mm] - Adjust by Eye (DBW230)
+   C7_On_ms : INT ;	//C7: B7.4 ON Time of This Packet [mS] (DBW232)
+   C7_Speed_Meas : INT ;	//C7: This Packet Length x 1000 / On_ms [mm/s] (DBW234)
+   C7_Speed_Avg : INT ;	//C7: Running Average 1/8 [mm/s] (DBW236)
+   C7_Speed_Count : INT ;	//C7: Packets Measured (DBW238)
+   C7_On_Run_ms : INT ;	//C7: Running B7.4 ON Time [mS] - Internal (DBW240)
+   C7_FP_On : BOOL ;	//C7: Edge Memory (DBX242.0)
+   C7_FP_In : BOOL ;	//C7: Edge Memory (DBX242.1)
+   C7_Use_Tail : BOOL  := TRUE;	//C7 Drawing: 1 = From the Tail (Measured Speed) / 0 = Old Centred (DBX242.2)
+   C7_Tail_Pos_mm : INT ;	//C7 Drawing: Tail From Finger 4, + = Downstream (Left) [mm] (DBW244)
   END_STRUCT ;
 BEGIN
 END_DATA_BLOCK
@@ -146,7 +160,9 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Length (HMI
 //packet moves LEFT (downstream) with more time, keeping its length.
 //v2.3 2026-11-30: + C8 turntable shadow measurement (3 networks at the end, DB15 v2.1).
 //Reads only, no change to the turntable.
-VERSION : 2.3
+//v2.4 2026-12-01: + C7 speed measure (B7.4) and C7 drawing from the tail (overwrites
+//C7_Left_mm / C7_Right_mm when C7_Use_Tail and a speed is measured).
+VERSION : 2.4
 
 
 VAR_TEMP
@@ -165,6 +181,9 @@ VAR_TEMP
   S5 : S5TIME ;	
   C8_ON : BOOL ;	//C8: B8.2 ON While the Packet Runs IN
   C8_T : DINT ;	//C8: CW Time Calculation [mS]
+  C7_ON : BOOL ;	//C7: B7.4 ON While the Packet Runs IN
+  C7_TL : DINT ;	//C7: Tail From Finger 4 [mm]
+  C7_V : DINT ;	//C7: Value [mm]
 END_VAR
 BEGIN
 NETWORK
@@ -859,4 +878,173 @@ E811: L     0;
       T     "PACKET POSITION DB".C8_CW_Time_ms; 
 
 E812: NOP   0; 
+NETWORK
+TITLE =C7 Flipper - B7.4 ON Time While the Packet Runs IN (Step 8N4, C7 Running)
+
+      A     "B 7.4"; // Flipper Infeed Sens
+      A     "M 43.3"; // Step 8N4 - Packet Runs IN
+      AN    "M 43.4"; // Not Yet Positioning
+      A     "A 45.6"; // C7 VFD Release
+      =     #C7_ON; 
+//;
+      A     #C7_ON; 
+      FP    "PACKET POSITION DB".C7_FP_On; 
+      JCN   G701; 
+
+      L     0; 
+      T     "PACKET POSITION DB".C7_On_Run_ms; // New Packet - Start
+
+G701: A     #C7_ON; 
+      JCN   G702; 
+
+      L     "PACKET POSITION DB".C7_On_Run_ms; 
+      L     30000; 
+      >=I   ; // Max 30 s
+      JC    G702; 
+
+      L     "PACKET POSITION DB".C7_On_Run_ms; 
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      +I    ; 
+      T     "PACKET POSITION DB".C7_On_Run_ms; 
+
+G702: NOP   0; 
+NETWORK
+TITLE =C7 Flipper - Tail Left B7.4 (Step 8N5) - Speed = C4 Length / ON Time
+
+      A     "M 43.4"; // Step 8N5 - Positioning Starts (Tail Left B7.4)
+      FP    "PACKET POSITION DB".C7_FP_In; 
+      JCN   G709; 
+
+      L     "PACKET POSITION DB".C7_On_Run_ms; 
+      T     "PACKET POSITION DB".C7_On_ms; 
+//;
+      L     "PACKET POSITION DB".C7_On_ms; 
+      L     200; 
+      <I    ; // Too Short - Not Valid
+      JC    G709; 
+
+      L     "PACKET POSITION DB".Length_mm; 
+      L     100; 
+      <I    ; // No C4 Length - Not Valid
+      JC    G709; 
+
+      L     "PACKET POSITION DB".Length_mm; 
+      ITD   ; 
+      L     L#1000; 
+      *D    ; 
+      L     "PACKET POSITION DB".C7_On_ms; 
+      ITD   ; 
+      /D    ; 
+      T     "PACKET POSITION DB".C7_Speed_Meas; // This Packet [mm/s]
+//;
+      L     "PACKET POSITION DB".C7_Speed_Count; 
+      L     0; 
+      >I    ; 
+      JC    G703; 
+
+      L     "PACKET POSITION DB".C7_Speed_Meas; 
+      T     "PACKET POSITION DB".C7_Speed_Avg; // First Packet
+      JU    G704; 
+
+G703: L     "PACKET POSITION DB".C7_Speed_Meas; 
+      L     "PACKET POSITION DB".C7_Speed_Avg; 
+      -I    ; 
+      L     8; 
+      /I    ; 
+      L     "PACKET POSITION DB".C7_Speed_Avg; 
+      +I    ; 
+      T     "PACKET POSITION DB".C7_Speed_Avg; // Avg + (New - Avg) / 8
+
+G704: L     "PACKET POSITION DB".C7_Speed_Count; 
+      L     30000; 
+      >=I   ; 
+      JC    G709; 
+
+      L     "PACKET POSITION DB".C7_Speed_Count; 
+      L     1; 
+      +I    ; 
+      T     "PACKET POSITION DB".C7_Speed_Count; 
+
+G709: NOP   0; 
+NETWORK
+TITLE =C7 Flipper - HMI Drawing From the TAIL (Overwrites the Centred Drawing)
+//Tail = Speed_Avg x C7 Time / 1000 + Coast - B7.4->Finger 4 (+ = Left/Downstream).
+//Front = Tail + Length. Right bar = finger 4 -> tail (tail right of finger 4),
+//Left bar = finger 4 -> front. Each 0 ... C7_Half_mm. Old centred drawing kept
+//while C7_Use_Tail = 0 or no speed measured yet.
+
+      A     "PACKET POSITION DB".C7_Use_Tail; 
+      JCN   G719; 
+
+      L     "PACKET POSITION DB".C7_Speed_Avg; 
+      L     100; 
+      <I    ; // No Valid Speed Yet
+      JC    G719; 
+
+      L     "PACKET POSITION DB".C7_Speed_Avg; 
+      ITD   ; 
+      L     "PACKET POSITION DB".C7_Time_Used_ms; 
+      ITD   ; 
+      *D    ; 
+      L     L#1000; 
+      /D    ; 
+      L     "PACKET POSITION DB".C7_Coast_mm; 
+      ITD   ; 
+      +D    ; 
+      L     "PACKET POSITION DB".C7_B74_F4_mm; 
+      ITD   ; 
+      -D    ; 
+      T     #C7_TL; // Tail From Finger 4 [mm]
+      T     "PACKET POSITION DB".C7_Tail_Pos_mm; 
+//;
+      L     #C7_TL; // Left Bar = Front
+      L     "PACKET POSITION DB".Length_mm; 
+      ITD   ; 
+      +D    ; 
+      T     #C7_V; 
+      L     L#0; 
+      >=D   ; 
+      JC    G711; 
+
+      L     L#0; 
+      T     #C7_V; 
+
+G711: L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      L     #C7_V; 
+      >=D   ; 
+      JC    G712; 
+
+      L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      T     #C7_V; 
+
+G712: L     #C7_V; 
+      T     "PACKET POSITION DB".C7_Left_mm; 
+//;
+      L     L#0; // Right Bar = Minus Tail
+      L     #C7_TL; 
+      -D    ; 
+      T     #C7_V; 
+      L     L#0; 
+      >=D   ; 
+      JC    G713; 
+
+      L     L#0; 
+      T     #C7_V; 
+
+G713: L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      L     #C7_V; 
+      >=D   ; 
+      JC    G714; 
+
+      L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      T     #C7_V; 
+
+G714: L     #C7_V; 
+      T     "PACKET POSITION DB".C7_Right_mm; 
+
+G719: NOP   0; 
 END_FUNCTION
