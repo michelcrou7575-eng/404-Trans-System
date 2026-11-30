@@ -30,3 +30,15 @@ Swap day: set DBW0 = 1000 (VAT) + DB1 initial value 1000. Still open before the 
 is open), so a free-running count is needed (spare FM350 channel wired in parallel, like Ch2/Ch3) or a check limited
 to when the gate is open.
 Update 2026-11-27: FC932 v0.3 / DB1 v0.3: the gate reset uses `C4_Stop_Delay_ms` (DB1.DBW8, 1500) after A44.3 OFF, no E 6.6. Remaining E 6.6 user: **FC1300** (fault M30.0 + LAUER DBW232).
+
+## 2026-11-30: new encoder goes on C4 with a **153.2 mm wheel** (481.3 mm/turn, 1000 P/R = 0.481 mm/pulse)
+Set 4j (FC2 v0.3, FC932 v0.5, FC948 v0.2, FC1208 v1.2): every C4 value kept in **mm** from DB1.DBW0 (P/R) and DBW18 (circumference 0.1 mm).
+
+| Value | Today 100 P/R, 6350 | New 1000 P/R, **4813** |
+|---|---|---|
+| Surface (5080 mm) | 800 | 10555 |
+| Clearing (12.7 m) | 2000 | 26387 |
+| 724 mm packet | 114 pulses -> 724 mm, MW202 761 | 1504 pulses -> 724 mm, MW202 761 |
+
+Swap day: mount, set **DB1.DBW0 = 1000** and **DB1.DBW18 = 4813** (VAT), press **START (S2.2)** once (FC2 surface), check one packet with a tape, adjust DBW18 if needed.
+Still open before the swap: **FC1300** E 6.6 (fault M30.0).
