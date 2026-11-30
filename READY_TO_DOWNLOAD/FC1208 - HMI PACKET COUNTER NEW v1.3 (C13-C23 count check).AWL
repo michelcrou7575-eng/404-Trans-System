@@ -721,8 +721,8 @@ F834: NOP   0;
 
 F876: NOP   0; 
 NETWORK
-TITLE =CNT Count Check - Not Above CNT when CNT = CNT (Same Load)
-//CNT = CNT (> 0) = one load size, so CNT can not hold more. Not while clearing.
+TITLE =C13 Count Check - Not Above C12 when C11 = C12 (Same Load)
+//C11 = C12 (> 0) = one load size, so C13 can not hold more. Not while clearing.
 
       L     "HMI_DB".CONV_11_COUNT; 
       L     "HMI_DB".CONV_12_COUNT; 
@@ -749,8 +749,8 @@ TITLE =CNT Count Check - Not Above CNT when CNT = CNT (Same Load)
 
 K131: NOP   0; 
 NETWORK
-TITLE =CNT Count Check - Not Above CNT when CNT = CNT (Same Load)
-//CNT = CNT (> 0) = one load size, so CNT can not hold more. Not while clearing.
+TITLE =C23 Count Check - Not Above C22 when C21 = C22 (Same Load)
+//C21 = C22 (> 0) = one load size, so C23 can not hold more. Not while clearing.
 
       L     "HMI_DB".CONV_21_COUNT; 
       L     "HMI_DB".CONV_22_COUNT; 
