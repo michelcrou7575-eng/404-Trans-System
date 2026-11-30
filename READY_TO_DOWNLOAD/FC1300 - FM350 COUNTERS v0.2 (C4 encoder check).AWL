@@ -1,0 +1,130 @@
+FUNCTION "FM350 COUNTERS" : VOID
+TITLE =Counters
+//FM350-2 : Counter Module Added to measure Collator Conveyors 4 & 10 Filling 
+//Surface Left, and to measure Packets Length & Width in order to Fit the Most 
+//Packets Number onto the Respective Conveyor... May 22
+//v0.2 2026-11-30: C4 encoder check WITHOUT E 6.6 (a 1000 P/R encoder is too fast for the
+//input): C4_Moving (DB1.DBX5.7) = FM350 Ch3 count PIW 330 changed since the last
+//scan (C4_Last_Count, DB1.DBD10). Fault M30.0 if C4 released (A44.3) AND surface
+//gate 3 open AND no count change for 1.5 s (Timer 130). Timer 131 removed (free).
+//LAUER DBW232 lamp = C4_Moving.
+VERSION : 0.2
+
+
+VAR_TEMP
+  ENCODER_STOP : BOOL ;	
+  RETURN_RD : INT ;	//Print Pulse Read Function Return
+  PRESS_LENGTH_3 : WORD ;	//Slat Conveyor 3 - Surface per Packet
+  PACKET_LENGTH_4 : WORD ;	//Collator Conveyor 4 - Packet Length 
+  HALF_PACKET_LENGTH_4 : WORD ;	//Collator Conveyor 4 - Packet Length - Half
+  PACKET_LENGTH_HALF_4 : WORD ;	//Collator Conveyor 4 - Packet Length + Half
+  SURFACE_LENGTH_LEFT_4 : WORD ;	//Collator Conveyor 4 - Surface Length Left
+  QTY_MAX_4 : REAL ;	
+  PACKET_WIDTH_10 : WORD ;	//Collator Conveyor 10 - Packet Width 
+  HALF_PACKET_WIDTH_10 : WORD ;	//Collator Conveyor 10 - Packet Width - Half
+  PACKET_WIDTH_HALF_10 : WORD ;	//Collator Conveyor 10 - Packet Width + Half
+  SURFACE_LENGTH_LEFT_10 : WORD ;	
+  QTY_MAX_10 : WORD ;	
+END_VAR
+BEGIN
+NETWORK
+TITLE =Call DB
+
+      OPN   "FM350 DB"; 
+      CALL "CNT2_CTR" (//Control the FM 350-2
+           DB_NO                    := W#16#2);
+
+NETWORK
+TITLE =FM350-2 Address Resets
+
+      A     "M 167.7"; 
+      JNB   M677; 
+      L     W#16#140; 
+      T     DBW   12; 
+//;
+      L     DW#16#A00; 
+      T     DBD   14; 
+//;
+      R     "M 167.7"; 
+
+M677: NOP   0; 
+NETWORK
+TITLE =Read Counters Jobs
+//FM350-2 :  Job 100 = Read Counter 0,1,2,3
+//           Job 101 = Read Counter 4,5,6,7 
+//           Then Transfer to DB2
+      A     "M 6.0"; 
+      FP    "FP 154.0"; 
+      JNB   M154; 
+      L     100; 
+      T     DBB    2; 
+      CALL "CNT2_RD" (
+           DB_NO                    := W#16#2,
+           RET_VAL                  := #RETURN_RD);
+
+M154: NOP   0; 
+
+      A     "M 6.0"; 
+      FN    "FN 155.0"; 
+      JNB   M155; 
+      L     101; 
+      T     DBB    2; 
+      CALL "CNT2_RD" (
+           DB_NO                    := W#16#2,
+           RET_VAL                  := #RETURN_RD);
+
+M155: NOP   0; 
+NETWORK
+TITLE =
+//Encoder Health Monitor
+
+
+NETWORK
+TITLE =C4 Encoder Moving - FM350 Ch3 Count Changed (Was E 6.6)
+//PIW 330 = C4 surface count (Ch3), counts only while gate 3 is open.
+
+      L     "PIW 330"; // Direct Ch3 - C4 Surface Count
+      L     "DB UTILITY".C4_Last_Count; 
+      <>D   ; 
+      =     "DB UTILITY".C4_Moving; // Count Changed Since Last Scan
+//;
+      L     "PIW 330"; 
+      T     "DB UTILITY".C4_Last_Count; 
+NETWORK
+TITLE =Collator Conveyor 4 - has Stop - Timer  1.5s
+//C4 released, gate 3 open (counter running) but no count change for 1.5 s.
+
+      A     "A 44.3"; // C4 VFD Release
+      A     "FM350 DB".CONTROL_SIGNALS.SW_GATE3; // Gate 3 Open
+      AN    "DB UTILITY".C4_Moving; 
+      AN    "M 30.0"; 
+      A     "M 0.3"; 
+      L     S5T#1S500MS; 
+      SD    "Timer 130"; 
+NETWORK
+TITLE =Collator Conveyors 4 - Fault
+
+      A     "A 44.3"; 
+      A     "Timer 130"; 
+      A     "M 0.3"; 
+      S     "M 30.0"; 
+//;
+      O     "M 171.5"; 
+      R     "M 30.0"; 
+NETWORK
+TITLE =Collator Conveyors 4 - Lauer Comm
+
+      OPN   "DB LAUER"; 
+
+      A     "DB UTILITY".C4_Moving; // Was E 6.6
+      JC    M001; 
+
+      L     2#0; 
+      T     DBW  232; 
+      JU    M002; 
+
+M001: L     2#1; 
+      T     DBW  232; 
+
+M002: NOP   0; 
+END_FUNCTION

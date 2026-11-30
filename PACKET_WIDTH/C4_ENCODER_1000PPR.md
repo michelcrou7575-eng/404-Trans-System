@@ -42,3 +42,5 @@ Set 4j (FC2 v0.3, FC932 v0.5, FC948 v0.2, FC1208 v1.2): every C4 value kept in *
 
 Swap day: mount, set **DB1.DBW0 = 1000** and **DB1.DBW18 = 4813** (VAT), press **START (S2.2)** once (FC2 surface), check one packet with a tape, adjust DBW18 if needed.
 Still open before the swap: **FC1300** E 6.6 (fault M30.0).
+Update 2026-11-30: **FC1300 v0.2** (set 4k): last E 6.6 user removed. Fault M30.0 = C4 released + gate 3 open + PIW 330 unchanged 1.5 s.
+**E 6.6 is no longer used anywhere** once 4j + 4k are in: the encoder swap is ready on the PLC side.

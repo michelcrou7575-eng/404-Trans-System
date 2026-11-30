@@ -78,3 +78,18 @@ FC2 v0.1, FC922 v0.0, FC932 v0.1, FC948 v0.0, FC955 v0.1, FC962 v0.0, FC970 v0.0
 DB15 v1.9 + FC1215 v2.1, FC1100 (current). DB1 was not changed online.
 
 When a step is done, tell me: I mark the row "in the PLC" in README.md.
+
+---
+# Addendum 2026-11-30 - Sets 4j + 4k (C4 in mm + encoder check without E 6.6)
+Same method (online, block by block). Compile first: **DB1 v0.5** (compile only, NOT downloaded), then FC932 v0.5,
+FC1208 v1.2, FC948 v0.2, FC2 v0.4, FC1300 v0.2.
+
+| Step | Download | Check after |
+|---|---|---|
+| 7 | FC932 v0.5, FC1208 v1.2, FC948 v0.2, FC2 v0.4 | same C4 length / MW202 as before; clearing still 2000 pulses |
+| 8 | FC1300 v0.2 (C4 stopped, no M30.0 fault active) | `DB1.DBX5.7` C4_Moving blinks while C4 runs with gate 3 open; `DB1.DBD10` follows PIW 330; no false M30.0 |
+
+Rollback: FC1300 v0.1 and the set 4f blocks (in READY_TO_DOWNLOAD). DB1.DBD10 held LENGTH_CONST 10.0 (unused): no effect.
+
+**Encoder swap day** (after 7 + 8): fit the E6C2 (1000 P/R) on the 153.2 mm wheel, set `DB1.DBW0` = **1000** and
+`DB1.DBW18` = **4813**, press **START (S2.2)** once, check one packet with a tape (adjust DBW18 if needed).
