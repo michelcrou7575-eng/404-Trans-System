@@ -731,27 +731,27 @@ TITLE =C13 Count Check at Each Delivery - Not Above C12 when C11 = C12
       A     "M 67.4"; // C13 Delivery Step
       FP    M    283.6; // Edge Memory (Free)
       AN    "M 10.0"; // Not in Clearing
-      JCN   K2836; 
+      JCN   CK13; 
 
       L     "HMI_DB".CONV_11_COUNT; 
       L     "HMI_DB".CONV_12_COUNT; 
       <>I   ; // Upstream Counts Differ
-      JC    K2836; 
+      JC    CK13; 
 
       L     "HMI_DB".CONV_12_COUNT; 
       L     0; 
       <=I   ; // Upstream Empty
-      JC    K2836; 
+      JC    CK13; 
 
       L     "HMI_DB".CONV_13_COUNT; 
       L     "HMI_DB".CONV_12_COUNT; 
       <=I   ; // Delivery Count Not Higher
-      JC    K2836; 
+      JC    CK13; 
 
       L     "HMI_DB".CONV_12_COUNT; 
       T     "HMI_DB".CONV_13_COUNT; // FC8 Takes It Over on the Next Call
 
-K2836: NOP   0; 
+CK13: NOP   0; 
 NETWORK
 TITLE =C23 Count Check at Each Delivery - Not Above C22 when C21 = C22
 //At the start of each C23 delivery step (M 87.4): if C21 = C22 (> 0, one load) and
@@ -760,25 +760,25 @@ TITLE =C23 Count Check at Each Delivery - Not Above C22 when C21 = C22
       A     "M 87.4"; // C23 Delivery Step
       FP    M    283.7; // Edge Memory (Free)
       AN    "M 10.0"; // Not in Clearing
-      JCN   K2837; 
+      JCN   CK23; 
 
       L     "HMI_DB".CONV_21_COUNT; 
       L     "HMI_DB".CONV_22_COUNT; 
       <>I   ; // Upstream Counts Differ
-      JC    K2837; 
+      JC    CK23; 
 
       L     "HMI_DB".CONV_22_COUNT; 
       L     0; 
       <=I   ; // Upstream Empty
-      JC    K2837; 
+      JC    CK23; 
 
       L     "HMI_DB".CONV_23_COUNT; 
       L     "HMI_DB".CONV_22_COUNT; 
       <=I   ; // Delivery Count Not Higher
-      JC    K2837; 
+      JC    CK23; 
 
       L     "HMI_DB".CONV_22_COUNT; 
       T     "HMI_DB".CONV_23_COUNT; // FC8 Takes It Over on the Next Call
 
-K2837: NOP   0; 
+CK23: NOP   0; 
 END_FUNCTION
