@@ -37,6 +37,7 @@ This folder always holds the **latest** version of each block to load. **Every m
 | — | [FC0955 - NEW C10 PIW v0.1.AWL](https://github.com/michelcrou7575-eng/404-Trans-System/blob/main/READY_TO_DOWNLOAD/FC0955%20-%20NEW%20C10%20PIW%20v0.1.AWL) | FC955 | **v0.1** | ⏳ not compiled yet | C10 encoder Ch5 direct `PIW 334`. Runs when `DBX1.4` = 1 **and** `DBX2.7` = 1 | `NEW_FC9xx/README.md` |
 
 ## Online download procedure (production running)
+**Next: [DOWNLOAD_ORDER_2026-11-30.md](DOWNLOAD_ORDER_2026-11-30.md)** (sets 4j + 4k from what runs now).
 See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: sets 4e…4i and 4d, order, checks before / after each step, rollback.
 
 ## Order (one per shift window, ~10 min)
