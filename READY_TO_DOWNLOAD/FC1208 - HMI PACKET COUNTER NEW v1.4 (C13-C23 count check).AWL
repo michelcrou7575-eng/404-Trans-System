@@ -21,7 +21,10 @@ TITLE =HMI Conveyors Display Packet Counter  FC1208
 //and C13 > C12, not clearing (M10.0), stable 2 s (Timer 131 / Timer 143) ->
 //C13 count = C12 count (FC8 takes it over). Fixes packets removed by hand
 //(delivery fault) when the count went above the load size.
-VERSION : 1.3
+//v1.4 2026-11-30: check done ONCE at the START of each delivery step (M67.4 / M87.4
+//rising edge, M283.6 / M283.7 free) instead of any time + 2 s: Timers 131 / 143
+//NOT used any more.
+VERSION : 1.4
 
 
 VAR_TEMP
@@ -721,59 +724,61 @@ F834: NOP   0;
 
 F876: NOP   0; 
 NETWORK
-TITLE =C13 Count Check - Not Above C12 when C11 = C12 (Same Load)
-//C11 = C12 (> 0) = one load size, so C13 can not hold more. Not while clearing.
+TITLE =C13 Count Check at Each Delivery - Not Above C12 when C11 = C12
+//At the start of each C13 delivery step (M 67.4): if C11 = C12 (> 0, one load) and
+//C13 > C12, not clearing (M10.0) -> C13 count = C12 count (FC8 takes it over).
+
+      A     "M 67.4"; // C13 Delivery Step
+      FP    M    283.6; // Edge Memory (Free)
+      AN    "M 10.0"; // Not in Clearing
+      JCN   K2836; 
 
       L     "HMI_DB".CONV_11_COUNT; 
       L     "HMI_DB".CONV_12_COUNT; 
-      ==I   ; // Upstream Counts Agree
-      A(    ; 
+      <>I   ; // Upstream Counts Differ
+      JC    K2836; 
+
       L     "HMI_DB".CONV_12_COUNT; 
       L     0; 
-      >I    ; 
-      )     ; 
-      A(    ; 
+      <=I   ; // Upstream Empty
+      JC    K2836; 
+
       L     "HMI_DB".CONV_13_COUNT; 
       L     "HMI_DB".CONV_12_COUNT; 
-      >I    ; // Delivery Count Higher
-      )     ; 
-      AN    "M 10.0"; // Not in Clearing
-      L     S5T#2S; 
-      SD    "Timer 131"; // Stable 2 s
-//;
-      A     "Timer 131"; 
-      JCN   K131; 
+      <=I   ; // Delivery Count Not Higher
+      JC    K2836; 
 
       L     "HMI_DB".CONV_12_COUNT; 
       T     "HMI_DB".CONV_13_COUNT; // FC8 Takes It Over on the Next Call
 
-K131: NOP   0; 
+K2836: NOP   0; 
 NETWORK
-TITLE =C23 Count Check - Not Above C22 when C21 = C22 (Same Load)
-//C21 = C22 (> 0) = one load size, so C23 can not hold more. Not while clearing.
+TITLE =C23 Count Check at Each Delivery - Not Above C22 when C21 = C22
+//At the start of each C23 delivery step (M 87.4): if C21 = C22 (> 0, one load) and
+//C23 > C22, not clearing (M10.0) -> C23 count = C22 count (FC8 takes it over).
+
+      A     "M 87.4"; // C23 Delivery Step
+      FP    M    283.7; // Edge Memory (Free)
+      AN    "M 10.0"; // Not in Clearing
+      JCN   K2837; 
 
       L     "HMI_DB".CONV_21_COUNT; 
       L     "HMI_DB".CONV_22_COUNT; 
-      ==I   ; // Upstream Counts Agree
-      A(    ; 
+      <>I   ; // Upstream Counts Differ
+      JC    K2837; 
+
       L     "HMI_DB".CONV_22_COUNT; 
       L     0; 
-      >I    ; 
-      )     ; 
-      A(    ; 
+      <=I   ; // Upstream Empty
+      JC    K2837; 
+
       L     "HMI_DB".CONV_23_COUNT; 
       L     "HMI_DB".CONV_22_COUNT; 
-      >I    ; // Delivery Count Higher
-      )     ; 
-      AN    "M 10.0"; // Not in Clearing
-      L     S5T#2S; 
-      SD    "Timer 143"; // Stable 2 s
-//;
-      A     "Timer 143"; 
-      JCN   K143; 
+      <=I   ; // Delivery Count Not Higher
+      JC    K2837; 
 
       L     "HMI_DB".CONV_22_COUNT; 
       T     "HMI_DB".CONV_23_COUNT; // FC8 Takes It Over on the Next Call
 
-K143: NOP   0; 
+K2837: NOP   0; 
 END_FUNCTION
