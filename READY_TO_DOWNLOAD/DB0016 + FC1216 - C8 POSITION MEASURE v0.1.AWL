@@ -1,0 +1,204 @@
+DATA_BLOCK DB 16
+TITLE =C8 Turntable - Packet Position Measure (Shadow, No Machine Change)
+//v0.1 2026-11-30: B8.2 (C8 infeed = flipper exit) ON time while the packet runs in,
+//C4 length (one size per order) -> C8 belt speed. Then the CW belt time that
+//WOULD put the packet front Gap_mm before the CW exit (D_Exit_mm from B8.2).
+//Expected speed about 30 m/min = 500 mm/s (Speed_mpm_x10 = 300).
+VERSION : 0.1
+
+  STRUCT 
+   Length_mm : INT ;	//Packet Length from C4 [mm] (at Packet IN) - DBW0
+   On_ms : INT ;	//B8.2 ON Time of This Packet [mS] - DBW2
+   Speed_mm_s : INT ;	//This Packet: Length x 1000 / On_ms [mm/s] - DBW4
+   Speed_Avg : INT ;	//Running Average (1/8 per Packet) [mm/s] - DBW6
+   Speed_mpm_x10 : INT ;	//Average in m/min x 10 (300 = 30.0 m/min) - DBW8
+   Len_C8_mm : INT ;	//C8 Own Length = Speed_Avg x On_ms / 1000 [mm] - DBW10
+   Len_Diff_pct : INT ;	//(Len_C8 - Length) x 100 / Length [%] - DBW12
+   Count : INT ;	//Packets Measured - DBW14
+   D_Exit_mm : INT ;	//SET (Tape): B8.2 to C8 Far End = CW Exit [mm] - DBW16
+   Gap_mm : INT  := 50;	//SET: Packet Front to CW Exit Wanted [mm] - DBW18
+   CW_Time_ms : INT ;	//CW: Belt Run After B8.2 Clear That WOULD Be Used [mS] - DBW20
+   On_Run_ms : INT ;	//Running B8.2 ON Time [mS] (Internal) - DBW22
+   FP_On : BOOL ;	//Edge Memory - DBX24.0
+   FP_In : BOOL ;	//Edge Memory - DBX24.1
+  END_STRUCT ;	
+BEGIN
+END_DATA_BLOCK
+
+FUNCTION FC 1216 : VOID
+TITLE =C8 Turntable - Packet Position Measure (Shadow, No Machine Change)
+//Called by FC948. Reads only, writes only DB16 "C8 POSITION DB".
+//v0.1 2026-11-30: first version (measurement only).
+VERSION : 0.1
+
+
+VAR_TEMP
+  T_ON : BOOL ;	//B8.2 ON While the Packet Runs IN
+  T_MS : DINT ;	//Calculation
+END_VAR
+BEGIN
+NETWORK
+TITLE =B8.2 ON Time While the Packet Runs IN (Step 9N4, C8 Belt Forward)
+
+      A     "B 8.2"; // C8 Infeed (Flipper Exit) Sens
+      A     "M 47.3"; // Step 9N4 - Packet Runs IN
+      AN    "M 47.4"; // Not Yet Packet IN
+      A     "A 46.4"; // C8 Belt Forward
+      =     #T_ON; 
+//;
+      A     #T_ON; 
+      FP    "C8 POSITION DB".FP_On; 
+      JCN   S001; 
+
+      L     0; 
+      T     "C8 POSITION DB".On_Run_ms; // New Packet - Start
+
+S001: A     #T_ON; 
+      JCN   S002; 
+
+      L     "C8 POSITION DB".On_Run_ms; 
+      L     30000; 
+      >=I   ; // Max 30 s
+      JC    S002; 
+
+      L     "C8 POSITION DB".On_Run_ms; 
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      +I    ; 
+      T     "C8 POSITION DB".On_Run_ms; 
+
+S002: NOP   0; 
+NETWORK
+TITLE =Packet IN (B8.2 Clear) - Speed = C4 Length / ON Time
+
+      A     "M 47.4"; // Step 9N5 - Packet IN (B8.2 Clear)
+      FP    "C8 POSITION DB".FP_In; 
+      JCN   S009; 
+
+      L     "C8 POSITION DB".On_Run_ms; 
+      T     "C8 POSITION DB".On_ms; 
+      L     "HOUSE_KEEPING DB".C4_Packet_Length_mm; 
+      T     "C8 POSITION DB".Length_mm; 
+//;
+      L     "C8 POSITION DB".On_ms; 
+      L     200; 
+      <I    ; // Too Short - Not Valid
+      JC    S009; 
+
+      L     "C8 POSITION DB".Length_mm; 
+      L     100; 
+      <I    ; // No C4 Length - Not Valid
+      JC    S009; 
+
+      L     "C8 POSITION DB".Length_mm; 
+      ITD   ; 
+      L     L#1000; 
+      *D    ; 
+      L     "C8 POSITION DB".On_ms; 
+      ITD   ; 
+      /D    ; 
+      T     "C8 POSITION DB".Speed_mm_s; // This Packet [mm/s]
+//;
+      L     "C8 POSITION DB".Count; 
+      L     0; 
+      >I    ; 
+      JC    S003; 
+
+      L     "C8 POSITION DB".Speed_mm_s; 
+      T     "C8 POSITION DB".Speed_Avg; // First Packet
+      JU    S004; 
+
+S003: L     "C8 POSITION DB".Speed_mm_s; 
+      L     "C8 POSITION DB".Speed_Avg; 
+      -I    ; 
+      L     8; 
+      /I    ; 
+      L     "C8 POSITION DB".Speed_Avg; 
+      +I    ; 
+      T     "C8 POSITION DB".Speed_Avg; // Avg + (New - Avg) / 8
+
+S004: L     "C8 POSITION DB".Count; 
+      L     30000; 
+      >=I   ; 
+      JC    S005; 
+
+      L     "C8 POSITION DB".Count; 
+      L     1; 
+      +I    ; 
+      T     "C8 POSITION DB".Count; 
+
+S005: L     "C8 POSITION DB".Speed_Avg; 
+      L     6; 
+      *I    ; 
+      L     10; 
+      /I    ; 
+      T     "C8 POSITION DB".Speed_mpm_x10; // mm/s x 0.6 = m/min x 10
+//;
+      L     "C8 POSITION DB".Speed_Avg; 
+      ITD   ; 
+      L     "C8 POSITION DB".On_ms; 
+      ITD   ; 
+      *D    ; 
+      L     L#1000; 
+      /D    ; 
+      T     "C8 POSITION DB".Len_C8_mm; // C8 Own Length [mm]
+//;
+      L     "C8 POSITION DB".Len_C8_mm; 
+      L     "C8 POSITION DB".Length_mm; 
+      -I    ; 
+      L     100; 
+      *I    ; 
+      L     "C8 POSITION DB".Length_mm; 
+      /I    ; 
+      T     "C8 POSITION DB".Len_Diff_pct; // C8 vs C4 [%]
+
+S009: NOP   0; 
+NETWORK
+TITLE =CW - Belt Time After B8.2 Clear That WOULD Put the Front Gap_mm Before the Exit
+//Time = (D_Exit_mm - Gap_mm - Length_mm) x 1000 / Speed_Avg, 0 ... 5000 mS.
+//0 while D_Exit_mm is not set. Not used by the machine (shadow).
+
+      L     "C8 POSITION DB".D_Exit_mm; 
+      L     0; 
+      <=I   ; 
+      JC    S011; 
+
+      L     "C8 POSITION DB".Speed_Avg; 
+      L     100; 
+      <I    ; // No Valid Speed Yet
+      JC    S011; 
+
+      L     "C8 POSITION DB".D_Exit_mm; 
+      L     "C8 POSITION DB".Gap_mm; 
+      -I    ; 
+      L     "C8 POSITION DB".Length_mm; 
+      -I    ; 
+      ITD   ; 
+      L     L#1000; 
+      *D    ; 
+      L     "C8 POSITION DB".Speed_Avg; 
+      ITD   ; 
+      /D    ; 
+      T     #T_MS; 
+//;
+      L     #T_MS; 
+      L     L#0; 
+      <D    ; 
+      JC    S011; 
+
+      L     #T_MS; 
+      L     L#5000; 
+      >D    ; 
+      JCN   S010; 
+
+      L     L#5000; 
+      T     #T_MS; 
+
+S010: L     #T_MS; 
+      T     "C8 POSITION DB".CW_Time_ms; 
+      JU    S012; 
+
+S011: L     0; 
+      T     "C8 POSITION DB".CW_Time_ms; 
+
+S012: NOP   0; 
+END_FUNCTION
