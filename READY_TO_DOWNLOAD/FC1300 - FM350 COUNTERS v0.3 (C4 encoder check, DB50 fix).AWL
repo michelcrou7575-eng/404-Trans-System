@@ -8,7 +8,11 @@ TITLE =Counters
 //scan (C4_Last_Count, DB1.DBD10). Fault M30.0 if C4 released (A44.3) AND surface
 //gate 3 open AND no count change for 1.5 s (Timer 130). Timer 131 removed (free).
 //LAUER DBW232 lamp = C4_Moving.
-VERSION : 0.2
+//v0.3 2026-11-30: FIX OB121 "area length error when writing DBW232": in v0.2 the
+//symbolic "DB UTILITY".C4_Moving read came AFTER OPN "DB LAUER" and re-opened DB1,
+//so T DBW 232 wrote into DB1 (82 bytes). Now written fully qualified
+//"DB LAUER".DBW232 (DB50), no open DB register used.
+VERSION : 0.3
 
 
 VAR_TEMP
@@ -114,17 +118,15 @@ TITLE =Collator Conveyors 4 - Fault
 NETWORK
 TITLE =Collator Conveyors 4 - Lauer Comm
 
-      OPN   "DB LAUER"; 
-
       A     "DB UTILITY".C4_Moving; // Was E 6.6
       JC    M001; 
 
       L     2#0; 
-      T     DBW  232; 
+      T     "DB LAUER".DBW  232; // DB50 Fully Qualified (v0.2 Wrote DB1 = OB121)
       JU    M002; 
 
 M001: L     2#1; 
-      T     DBW  232; 
+      T     "DB LAUER".DBW  232; 
 
 M002: NOP   0; 
 END_FUNCTION
