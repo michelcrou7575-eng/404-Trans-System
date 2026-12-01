@@ -33,7 +33,8 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Length (HMI
 //v2.2 2026-12-01: + C7 drawing from the TAIL (DBW228...DBX242.0): C7 speed measured
 //(B7.4 ON time vs C4 length), B7.4 -> finger 4 = 910 mm (280 + 3 x 210), tail
 //= speed x time + coast - 910, front = tail + length (both from finger 4).
-VERSION : 2.2
+//v2.3 2026-12-01: C7_B74_F4_mm = 1000 (measured: B7.4 to finger 4 exactly 1000 mm).
+VERSION : 2.3
 
   STRUCT 
    Length_mm : INT ;	//Packet Length Used [mm] ("HOUSE_KEEPING DB".C4_Packet_Length_mm)
@@ -109,7 +110,7 @@ VERSION : 2.2
    C8_On_Run_ms : INT ;	//C8: Running B8.2 ON Time [mS] - Internal (DBW224)
    C8_FP_On : BOOL ;	//C8: Edge Memory (DBX226.0)
    C8_FP_In : BOOL ;	//C8: Edge Memory (DBX226.1)
-   C7_B74_F4_mm : INT  := 910;	//C7 SET: B7.4 to Finger 4 Centre Along the Belt [mm] (280 + 3 x 210) (DBW228)
+   C7_B74_F4_mm : INT  := 1000;	//C7 SET: B7.4 to Finger 4 Centre Along the Belt [mm] - Measured 1000 (DBW228)
    C7_Coast_mm : INT ;	//C7 SET: Extra Travel After the Stop (VFD Ramp) [mm] - Adjust by Eye (DBW230)
    C7_On_ms : INT ;	//C7: B7.4 ON Time of This Packet [mS] (DBW232)
    C7_Speed_Meas : INT ;	//C7: This Packet Length x 1000 / On_ms [mm/s] (DBW234)
