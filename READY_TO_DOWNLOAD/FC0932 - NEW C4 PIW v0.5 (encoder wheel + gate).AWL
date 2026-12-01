@@ -17,6 +17,8 @@ TITLE =FC 932 > NEW FC931 (was FC1031) - Collator Conveyor 4 Pos.6
 //when T91_DN (OFF >= 1000 mS).
 //v0.5 2026-11-30: clearing kept in MM: 12.7 m (= 2000 x 6.35) x PPR x 10 / Circ
 //(#CLEAR_LIMIT): 2000 as before, 26387 with 1000 P/R + 153.2 mm wheel.
+//2026-12-01 (user edit, still v0.5): C4_Packet_Length_ep and C4_RampDown_Dx_ep
+//writes commented out (not used anywhere).
 NAME : POS_6
 VERSION : 0.5
 
@@ -236,7 +238,7 @@ NPRT: AN    "B 6.7"; // C4 InFeed Sens - New Packet End
       L     "PIW 330"; // Direct Ch3 (was ACT_CNTV3, ~100 mS old)
       L     "HOUSE_KEEPING DB".C4_Encoder_READ_Mem; 
       -I    ; 
-      T     "HOUSE_KEEPING DB".C4_Packet_Length_ep; // C4 Packet Length [ep] 
+//     T     "HOUSE_KEEPING DB".C4_Packet_Length_ep    // C4 Packet Length [ep] 
       DTR   ; 
 //;
       L     "DB UTILITY".C4_Wheel_Circ_01mm; // Was 6.35 = Wheel 635mm / 100 PPR
@@ -289,16 +291,19 @@ TITLE =Between Packets Spaces - Measurements [mm]
       FP    "FP 226.4"; 
       R     "HOUSE_KEEPING DB".C4_First_Collating; // First Collating - Reset
 //;
-      AN    "HOUSE_KEEPING DB".C4_First_Collating; // Reading Info
-      FP    "FP 226.5"; 
-      JCN   N1ST; 
 
-      L     "PIW 330"; // Direct Ch3 (was ACT_CNTV3, ~100 mS old)
-      L     "PIW 332"; // Direct Ch2 (was ACT_CNTV2, ~100 mS old)
-      -I    ; 
-      T     "HOUSE_KEEPING DB".C4_RampDown_Dx_ep; 
 
-N1ST: NOP   0; 
+//     AN    "HOUSE_KEEPING DB".C4_First_Collating    // Reading Info
+//     FP    "FP 226.5"
+//     JCN   N1ST
+
+//     L     "PIW 330"                   // Direct Ch3 (was ACT_CNTV3, ~100 mS old)
+//     L     "PIW 332"                   // Direct Ch2 (was ACT_CNTV2, ~100 mS old)
+//     -I    
+//     T     "HOUSE_KEEPING DB".C4_RampDown_Dx_ep
+
+//N1ST: NOP   0
+
 
       AN    "M 31.6"; // Register Reset - Transfer End
       FP    "FP 226.6"; 
