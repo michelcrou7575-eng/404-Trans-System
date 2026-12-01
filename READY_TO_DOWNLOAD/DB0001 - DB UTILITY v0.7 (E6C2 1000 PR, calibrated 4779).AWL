@@ -12,7 +12,9 @@ TITLE =
 //v0.6 2026-12-01: NEW C4 ENCODER E6C2-CWZ6C 1000 P/R on a 153.2 mm wheel: initial
 //values C4_Encoder_PPR = 1000, C4_Wheel_Circ_01mm = 4813 (compile only: keeps
 //them if DB1 is ever downloaded). Back to the old encoder = 100 / 6350.
-VERSION : 0.6
+//v0.7 2026-12-01: C4_Wheel_Circ_01mm = 4779 (median of 9 loads, FC932 v0.6 check over
+//B6.7 -> B7.0 = 5830 mm: 4769...4806). Effective diameter 152.1 mm (belt thickness).
+VERSION : 0.7
 
 
   STRUCT 	
@@ -38,7 +40,7 @@ VERSION : 0.6
    C4_Stop_Delay_ms : INT  := 1500;	//C4 Real Stop Delay after VFD Release OFF [mS] (Was E 6.6 Static 500 mS)
    C4_Last_Count : DINT ;	//FC1300 - Last C4 Count PIW 330 (Was LENGTH_CONST, Unused)
    WIDTH_CONST : REAL ;	//Packet Constant - Width
-   C4_Wheel_Circ_01mm : INT  := 4813;	//C4 Encoder Wheel Circumference [0.1 mm] (Calibrate)
+   C4_Wheel_Circ_01mm : INT  := 4779;	//C4 Encoder Wheel Circumference [0.1 mm] (Calibrate)
    Pusher_0_Disable : BOOL ;	//Pusher 0 Disable
    Elevator_Disable : BOOL ;	//Elevator Disable
    Pusher_1_Disable : BOOL ;	//Pusher 1 Disable
@@ -117,7 +119,7 @@ BEGIN
    C4_Stop_Delay_ms := 1500; 
    C4_Last_Count := L#0; 
    WIDTH_CONST := 5.200000e-001; 
-   C4_Wheel_Circ_01mm := 4813; 
+   C4_Wheel_Circ_01mm := 4779; 
    Pusher_0_Disable := FALSE; 
    Elevator_Disable := FALSE; 
    Pusher_1_Disable := FALSE; 
