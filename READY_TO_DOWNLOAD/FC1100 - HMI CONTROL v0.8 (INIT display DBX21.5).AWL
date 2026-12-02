@@ -1,0 +1,372 @@
+FUNCTION "HMI CONTROL" : VOID
+TITLE =HMI Control - Screen 0 SSW Inputs
+//Screen 0 - "RUN" Screen
+//v0.3 2026-11-25: NS12 in control of the run-screen switches (M140.3) =
+//"HMI_DB".TST_SWITCH_STATUS (DBX1.5, set by the PLC, kept in DB12). The NS12 
+//"Tst"
+//button is MOMENTARY ("HMI_DB".TST_SWITCH, DBX1.4): held 2 s = toggle the status.
+//LAUER F2 (unused key) = back to LAUER at once (if the NS12 is dead).
+//Was TRANS_SYSTEM_ON_SW AND SERVICE_SW_3_STATUS, which dropped by itself (H1).
+//v0.4 2026-11-25: BUMPLESS switch-over. NS12 takes over: its flipper / turntable
+//switches get the LAUER states (F13 M152.5, F16 M152.2). Back to LAUER (Tst or
+//F2): the LAUER keys get the NS12 states. Hand feed OFF on both sides. The hand
+//feed / turntable / flipper / roller networks moved before JNB MAIN: every scan
+//(were up to ~1.6 s late, H3).
+//v0.5 2026-12-03: Tst ON = BOTH panels work, they follow each other (the side
+//changed last wins): flipper F13 M152.5 <-> FLIPPER_SSW_MAIN, turntable F16
+//M152.2 <-> TURNTABLE_SSW_MAIN, hand feed F18 M152.0 <-> MAN_FEED_SSW_MAIN, and
+//F19 M153.7 = NOT hand feed. Previous states in DB12.DBX174.0...174.5 (WORD_SPARE2).
+//Tst OFF: as before (LAUER only).
+//v0.6 2026-12-03: + F5 "goes through" M150.3 <-> ROLLER_SSW_MAIN (DB12.DBX21.2),
+//same rule (Tst ON, side changed last wins; previous states DB12.DBX174.6/.7) and
+//in the bumpless switch-over. + Tst ON: the C9 time used by the NS12
+//("PACKET POSITION DB".C9_Time_Used_ms, DB15.DBW102) is shown on the LAUER
+//("DB LAUER".D_124 = DBW248, x 10 mS, rounded). One way: NS12 -> LAUER.
+//v0.7 2026-12-03: NS12 INIT button display bit DB12.DBX21.5 =
+//ALL_SERVICE_ENABLE_SW (DBX0.7) AND the Service switch of the screen shown
+//(screen 1 = SERVICE_SW_1_STATUS, 2 = SW_2, 3 = SW_3). In CX-Designer: INIT
+//button Display flag DB0012_DBX00021.05 (was DBX00000.07).
+NAME : HMI_CTRL
+//v0.8 2026-12-03: INIT button display bit moved to DB12.DBX21.5 ("HMI_DB".BIT173,
+//was DBX175.0). CX-Designer: INIT Display flag DB0012_DBX00021.05.
+VERSION : 0.8
+
+
+VAR_TEMP
+  SERVICE_ON : BOOL ;	
+  CLEARING_ON : BOOL ;	
+  HAND_FEED : BOOL ;	
+  UPDATE_PULSE : BOOL ;	
+  TST_PULSE : BOOL ;	//Tst Held 2 s - One Scan
+  TO_NS12 : BOOL ;	//Switch-Over LAUER -> NS12 This Scan
+  TO_LAUER : BOOL ;	//Switch-Over NS12 -> LAUER This Scan
+END_VAR
+BEGIN
+NETWORK
+TITLE =New HMI Panel Switches
+
+      A     "E 34.0"; 
+      =     "M 146.0"; 
+//;
+      A     "E 34.1"; 
+      =     "M 146.1"; 
+//;
+      A     "E 34.2"; 
+      =     "M 146.2"; 
+//;
+      A     "E 28.7"; 
+      =     "M 146.3"; 
+//;
+      A     "H 40.1"; 
+      =     "H 57.1"; 
+//;
+      A(    ; 
+      A     "M 6.5"; 
+      A     "M 10.0"; 
+      )     ; 
+      O     "M 5.3"; // Alarm White
+      O     "M 8.5"; 
+      =     "H 57.0"; 
+//;
+      A     "H 40.2"; 
+      O     "M 5.5"; // Alarm Red
+      =     "H 57.2"; 
+//;
+      A     "M 146.3"; 
+      =     "H 57.3"; 
+NETWORK
+TITLE =NS12 in Control - "Tst" Held 2 s Toggles TST_SWITCH_STATUS (DB12
+//Tst status ON  = NS12: hand feed, flipper, turntable, roller, clearing, C7/C8/C9
+//times. OFF = LAUER (as before). Kept in DB12: no reset by START / service 
+//reset.
+      A     "HMI_DB".TST_SWITCH; // NS12 "Tst" - Momentary (DBX1.4)
+      L     S5T#2S; 
+      SD    "Timer 141"; // Held 2 s
+//;
+      A     "Timer 141"; 
+      FP    "FP 144.5"; // Edge Memory (Free)
+      =     #TST_PULSE; 
+//;
+      A     #TST_PULSE; // Switch-Over Events (Before the Toggle)
+      AN    "HMI_DB".TST_SWITCH_STATUS; 
+      =     #TO_NS12; 
+//;
+      A(    ; 
+      O     #TST_PULSE; 
+      O     "M 162.6"; // LAUER F2 Pressed
+      )     ; 
+      A     "HMI_DB".TST_SWITCH_STATUS; 
+      =     #TO_LAUER; 
+//;
+      A     #TST_PULSE; // Toggle
+      JCN   K001; 
+
+      A     "HMI_DB".TST_SWITCH_STATUS; 
+      NOT   ; 
+      =     "HMI_DB".TST_SWITCH_STATUS; 
+
+K001: A     "M 162.6"; // LAUER F2 Pressed (Edge) = Back to LAUER
+      R     "HMI_DB".TST_SWITCH_STATUS; 
+//;
+      A     "HMI_DB".TST_SWITCH_STATUS; 
+      =     "M 140.3"; // NS12 in Control of the Run Screen Switches
+NETWORK
+TITLE =Bumpless Switch-Over LAUER <-> NS12 (States Copied at the Moment
+//NS12 takes over: NS12 switches = LAUER key states -> nothing changes.
+//Back to LAUER (Tst held 2 s or LAUER F2): LAUER keys = NS12 states (key LEDs 
+//follow).
+//Hand feed: OFF on both sides at the switch-over (safety).
+      A     #TO_NS12; 
+      JCN   B001; 
+
+      A     "M 152.5"; // LAUER F13 Flipper
+      =     "HMI_DB".FLIPPER_SSW_MAIN; 
+      A     "M 152.2"; // LAUER F16 TurnTable
+      =     "HMI_DB".TURNTABLE_SSW_MAIN; 
+      A     "M 150.3"; // LAUER F5 Goes Through (v0.6)
+      =     "HMI_DB".ROLLER_SSW_MAIN; 
+      CLR   ; 
+      =     "HMI_DB".MAN_FEED_SSW_MAIN; // Hand Feed OFF
+      =     "M 152.0"; // LAUER F18 Hand Feed OFF
+
+B001: A     #TO_LAUER; 
+      JCN   B002; 
+
+      A     "HMI_DB".FLIPPER_SSW_MAIN; 
+      =     "M 152.5"; // LAUER F13 Flipper = NS12 State
+      A     "HMI_DB".TURNTABLE_SSW_MAIN; 
+      =     "M 152.2"; // LAUER F16 TurnTable = NS12 State
+      A     "HMI_DB".ROLLER_SSW_MAIN; 
+      =     "M 150.3"; // LAUER F5 Goes Through = NS12 State (v0.6)
+      CLR   ; 
+      =     "M 152.0"; // LAUER F18 Hand Feed OFF
+      =     "HMI_DB".MAN_FEED_SSW_MAIN; // Hand Feed OFF
+
+B002: NOP   0; 
+NETWORK
+TITLE =Tst ON: LAUER and NS12 Both Active - Keys Follow Each Other (v0.5)
+//The side changed last wins. Tst OFF: only the previous states are kept, so
+//nothing jumps at the switch-over (bumpless network above still applies).
+
+      A     "M 140.3"; // NS12 in Control (Tst ON)
+      JCN   Y009; 
+
+//Flipper F13: NS12 changed -> LAUER key, else LAUER changed -> NS12 switch
+      A     "HMI_DB".FLIPPER_SSW_MAIN; 
+      X     DB12.DBX  174.0; // NS12 Changed Since Last Run
+      JCN   Y001; 
+
+      A     "HMI_DB".FLIPPER_SSW_MAIN; 
+      =     "M 152.5"; 
+      JU    Y002; 
+
+Y001: A     "M 152.5"; 
+      X     DB12.DBX  174.1; // LAUER Changed Since Last Run
+      JCN   Y002; 
+
+      A     "M 152.5"; 
+      =     "HMI_DB".FLIPPER_SSW_MAIN; 
+
+Y002: NOP   0; 
+//;
+//Turntable F16: NS12 changed -> LAUER key, else LAUER changed -> NS12 switch
+      A     "HMI_DB".TURNTABLE_SSW_MAIN; 
+      X     DB12.DBX  174.2; // NS12 Changed Since Last Run
+      JCN   Y003; 
+
+      A     "HMI_DB".TURNTABLE_SSW_MAIN; 
+      =     "M 152.2"; 
+      JU    Y004; 
+
+Y003: A     "M 152.2"; 
+      X     DB12.DBX  174.3; // LAUER Changed Since Last Run
+      JCN   Y004; 
+
+      A     "M 152.2"; 
+      =     "HMI_DB".TURNTABLE_SSW_MAIN; 
+
+Y004: NOP   0; 
+//;
+//Hand feed F18: NS12 changed -> LAUER key, else LAUER changed -> NS12 switch
+      A     "HMI_DB".MAN_FEED_SSW_MAIN; 
+      X     DB12.DBX  174.4; // NS12 Changed Since Last Run
+      JCN   Y005; 
+
+      A     "HMI_DB".MAN_FEED_SSW_MAIN; 
+      =     "M 152.0"; 
+      JU    Y006; 
+
+Y005: A     "M 152.0"; 
+      X     DB12.DBX  174.5; // LAUER Changed Since Last Run
+      JCN   Y006; 
+
+      A     "M 152.0"; 
+      =     "HMI_DB".MAN_FEED_SSW_MAIN; 
+
+Y006: NOP   0; 
+//;
+//Goes through F5 (v0.6): NS12 changed -> LAUER key, else LAUER changed -> NS12
+      A     "HMI_DB".ROLLER_SSW_MAIN; 
+      X     DB12.DBX  174.6; // NS12 Changed Since Last Run
+      JCN   Y007; 
+
+      A     "HMI_DB".ROLLER_SSW_MAIN; 
+      =     "M 150.3"; 
+      JU    Y008; 
+
+Y007: A     "M 150.3"; 
+      X     DB12.DBX  174.7; // LAUER Changed Since Last Run
+      JCN   Y008; 
+
+      A     "M 150.3"; 
+      =     "HMI_DB".ROLLER_SSW_MAIN; 
+
+Y008: NOP   0; 
+//;
+      AN    "M 152.0"; // F19 = NOT Hand Feed (Hand ON = Feed by 2145 OFF)
+      =     "M 153.7"; 
+
+Y009: A     "HMI_DB".FLIPPER_SSW_MAIN; // Previous States (Every Run)
+      =     DB12.DBX  174.0; 
+      A     "M 152.5"; 
+      =     DB12.DBX  174.1; 
+      A     "HMI_DB".TURNTABLE_SSW_MAIN; 
+      =     DB12.DBX  174.2; 
+      A     "M 152.2"; 
+      =     DB12.DBX  174.3; 
+      A     "HMI_DB".MAN_FEED_SSW_MAIN; 
+      =     DB12.DBX  174.4; 
+      A     "M 152.0"; 
+      =     DB12.DBX  174.5; 
+      A     "HMI_DB".ROLLER_SSW_MAIN; 
+      =     DB12.DBX  174.6; 
+      A     "M 150.3"; 
+      =     DB12.DBX  174.7; 
+NETWORK
+TITLE =Tst ON: C9 Time Used by the NS12 Shown on the LAUER (v0.6)
+//"PACKET POSITION DB".C9_Time_Used_ms (DB15.DBW102, mS) -> "DB LAUER".D_124
+//(DBW248, x 10 mS, rounded). Back to LAUER: it starts from this value (bumpless).
+
+      A     "M 140.3"; // NS12 in Control (Tst ON)
+      JCN   Y010; 
+
+      L     "PACKET POSITION DB".C9_Time_Used_ms; 
+      L     5; 
+      +I    ; 
+      L     10; 
+      /I    ; 
+      T     "DB LAUER".D_124; 
+
+Y010: NOP   0; 
+NETWORK
+TITLE =NS12 INIT Button - Shown Only With the Service Switch of This Screen (v0.7)
+//DB12.DBX21.5 = INIT button display flag (CX-Designer, every service screen).
+
+      A     "HMI_DB".ALL_SERVICE_ENABLE_SW; // DBX0.7
+      A(    ; 
+      L     "HMI_DB".ACTUAL_HMI_SCREEN_NO; 
+      L     1; 
+      ==I   ; 
+      A     "HMI_DB".SERVICE_SW_1_STATUS; 
+      O     ; 
+      L     "HMI_DB".ACTUAL_HMI_SCREEN_NO; 
+      L     2; 
+      ==I   ; 
+      A     "HMI_DB".SERVICE_SW_2_STATUS; 
+      O     ; 
+      L     "HMI_DB".ACTUAL_HMI_SCREEN_NO; 
+      L     3; 
+      ==I   ; 
+      A     "HMI_DB".SERVICE_SW_3_STATUS; 
+      )     ; 
+      =     DB12.DBX   21.5; // INIT Button Shown
+NETWORK
+TITLE =Hand Feed Switch Status - Every Scan (v0.4, H3)
+
+      A     "M 140.3"; 
+      A     "HMI_DB".MAN_FEED_SSW_MAIN; 
+      L     S5T#20M; 
+      SD    "Timer 103"; 
+      =     #HAND_FEED; 
+      =     "M 110.0"; 
+      =     "HMI_DB".MAN_FEED_SSW_STATUS; 
+//;
+      A     #HAND_FEED; 
+      =     "HMI_DB".HAND_FEED_ARROW_STATUS; 
+//;
+      A     #HAND_FEED; 
+      A     "Timer 103"; 
+      R     "HMI_DB".MAN_FEED_SSW_MAIN; 
+NETWORK
+TITLE =Turn Table Switch Status - Every Scan (v0.4, H3)
+
+      A     "M 7.3"; 
+      =     "HMI_DB".TURNTABLE_SSW_STATUS; 
+NETWORK
+TITLE =Flipper Switch Status - Every Scan (v0.4, H3)
+
+      A     "M 140.3"; 
+      A     "HMI_DB".FLIPPER_SSW_MAIN; 
+      =     "M 111.1"; 
+      =     "HMI_DB".FLIPPER_SSW_STATUS; 
+NETWORK
+TITLE =Roller Switch Status - Every Scan (v0.4, H3)
+
+      A     "M 140.3"; 
+      A     "HMI_DB".ROLLER_SSW_MAIN; 
+      =     "M 111.0"; 
+      =     "HMI_DB".ROLLER_SSW_STATUS; 
+NETWORK
+TITLE =Screen UpDate
+
+      A     "M 6.7"; 
+      FP    "FP 168.0"; 
+      =     #UPDATE_PULSE; 
+NETWORK
+TITLE =Screen 0 Soft Switches
+
+      A(    ; 
+      L     "HMI_DB".ACTUAL_HMI_SCREEN_NO; 
+      L     "HMI_UPDATE".HMI_MAIN_PAGE_GRAPHIC; 
+      <>I   ; 
+      )     ; 
+      O     #UPDATE_PULSE; 
+      JNB   MAIN; 
+NETWORK
+TITLE =Service Switch Status - Screen 0 SSW Inputs
+
+      A     "HMI_DB".SERVICE_SSW_MAIN; 
+      L     S5T#20M; 
+      SD    "Timer 101"; 
+      =     #SERVICE_ON; 
+      =     "HMI_DB".SERVICE_SSW_STATUS; 
+//;
+      A     #SERVICE_ON; 
+      A     "Timer 101"; 
+      R     "HMI_DB".SERVICE_SSW_MAIN; 
+NETWORK
+TITLE =HMI Service Switch Reset
+//HMI Service Switch Reset when 2145 Exits Packets + 10s Delay
+      A(    ; 
+      L     "HMI_DB".ACTUAL_HMI_SCREEN_NO; 
+      L     0; 
+      ==I   ; 
+      )     ; 
+      L     S5T#10S; 
+      SD    "Timer 6"; 
+//;
+      A     "Timer 6"; 
+      A     "E 34.7"; 
+      R     "HMI_DB".ALL_SERVICE_ENABLE_SW; 
+      R     "HMI_DB".SERVICE_SW_1_STATUS; 
+      R     "HMI_DB".SERVICE_SW_2_STATUS; 
+      R     "HMI_DB".SERVICE_SW_3_STATUS; 
+      R     "HMI_DB".SERVICE_SW_1_2_STATUS; 
+NETWORK
+TITLE =Main Screen Graphic
+
+      L     "HMI_DB".ACTUAL_HMI_SCREEN_NO; 
+      T     "HMI_UPDATE".HMI_MAIN_PAGE_GRAPHIC; 
+
+MAIN: NOP   0; 
+END_FUNCTION
