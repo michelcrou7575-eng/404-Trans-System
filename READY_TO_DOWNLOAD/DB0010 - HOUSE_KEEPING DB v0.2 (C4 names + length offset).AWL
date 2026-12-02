@@ -1,0 +1,70 @@
+DATA_BLOCK "HOUSE_KEEPING DB"
+TITLE =
+//v0.2 2026-12-02: names for the C4 words used by FC932 v0.6...v0.9 (same addresses),
+//C3 / C10 names KEPT (still written by FC925 / FC955), + C4_Len_Offset_mm at the END
+//(DBW42, 10 mm). Structure changed: DOWNLOAD DB10 (between two C4 loads).
+VERSION : 0.2
+
+
+  STRUCT 	
+   C4_First_Collating : BOOL ;	//C4 First Packet Collating
+   C4_First_Collating_Done : BOOL ;	//C4 First Packet Collating Done
+   C10_First_Collating : BOOL ;	//C10 First Packet Collating
+   C10_First_Collating_Done : BOOL ;	//C10 First Packet Collating Done
+   C4_Cal_Armed : BOOL ;	//FC932: 5830 mm Calibration Armed (DBX0.4)
+   C4_Cal_FP_B67 : BOOL ;	//FC932: Edge Memory First Packet at B6.7 (DBX0.5)
+   C4_Cal_FP_B70 : BOOL ;	//FC932: Edge Memory B7.0 (DBX0.6)
+   C4_Stop_Armed : BOOL ;	//FC932: Stop Time Measure Armed (DBX0.7)
+   C4_Count_Ref : INT ;	//FC932: C4 Load Count Reference (PIW 330 at Gate Open) (DBW2)
+   C4_Added_Scans_mS : INT ;	//C4 Added Scan Cycles [mS] (DBW4)
+   C4_Stop_Start_Count : INT ;	//FC932: PIW 330 at Release OFF (Internal) (DBW6)
+   C3_Encoder_READ_Mem : INT ;	//FC925 (C3): Encoder Read / Print [ep] (DBW8)
+   C4_Encoder_READ_Mem : INT ;	//C4 Encoder Read / Print [ep](Encoder Pulses) (DBW10)
+   C10_Encoder_READ_Mem : INT ;	//FC955 (C10): Encoder Read / Print [ep] (DBW12)
+   C3_Packet_Length_ep : INT ;	//FC925 (C3): Encoder Length [ep] (DBW14)
+   C4_Stop_ms : INT ;	//FC932: C4 STOP TIME Loaded, Release OFF -> Still [mS] (DBW16)
+   C10_Packet_Width_ep : INT ;	//FC955 (C10): Encoder Width [ep] (DBW18)
+   C3_Packet_Length_mm : INT ;	//FC925 (C3): Packet Length [mm] (DBW20)
+   C4_Packet_Length_mm : INT ;	//C4 Packet Lenght [mm] (+ C4_Len_Offset_mm) (DBW22)
+   C10_Packet_Width_mm : INT ;	//FC955 (C10): Packet Width [mm] (DBW24)
+   C4_Packet_Length_mS : INT ;	//C4 Packet Lenght [mS] (DBW26)
+   C4_Stop_Last_Move_ms : INT ;	//FC932: Stop Measure - Last Count Change [mS] (Internal) (DBW28)
+   C4_Coast_mm : INT ;	//FC932: C4 COAST After Release OFF, Loaded [mm] (DBW30)
+   C4_Stop_Run_ms : INT ;	//FC932: Stop Measure - Running [mS] (Internal) (DBW32)
+   C4_Cal_Count_B67 : INT ;	//FC932: PIW 330 at First Packet B6.7 (DBW34)
+   C4_B67_B70 : INT ;	//FC932: Pulses B6.7 -> B7.0 (DBW36)
+   C4_mm : INT ;	//FC932: B6.7 -> B7.0 [mm] With DB1.DBW18 - Should Be 5830 (DBW38)
+   C4_Circ_For_5830 : INT ;	//FC932: DB1.DBW18 Value for Exactly 5830 mm (DBW40)
+   C4_Len_Offset_mm : INT  := 10;	//C4 Packet Length Offset [mm] (Sensor / Sack Ends) (DBW42)
+  END_STRUCT ;	
+BEGIN
+   C4_First_Collating := FALSE; 
+   C4_First_Collating_Done := FALSE; 
+   C10_First_Collating := FALSE; 
+   C10_First_Collating_Done := FALSE; 
+   C4_Cal_Armed := FALSE; 
+   C4_Cal_FP_B67 := FALSE; 
+   C4_Cal_FP_B70 := FALSE; 
+   C4_Stop_Armed := FALSE; 
+   C4_Count_Ref := 0; 
+   C4_Added_Scans_mS := 0; 
+   C4_Stop_Start_Count := 0; 
+   C3_Encoder_READ_Mem := 0; 
+   C4_Encoder_READ_Mem := 0; 
+   C10_Encoder_READ_Mem := 0; 
+   C3_Packet_Length_ep := 0; 
+   C4_Stop_ms := 0; 
+   C10_Packet_Width_ep := 0; 
+   C3_Packet_Length_mm := 0; 
+   C4_Packet_Length_mm := 654; 
+   C10_Packet_Width_mm := 0; 
+   C4_Packet_Length_mS := 0; 
+   C4_Stop_Last_Move_ms := 0; 
+   C4_Coast_mm := 0; 
+   C4_Stop_Run_ms := 0; 
+   C4_Cal_Count_B67 := 0; 
+   C4_B67_B70 := 0; 
+   C4_mm := 0; 
+   C4_Circ_For_5830 := 0; 
+   C4_Len_Offset_mm := 10; 
+END_DATA_BLOCK
