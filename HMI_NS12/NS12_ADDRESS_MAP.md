@@ -74,6 +74,7 @@ Symbol table exported from CX-Designer, matched with DB12 "HMI_DB" and DB1 "DB U
 | Packetizer_Gate_Status | BOOL | `DB0012_DBX00001.07` | "HMI_DB".PACKETIZER_GATE_STATUS | FLS 2145 Packetizer Flap Gate - Status Bit |
 | Init_PB | BOOL | `DB0012_DBX00000.06` | "HMI_DB".SERVICE_INIT_PB | FLS Service Initialisation PB |
 | (Init_Show) | BOOL | `DB0012_DBX00175.00` | "HMI_DB".WORD_SPARE2 bit 8 | INIT button display flag (FC1100 v0.7): All Service Enable AND service switch of the screen shown |
+| (Elev_Loaded) | BOOL | `DB0012_DBX00175.01` | "HMI_DB".WORD_SPARE2 bit 9 | Elevator packet on platform memory (FC916 v0.1) - can be shown as a lamp |
 | AutoGen93 | BOOL | `DB0012_DBX00008.01` | "HMI_DB".PUSHER_1_MOTOR_STATUS | FL Pusher 1 - Motor M42.6 Status Bit |
 | AutoGen94 | BOOL | `DB0012_DBX00008.03` | "HMI_DB".CONVEYOR_2B_MOTOR_STATUS | FL Conv 2 Belt - Motor M43.4 Status Bit |
 | AutoGen95 | BOOL | `DB0012_DBX00008.04` | "HMI_DB".CONVEYOR_2R_MOTOR_STATUS | FL Conv 2 Roller - Motor M43.5 Status Bit |
