@@ -9,10 +9,9 @@ TITLE =Main Cycle
 //PIW) for C3 / C4 / C10. OLD FC1011...FC1086 and FC924 / FC931 / FC954 no longer
 //called, "TESTING DB" (DB111) no longer read. Back: load OB1 v0.2.
 //v1.0 2026-11-23: CALL FC1220 "HMI ALARMS FC" (NS12 alarm bits in DB13).
-//v1.1 2026-12-02: SCAN PROFILER marks (FC1299 / DB17): time of each group of
-//blocks (1 mS ticks, SFC64), group 0 = between two OB1 (comm, OB35, I/O).
-//Measurement only: DB17.Enable = 0 or remove the marks when done.
-//v1.2 2026-12-02: marks call FC 1299 by number (no symbol needed), shorter titles.
+//v1.2 2026-12-03 (from the SHOP OB1 v1.0): + 6 SCAN PROFILER marks, CALL FC 1299
+//(DB17): group 0 = between two OB1, 1...5 = groups of blocks. Measurement only:
+//DB17.DBX0.0 = 0 stops it, or load OB1 v1.0 back.
 VERSION : 1.2
 
 
@@ -43,19 +42,19 @@ NETWORK
 TITLE =Scan Triggers
 
       A     "M 6.0"; 
-      FP    "FP 188.0"; 
+      FP    "M 188.0"; 
       =     "M 13.0"; 
 //;
       A     "M 6.1"; 
-      FP    "FP 188.1"; 
+      FP    "M 188.1"; 
       =     "M 13.1"; 
 //;
       A     "M 6.3"; 
-      FP    "FP 188.2"; 
+      FP    "M 188.2"; 
       =     "M 13.2"; 
 //;
       A     "M 6.5"; 
-      FP    "FP 188.3"; 
+      FP    "M 188.3"; 
       =     "M 13.3"; 
 NETWORK
 TITLE =Packet Counters
@@ -64,6 +63,8 @@ TITLE =Packet Counters
 //
 //
 //  CALL  "ELEVATOR TEST FUNCTION"
+
+
 NETWORK
 TITLE =Lauer Comms
 
@@ -79,38 +80,38 @@ TITLE =Utility Blocks
       CALL FC  1299 (// Profiler Mark 1
            GROUP                    := 1);
       CALL "HMI PACKET COUNTER  NEW" ;
-      CALL "ALARM MANAGER" ;// FC1220 - NS12 Alarm Bits (DB13)
+      CALL "ALARM MANAGER" ;                // FC1220 - NS12 Alarm Bits (DB13)
       CALL FC  1299 (// Profiler Mark 2
            GROUP                    := 2);
 NETWORK
 TITLE =Program Blocks
 
-      CALL "NEW CLEARING" ;// FC911
-      CALL "NEW C0 + PUSHER 0" ;// FC912
-      CALL "NEW ELEVATOR + PUSHER 1" ;// FC916
-      CALL "NEW C1 - BELT" ;// FC918
-      CALL "NEW C2 - ANGLE B+R" ;// FC922
-      CALL "NEW C3 - SLAT PIW" ;// FC925 - PIW 328
-      CALL "NEW C4 - COLLATOR PIW" ;// FC932 - PIW 330 / 332
+      CALL "NEW CLEARING" ;              // FC911
+      CALL "NEW C0 + PUSHER 0" ;         // FC912
+      CALL "NEW ELEVATOR + PUSHER 1" ;   // FC916
+      CALL "NEW C1 - BELT" ;             // FC918
+      CALL "NEW C2 - ANGLE B+R" ;        // FC922
+      CALL "NEW C3 - SLAT PIW" ;         // FC925 - PIW 328
+      CALL "NEW C4 - COLLATOR PIW" ;     // FC932 - PIW 330 / 332
       CALL FC  1299 (// Profiler Mark 3
            GROUP                    := 3);
-      CALL "NEW C5 - LINK" ;// FC934
-      CALL "NEW C6 - FLIP DELIV." ;// FC938
-      CALL "NEW C7 - FLIPPER" ;// FC942
-      CALL "NEW C8 - TURNTABLE" ;// FC948
-      CALL "NEW C9 - PUSHER 2" ;// FC950
-      CALL "NEW C10 - PIVOT PIW" ;// FC955 - PIW 334
-      CALL "PACKET WIDTH MEASURE" ;// FC1210 - Width DB30 + Blanking DB31
+      CALL "NEW C5 - LINK" ;             // FC934
+      CALL "NEW C6 - FLIP DELIV." ;      // FC938
+      CALL "NEW C7 - FLIPPER" ;          // FC942
+      CALL "NEW C8 - TURNTABLE" ;        // FC948
+      CALL "NEW C9 - PUSHER 2" ;         // FC950
+      CALL "NEW C10 - PIVOT PIW" ;       // FC955 - PIW 334
+      CALL "PACKET WIDTH MEASURE" ;      // FC1210 - Width DB30 + Blanking DB31
       CALL FC  1299 (// Profiler Mark 4
            GROUP                    := 4);
-      CALL "NEW C11 - LINK 1 LO" ;// FC958
-      CALL "NEW C12 - LINK 2 LO" ;// FC962
-      CALL "NEW C13 - DELIV. LO" ;// FC966
-      CALL "NEW LOADER FINGERS" ;// FC970
-      CALL "NEW LOADER LIFT" ;// FC974
-      CALL "NEW C21 - LINK 1 HI" ;// FC978
-      CALL "NEW C22 - LINK 2 HI" ;// FC982
-      CALL "NEW C23 - DELIV. HI" ;// FC986
+      CALL "NEW C11 - LINK 1 LO" ;       // FC958
+      CALL "NEW C12 - LINK 2 LO" ;       // FC962
+      CALL "NEW C13 - DELIV. LO" ;       // FC966
+      CALL "NEW LOADER FINGERS" ;        // FC970
+      CALL "NEW LOADER LIFT" ;           // FC974
+      CALL "NEW C21 - LINK 1 HI" ;       // FC978
+      CALL "NEW C22 - LINK 2 HI" ;       // FC982
+      CALL "NEW C23 - DELIV. HI" ;       // FC986
 
 
 NETWORK
