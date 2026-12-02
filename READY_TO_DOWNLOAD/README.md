@@ -72,6 +72,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-03 | FC1100 v0.8, FC916 v0.2 (shop text) | Reviewed: same code as READY. DB12.DBX21.5 named "HMI_DB".INIT_PB_SHOW, DBX21.6 = "HMI_DB".BIT174 (packet on platform) |
 | 2026-12-03 | ALL1.txt check | Shop project source: FC912 v0.4, FC916 v0.2, FC1100 v0.8, FC962/966/982/986 = READY code (symbols only). Shop renames: DB1 v0.5 Loader_*, 4780; DB10 v0.1 names; FC932 v0.12 4780 / 1000; FC1200 + "Time Adjust Display - Clear"; FC1208 edges FP 144.x; OB1 FP 188.x. No conflicts found |
 | 2026-12-03 | FC1100 v0.8, FC916 v0.2, FC912 v0.4 | INIT display bit -> DB12.DBX21.5, elevator loaded bit -> DB12.DBX21.6 |
 | 2026-12-03 | FC916 v0.1, FC912 v0.3 | Elevator packet on platform memory (DB12.DBX175.1): no second load, survives INIT |
