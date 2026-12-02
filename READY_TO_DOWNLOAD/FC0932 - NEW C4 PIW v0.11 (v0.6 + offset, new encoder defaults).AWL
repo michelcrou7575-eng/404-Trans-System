@@ -29,8 +29,9 @@ TITLE =FC 932 > NEW FC931 (was FC1031) - Collator Conveyor 4 Pos.6
 //the VAT; old SpareWord, used by no other block). The DB10 words of the 5830 mm
 //calibration are addressed ABSOLUTELY (DBX0.4...0.6, DBW34...40), so this block
 //compiles with any DB10 names (v0.1 or renamed). Gate 3 logic = v0.6 (unchanged).
+//v0.11 2026-12-03: defaults if DB1 is 0 = NEW encoder: 1000 P/R and 4779 (was 100 / 6350).
 NAME : POS_6
-VERSION : 0.10
+VERSION : 0.11
 
 
 VAR_TEMP
@@ -48,21 +49,21 @@ END_VAR
 BEGIN
 NETWORK
 TITLE =C4 Encoder Settings (DB1) - Defaults if Not Set
-//DBW0 C4_Encoder_PPR: 100 = E6B2-CWZ6C (now), 1000 = E6C2-CWZ6C.
-//DBW18 C4_Wheel_Circ_01mm: 6350 = 635.0 mm per turn (6.35 mm/pulse @ 100 P/R).
+//DBW0 C4_Encoder_PPR: 1000 = E6C2-CWZ6C (since 2026-12-01), 100 = old E6B2.
+//DBW18 C4_Wheel_Circ_01mm: 4779 = calibrated over 5830 mm (old encoder: 6350).
 
       L     "DB UTILITY".C4_Encoder_PPR; 
       L     0; 
       >I    ; 
       JC    P001; 
-      L     100; // Not Set: 100 P/R (As Before)
+      L     1000; // Not Set: 1000 P/R (E6C2, Since 2026-12-01)
       T     "DB UTILITY".C4_Encoder_PPR; 
 
 P001: L     "DB UTILITY".C4_Wheel_Circ_01mm; 
       L     0; 
       >I    ; 
       JC    P002; 
-      L     6350; // Not Set: 635.0 mm (As Before)
+      L     4779; // Not Set: 477.9 mm (153.2 mm Drive Wheel, Calibrated)
       T     "DB UTILITY".C4_Wheel_Circ_01mm; 
 
 P002: L     "DB UTILITY".C4_Stop_Delay_ms; 
