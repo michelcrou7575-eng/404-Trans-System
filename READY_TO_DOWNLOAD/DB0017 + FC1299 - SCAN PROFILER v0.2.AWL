@@ -2,7 +2,8 @@ DATA_BLOCK DB 17
 TITLE =Scan Profiler - Time per Group of Blocks
 //v0.1 2026-12-02: written by FC1299 "SCAN PROFILER" (OB1 marks). Averages over
 //Window scans (0.1 mS), maxima since Reset_Max. Group 0 = outside OB1 code.
-VERSION : 0.1
+//v0.2 2026-12-02: same layout; FC1299 now addresses DB17 absolutely (no symbol needed).
+VERSION : 0.2
 
   STRUCT 	
    Enable : BOOL  := TRUE;	//1 = Measure (DBX0.0)
@@ -52,67 +53,71 @@ TITLE =Scan Profiler - One Mark (Called From OB1)
 //v0.1 2026-12-02: time since the previous mark (SFC64 TIME_TCK, 1 mS) added to
 //GROUP (0...5): sum, max, average every Window scans. GROUP 0 also counts the
 //scans and the OB1 cycle ("DB UTILITY".Scan_Cycle_Previous). Measurement only.
-VERSION : 0.1
+//v0.2 2026-12-02: compile fix: temp DT renamed DELTA (DT = DATE_AND_TIME keyword),
+//DB17 addressed ABSOLUTELY (no symbol import needed). DB17 layout: DBX0.0 Enable,
+//DBX0.1 Reset_Max, DBW2 Window, DBW4 Count, DBD6 Last_Tick, DBW10 Cycle_Max,
+//DBW12 Cycle_Avg_x10, DBD14 Cycle_Sum, groups G0...G5 from DBB18, 8 bytes each:
+//DBD+0 Sum_ms, DBW+4 Max_ms, DBW+6 Avg_x10.
+VERSION : 0.2
 
 VAR_INPUT
   GROUP : INT ;	//0 = Start of OB1 ... 5 = End of OB1
 END_VAR
 VAR_TEMP
   NOW : TIME ;	//SFC64
-  DT : DINT ;	//Time Since Last Mark [mS]
-  G : INT ;	
-  K : INT ;	
+  DELTA : DINT ;	//Time Since Last Mark [mS]
+  G : INT ;	//Loop Index
 END_VAR
 BEGIN
 NETWORK
 TITLE =Time Since the Last Mark
 
-      A     "SCAN PROFILE DB".Enable; 
+      A     DB17.DBX    0.0; // Enable
       JCN   Z099; 
 
       CALL SFC   64 (
            RET_VAL                  := #NOW);
 
       L     #NOW; 
-      L     "SCAN PROFILE DB".Last_Tick; 
+      L     DB17.DBD    6; // Last_Tick
       -D    ; 
-      T     #DT; 
+      T     #DELTA; 
       L     #NOW; 
-      T     "SCAN PROFILE DB".Last_Tick; 
+      T     DB17.DBD    6; 
 //;
-      L     #DT; 
+      L     #DELTA; 
       L     L#0; 
       <D    ; // Clock Wrap
       JCN   Z001; 
 
       L     L#0; 
-      T     #DT; 
+      T     #DELTA; 
 
-Z001: L     #DT; 
+Z001: L     #DELTA; 
       L     L#30000; 
-      >D    ; // First Call / Stop: Ignore
+      >D    ; // First Call / After Stop: Ignore
       JCN   Z002; 
 
       L     L#0; 
-      T     #DT; 
+      T     #DELTA; 
 
-Z002: A     "SCAN PROFILE DB".Reset_Max; 
+Z002: A     DB17.DBX    0.1; // Reset_Max
       JCN   Z003; 
 
       L     0; 
-      T     "SCAN PROFILE DB".Cycle_Max; 
-      T     "SCAN PROFILE DB".G0.Max_ms; 
-      T     "SCAN PROFILE DB".G1.Max_ms; 
-      T     "SCAN PROFILE DB".G2.Max_ms; 
-      T     "SCAN PROFILE DB".G3.Max_ms; 
-      T     "SCAN PROFILE DB".G4.Max_ms; 
-      T     "SCAN PROFILE DB".G5.Max_ms; 
+      T     DB17.DBW   10; // Cycle_Max
+      T     DB17.DBW   22; // G0.Max_ms
+      T     DB17.DBW   30; // G1.Max_ms
+      T     DB17.DBW   38; // G2.Max_ms
+      T     DB17.DBW   46; // G3.Max_ms
+      T     DB17.DBW   54; // G4.Max_ms
+      T     DB17.DBW   62; // G5.Max_ms
       SET   ; 
-      R     "SCAN PROFILE DB".Reset_Max; 
+      R     DB17.DBX    0.1; 
 
 Z003: NOP   0; 
 NETWORK
-TITLE =Add to the Group (Pointer: Group x 8 Bytes From G0, DBB18)
+TITLE =Add to the Group (G0 at DBB18, 8 Bytes per Group)
 
       L     #GROUP; 
       L     0; 
@@ -124,32 +129,32 @@ TITLE =Add to the Group (Pointer: Group x 8 Bytes From G0, DBB18)
       >I    ; 
       JC    Z099; 
 
-      OPN   "SCAN PROFILE DB"; 
       L     #GROUP; 
       L     8; 
       *I    ; 
       L     18; 
       +I    ; 
       SLD   3; 
-      LAR1  ; // AR1 = G[GROUP]
+      LAR1  ; // AR1 = Group Start
+      OPN   DB    17; 
 //;
       L     DBD [AR1,P#0.0]; // Sum_ms
-      L     #DT; 
+      L     #DELTA; 
       +D    ; 
       T     DBD [AR1,P#0.0]; 
 //;
-      L     #DT; 
+      L     #DELTA; 
       L     DBW [AR1,P#4.0]; // Max_ms
       ITD   ; 
       >D    ; 
       JCN   Z010; 
 
-      L     #DT; 
+      L     #DELTA; 
       T     DBW [AR1,P#4.0]; 
 
 Z010: NOP   0; 
 NETWORK
-TITLE =Group 0 = Start of OB1: Count Scans, OB1 Cycle, Averages Every Window
+TITLE =Group 0 (Start of OB1): Scans, OB1 Cycle, Averages
 
       L     #GROUP; 
       L     0; 
@@ -157,38 +162,37 @@ TITLE =Group 0 = Start of OB1: Count Scans, OB1 Cycle, Averages Every Window
       JC    Z099; 
 
       L     "DB UTILITY".Scan_Cycle_Previous; 
-      L     "SCAN PROFILE DB".Cycle_Max; 
+      L     DB17.DBW   10; // Cycle_Max
       >I    ; 
       JCN   Z020; 
 
       L     "DB UTILITY".Scan_Cycle_Previous; 
-      T     "SCAN PROFILE DB".Cycle_Max; 
+      T     DB17.DBW   10; 
 
-Z020: L     "SCAN PROFILE DB".Cycle_Sum; 
+Z020: L     DB17.DBD   14; // Cycle_Sum
       L     "DB UTILITY".Scan_Cycle_Previous; 
       ITD   ; 
       +D    ; 
-      T     "SCAN PROFILE DB".Cycle_Sum; 
+      T     DB17.DBD   14; 
 //;
-      L     "SCAN PROFILE DB".Count; 
+      L     DB17.DBW    4; // Count
       L     1; 
       +I    ; 
-      T     "SCAN PROFILE DB".Count; 
-      L     "SCAN PROFILE DB".Window; 
+      T     DB17.DBW    4; 
+      L     DB17.DBW    2; // Window
       <I    ; 
       JC    Z099; // Window Not Full Yet
 //;
-      L     "SCAN PROFILE DB".Cycle_Sum; 
+      L     DB17.DBD   14; 
       L     L#10; 
       *D    ; 
-      L     "SCAN PROFILE DB".Count; 
+      L     DB17.DBW    4; 
       ITD   ; 
       /D    ; 
-      T     "SCAN PROFILE DB".Cycle_Avg_x10; 
+      T     DB17.DBW   12; // Cycle_Avg_x10
       L     L#0; 
-      T     "SCAN PROFILE DB".Cycle_Sum; 
+      T     DB17.DBD   14; 
 //;
-      OPN   "SCAN PROFILE DB"; 
       L     0; 
       T     #G; 
 
@@ -199,13 +203,14 @@ Z021: L     #G;
       +I    ; 
       SLD   3; 
       LAR1  ; 
-      L     DBD [AR1,P#0.0]; // Sum
+      OPN   DB    17; 
+      L     DBD [AR1,P#0.0]; // Sum_ms
       L     L#10; 
       *D    ; 
-      L     "SCAN PROFILE DB".Count; 
+      L     DB17.DBW    4; // Count
       ITD   ; 
       /D    ; 
-      OPN   "SCAN PROFILE DB"; 
+      OPN   DB    17; 
       T     DBW [AR1,P#6.0]; // Avg_x10
       L     L#0; 
       T     DBD [AR1,P#0.0]; 
@@ -218,7 +223,7 @@ Z021: L     #G;
       JC    Z021; 
 //;
       L     0; 
-      T     "SCAN PROFILE DB".Count; 
+      T     DB17.DBW    4; // Count
 
 Z099: NOP   0; 
 END_FUNCTION

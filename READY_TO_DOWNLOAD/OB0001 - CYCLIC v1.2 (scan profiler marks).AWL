@@ -12,7 +12,8 @@ TITLE =Main Cycle
 //v1.1 2026-12-02: SCAN PROFILER marks (FC1299 / DB17): time of each group of
 //blocks (1 mS ticks, SFC64), group 0 = between two OB1 (comm, OB35, I/O).
 //Measurement only: DB17.Enable = 0 or remove the marks when done.
-VERSION : 1.1
+//v1.2 2026-12-02: marks call FC 1299 by number (no symbol needed), shorter titles.
+VERSION : 1.2
 
 
 VAR_TEMP
@@ -29,9 +30,9 @@ VAR_TEMP
 END_VAR
 BEGIN
 NETWORK
-TITLE =Scan Profiler - Mark 0 (Start of OB1: Group 0 = Time Between Two OB1)
+TITLE =Scan Profiler Mark 0 - Start of OB1
 
-      CALL "SCAN PROFILER" (// Mark 0: Start of OB1
+      CALL FC  1299 (// Profiler Mark 0
            GROUP                    := 0);
 NETWORK
 TITLE =Scan Time
@@ -75,11 +76,11 @@ TITLE =Utility Blocks
       CALL "FM350 COUNTERS" ;
       CALL "BLINKER" ;
       CALL "LIGHT CURTAIN - SAFETY" ;
-      CALL "SCAN PROFILER" (// Mark 1: End Group 1 - Restart, Control, FM350, Blinker, Light Curtain
+      CALL FC  1299 (// Profiler Mark 1
            GROUP                    := 1);
       CALL "HMI PACKET COUNTER  NEW" ;
       CALL "ALARM MANAGER" ;// FC1220 - NS12 Alarm Bits (DB13)
-      CALL "SCAN PROFILER" (// Mark 2: End Group 2 - FC1208 Counters, FC1220 Alarms
+      CALL FC  1299 (// Profiler Mark 2
            GROUP                    := 2);
 NETWORK
 TITLE =Program Blocks
@@ -91,7 +92,7 @@ TITLE =Program Blocks
       CALL "NEW C2 - ANGLE B+R" ;// FC922
       CALL "NEW C3 - SLAT PIW" ;// FC925 - PIW 328
       CALL "NEW C4 - COLLATOR PIW" ;// FC932 - PIW 330 / 332
-      CALL "SCAN PROFILER" (// Mark 3: End Group 3 - Clearing, C0, Elevator, C1...C4
+      CALL FC  1299 (// Profiler Mark 3
            GROUP                    := 3);
       CALL "NEW C5 - LINK" ;// FC934
       CALL "NEW C6 - FLIP DELIV." ;// FC938
@@ -100,7 +101,7 @@ TITLE =Program Blocks
       CALL "NEW C9 - PUSHER 2" ;// FC950
       CALL "NEW C10 - PIVOT PIW" ;// FC955 - PIW 334
       CALL "PACKET WIDTH MEASURE" ;// FC1210 - Width DB30 + Blanking DB31
-      CALL "SCAN PROFILER" (// Mark 4: End Group 4 - C5...C10, FC1215, Width
+      CALL FC  1299 (// Profiler Mark 4
            GROUP                    := 4);
       CALL "NEW C11 - LINK 1 LO" ;// FC958
       CALL "NEW C12 - LINK 2 LO" ;// FC962
@@ -152,8 +153,8 @@ TITLE =Always ON
       AN    "M 50.0"; 
       S     "M 50.0"; 
 NETWORK
-TITLE =Scan Profiler - Mark 5 (End of OB1: Group 5 = C11...C23, Loader, Setup, Rest)
+TITLE =Scan Profiler Mark 5 - End of OB1
 
-      CALL "SCAN PROFILER" (// Mark 5: End of OB1
+      CALL FC  1299 (// Profiler Mark 5
            GROUP                    := 5);
 END_ORGANIZATION_BLOCK
