@@ -30,8 +30,10 @@ TITLE =FC 932 > NEW FC931 (was FC1031) - Collator Conveyor 4 Pos.6
 //calibration are addressed ABSOLUTELY (DBX0.4...0.6, DBW34...40), so this block
 //compiles with any DB10 names (v0.1 or renamed). Gate 3 logic = v0.6 (unchanged).
 //v0.11 2026-12-03: defaults if DB1 is 0 = NEW encoder: 1000 P/R and 4779 (was 100 / 6350).
+//v0.12 2026-12-03: offset moved to DB10.DBW8 = C4_Len_Offset_mm (your DB10). DBW8 is
+//free: FC925 / FC955 HOUSE_KEEPING writes are commented out in the PLC.
 NAME : POS_6
-VERSION : 0.11
+VERSION : 0.12
 
 
 VAR_TEMP
@@ -263,7 +265,7 @@ NPRT: AN    "B 6.7"; // C4 InFeed Sens - New Packet End
       L     1.000000e+001; 
       /R    ; // [mm]
       RND   ; 
-      L     DB10.DBW    2; // + Length Offset [mm] (Sensor / Sack Ends) - VAT: 10
+      L     DB10.DBW    8; // + C4_Len_Offset_mm [mm] (Sensor / Sack Ends) - VAT: 10
       +I    ; 
       T     "HOUSE_KEEPING DB".C4_Packet_Length_mm; 
 
