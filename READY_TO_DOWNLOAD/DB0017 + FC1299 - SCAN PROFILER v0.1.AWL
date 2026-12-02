@@ -1,0 +1,224 @@
+DATA_BLOCK DB 17
+TITLE =Scan Profiler - Time per Group of Blocks
+//v0.1 2026-12-02: written by FC1299 "SCAN PROFILER" (OB1 marks). Averages over
+//Window scans (0.1 mS), maxima since Reset_Max. Group 0 = outside OB1 code.
+VERSION : 0.1
+
+  STRUCT 	
+   Enable : BOOL  := TRUE;	//1 = Measure (DBX0.0)
+   Reset_Max : BOOL ;	//1 = Clear All Max (Auto Reset) (DBX0.1)
+   Window : INT  := 1000;	//Scans per Average (DBW2)
+   Count : INT ;	//Scans in This Window (DBW4)
+   Last_Tick : DINT ;	//SFC64 Time at the Last Mark [mS] (DBD6)
+   Cycle_Max : INT ;	//OB1 Cycle MAX Since Reset [mS] (DBW10)
+   Cycle_Avg_x10 : INT ;	//OB1 Cycle AVERAGE [0.1 mS] (DBW12)
+   Cycle_Sum : DINT ;	//Internal (DBD14)
+   G0 : STRUCT 	//Group 0: Between Two OB1 (Comm, OB35, Process Image)
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G1 : STRUCT 	//Group 1: Restart, Control, FM350, Blinker, Light Curtain
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G2 : STRUCT 	//Group 2: FC1208 Counters + FC1220 Alarms
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G3 : STRUCT 	//Group 3: Clearing, C0, Elevator, C1...C4
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G4 : STRUCT 	//Group 4: C5...C10, FC1215, Width
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G5 : STRUCT 	//Group 5: C11...C23, Loader, Setup, Rest
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+  END_STRUCT ;	
+BEGIN
+END_DATA_BLOCK
+
+FUNCTION FC 1299 : VOID
+TITLE =Scan Profiler - One Mark (Called From OB1)
+//v0.1 2026-12-02: time since the previous mark (SFC64 TIME_TCK, 1 mS) added to
+//GROUP (0...5): sum, max, average every Window scans. GROUP 0 also counts the
+//scans and the OB1 cycle ("DB UTILITY".Scan_Cycle_Previous). Measurement only.
+VERSION : 0.1
+
+VAR_INPUT
+  GROUP : INT ;	//0 = Start of OB1 ... 5 = End of OB1
+END_VAR
+VAR_TEMP
+  NOW : TIME ;	//SFC64
+  DT : DINT ;	//Time Since Last Mark [mS]
+  G : INT ;	
+  K : INT ;	
+END_VAR
+BEGIN
+NETWORK
+TITLE =Time Since the Last Mark
+
+      A     "SCAN PROFILE DB".Enable; 
+      JCN   Z099; 
+
+      CALL SFC   64 (
+           RET_VAL                  := #NOW);
+
+      L     #NOW; 
+      L     "SCAN PROFILE DB".Last_Tick; 
+      -D    ; 
+      T     #DT; 
+      L     #NOW; 
+      T     "SCAN PROFILE DB".Last_Tick; 
+//;
+      L     #DT; 
+      L     L#0; 
+      <D    ; // Clock Wrap
+      JCN   Z001; 
+
+      L     L#0; 
+      T     #DT; 
+
+Z001: L     #DT; 
+      L     L#30000; 
+      >D    ; // First Call / Stop: Ignore
+      JCN   Z002; 
+
+      L     L#0; 
+      T     #DT; 
+
+Z002: A     "SCAN PROFILE DB".Reset_Max; 
+      JCN   Z003; 
+
+      L     0; 
+      T     "SCAN PROFILE DB".Cycle_Max; 
+      T     "SCAN PROFILE DB".G0.Max_ms; 
+      T     "SCAN PROFILE DB".G1.Max_ms; 
+      T     "SCAN PROFILE DB".G2.Max_ms; 
+      T     "SCAN PROFILE DB".G3.Max_ms; 
+      T     "SCAN PROFILE DB".G4.Max_ms; 
+      T     "SCAN PROFILE DB".G5.Max_ms; 
+      SET   ; 
+      R     "SCAN PROFILE DB".Reset_Max; 
+
+Z003: NOP   0; 
+NETWORK
+TITLE =Add to the Group (Pointer: Group x 8 Bytes From G0, DBB18)
+
+      L     #GROUP; 
+      L     0; 
+      <I    ; 
+      JC    Z099; 
+
+      L     #GROUP; 
+      L     5; 
+      >I    ; 
+      JC    Z099; 
+
+      OPN   "SCAN PROFILE DB"; 
+      L     #GROUP; 
+      L     8; 
+      *I    ; 
+      L     18; 
+      +I    ; 
+      SLD   3; 
+      LAR1  ; // AR1 = G[GROUP]
+//;
+      L     DBD [AR1,P#0.0]; // Sum_ms
+      L     #DT; 
+      +D    ; 
+      T     DBD [AR1,P#0.0]; 
+//;
+      L     #DT; 
+      L     DBW [AR1,P#4.0]; // Max_ms
+      ITD   ; 
+      >D    ; 
+      JCN   Z010; 
+
+      L     #DT; 
+      T     DBW [AR1,P#4.0]; 
+
+Z010: NOP   0; 
+NETWORK
+TITLE =Group 0 = Start of OB1: Count Scans, OB1 Cycle, Averages Every Window
+
+      L     #GROUP; 
+      L     0; 
+      <>I   ; 
+      JC    Z099; 
+
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      L     "SCAN PROFILE DB".Cycle_Max; 
+      >I    ; 
+      JCN   Z020; 
+
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      T     "SCAN PROFILE DB".Cycle_Max; 
+
+Z020: L     "SCAN PROFILE DB".Cycle_Sum; 
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      ITD   ; 
+      +D    ; 
+      T     "SCAN PROFILE DB".Cycle_Sum; 
+//;
+      L     "SCAN PROFILE DB".Count; 
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".Count; 
+      L     "SCAN PROFILE DB".Window; 
+      <I    ; 
+      JC    Z099; // Window Not Full Yet
+//;
+      L     "SCAN PROFILE DB".Cycle_Sum; 
+      L     L#10; 
+      *D    ; 
+      L     "SCAN PROFILE DB".Count; 
+      ITD   ; 
+      /D    ; 
+      T     "SCAN PROFILE DB".Cycle_Avg_x10; 
+      L     L#0; 
+      T     "SCAN PROFILE DB".Cycle_Sum; 
+//;
+      OPN   "SCAN PROFILE DB"; 
+      L     0; 
+      T     #G; 
+
+Z021: L     #G; 
+      L     8; 
+      *I    ; 
+      L     18; 
+      +I    ; 
+      SLD   3; 
+      LAR1  ; 
+      L     DBD [AR1,P#0.0]; // Sum
+      L     L#10; 
+      *D    ; 
+      L     "SCAN PROFILE DB".Count; 
+      ITD   ; 
+      /D    ; 
+      OPN   "SCAN PROFILE DB"; 
+      T     DBW [AR1,P#6.0]; // Avg_x10
+      L     L#0; 
+      T     DBD [AR1,P#0.0]; 
+      L     #G; 
+      L     1; 
+      +I    ; 
+      T     #G; 
+      L     5; 
+      <=I   ; 
+      JC    Z021; 
+//;
+      L     0; 
+      T     "SCAN PROFILE DB".Count; 
+
+Z099: NOP   0; 
+END_FUNCTION
