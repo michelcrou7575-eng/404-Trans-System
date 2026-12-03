@@ -1,0 +1,466 @@
+DATA_BLOCK DB 19
+TITLE =Elevator / Pusher 0 Shadow Test - Results
+//v0.1 2026-12-03: written ONLY by FC1310 "ELEVATOR SHADOW". Counts what the NEW
+//interlocks (FC916 v0.9 + FC912 v0.8) WOULD have blocked while production runs
+//the OLD blocks. Nothing on the machine is changed. Reset_PB = 1 clears the counts.
+//v0.2 2026-12-03: + Collision_Cnt DBW24 (REAL risk, not just a delay).
+//v0.3 2026-12-03: + B5.1 ON time per pusher 0 push (longest continuous pulse, pusher
+//out, elevator at bottom): AUTO pushes (with packet) and SERVICE / LAUER pushes (arm
+//only) separately -> threshold to tell a packet from the pusher arm.
+//v0.4 2026-12-03: + LEAD time per push: from the FIRST B5.1 ON (packet front) to
+//pusher 0 EXTENDED (P35.6 = 0). Packet: long lead. Arm only: ~0. Gaps in a "U"
+//shaped packet do not matter (timed from the first ON).
+VERSION : 0.4
+
+
+  STRUCT 	
+   Enable : BOOL  := TRUE;	//DBX0.0 1 = Shadow Test Running
+   Reset_PB : BOOL ;	//DBX0.1 1 = Clear All Counters (Reset by the PLC)
+   Mem_Out : BOOL ;	//DBX0.2 Shadow: Pusher 0 Out / Over Platform (v0.9 Logic)
+   FP_Mid : BOOL ;	//DBX0.3 Edge: Pusher 0 Leaves Mid
+   Rise_Blocked_Now : BOOL ;	//DBX0.4 Elevator Rising NOW but NEW Logic Would Block
+   Push_Blocked_Now : BOOL ;	//DBX0.5 Pusher 0 Extending NOW, Elevator NOT at Bottom
+   NewPush_Blocked : BOOL ;	//DBX0.6 Push Started With a Packet on the Platform (Pulse)
+   FP_Rise : BOOL ;	//DBX0.7 Edge: Elevator Rise (M92.0)
+   FP_Push : BOOL ;	//DBX1.0 Edge: Pusher 0 Extend (K62.2)
+   FP_RiseBlk : BOOL ;	//DBX1.1 Edge: Rise Blocked
+   FP_PushBlk : BOOL ;	//DBX1.2 Edge: Push Blocked
+   FP_Leave_Bot : BOOL ;	//DBX1.3 Edge: Elevator Leaves the Bottom (P4.0 0 -> 1)
+   Spare_1_4 : BOOL ;	//DBX1.4
+   Spare_1_5 : BOOL ;	//DBX1.5
+   Spare_1_6 : BOOL ;	//DBX1.6
+   Spare_1_7 : BOOL ;	//DBX1.7
+   Push_Cnt : INT ;	//DBW2 Pusher 0 Pushes Seen
+   Rise_Cnt : INT ;	//DBW4 Elevator Rises Seen
+   Rise_Blocked_Cnt : INT ;	//DBW6 Rises the NEW Logic Would Have DELAYED
+   Rise_Delay_ms : DINT ;	//DBD8 Current Delay [mS] (While Rise_Blocked_Now)
+   Rise_Delay_Max_ms : DINT ;	//DBD12 Longest Delay [mS]
+   Push_Blocked_Cnt : INT ;	//DBW16 Pushes the NEW Logic Would Have STOPPED (Elev. Not Bottom)
+   NewPush_Blocked_Cnt : INT ;	//DBW18 Pushes the NEW Logic Would Have REFUSED (Packet on Platform)
+   Snap_P35_5 : BOOL ;	//DBX20.0 Snapshot at the Last Event: Pusher 0 NOT Home
+   Snap_P35_6 : BOOL ;	//DBX20.1 Pusher 0 NOT Extended
+   Snap_P35_7 : BOOL ;	//DBX20.2 Pusher 0 NOT Mid
+   Snap_P4_0 : BOOL ;	//DBX20.3 Elevator NOT Bottom
+   Snap_P4_3 : BOOL ;	//DBX20.4 Elevator NOT Top
+   Snap_K62_2 : BOOL ;	//DBX20.5 Pusher 0 Extend Output
+   Snap_K62_3 : BOOL ;	//DBX20.6 Pusher 0 Retract Output
+   Snap_M92_0 : BOOL ;	//DBX20.7 Elevator Rise
+   Snap_M132_7 : BOOL ;	//DBX21.0 Link Signal (Mid on Return)
+   Snap_Mem_Out : BOOL ;	//DBX21.1 Shadow Memory
+   Snap_Packet_On : BOOL ;	//DBX21.2 ELEVATOR_PACKET_ON (DB12.DBX21.6)
+   Snap_B5_1 : BOOL ;	//DBX21.3 Platform Infeed LB
+   Snap_Service_1 : BOOL ;	//DBX21.4 Service 1 Page ON
+   Snap_Spare_5 : BOOL ;	//DBX21.5
+   Snap_Spare_6 : BOOL ;	//DBX21.6
+   Snap_Spare_7 : BOOL ;	//DBX21.7
+   Last_Event : INT ;	//DBW22 1 = Rise Delayed, 2 = Push Stopped, 3 = Push Refused, 4 = COLLISION RISK
+   Collision_Cnt : INT ;	//DBW24 Elevator LEFT the Bottom With Pusher 0 Beyond Mid or Extending
+   Auto_Seen : BOOL ;	//DBX26.0 This Push Belongs to the AUTO Infeed Cycle (M132.3/5/6)
+   FN_Home : BOOL ;	//DBX26.1 Edge: Pusher 0 Back Home (P35.5 1 -> 0) = End of Push
+   First_Seen : BOOL ;	//DBX26.2 B5.1 Seen During This Push (Lead Timing Running)
+   Lead_Done : BOOL ;	//DBX26.3 Pusher 0 Extended: Lead Time Final
+   Spare_26_4 : BOOL ;	//DBX26.4
+   Spare_26_5 : BOOL ;	//DBX26.5
+   Spare_26_6 : BOOL ;	//DBX26.6
+   Spare_26_7 : BOOL ;	//DBX26.7
+   B51_Pulse_ms : DINT ;	//DBD28 B5.1 Current Continuous ON Time [mS] (This Push)
+   B51_Longest_ms : DINT ;	//DBD32 B5.1 Longest Continuous ON Time [mS] (This Push)
+   Auto_Cnt : INT ;	//DBW36 AUTO Pushes Measured (With Packet)
+   Auto_Last_ms : DINT ;	//DBD38 AUTO: B5.1 Longest ON, Last Push [mS]
+   Auto_Min_ms : DINT  := L#99999;	//DBD42 AUTO: Shortest [mS]
+   Auto_Max_ms : DINT ;	//DBD46 AUTO: Longest [mS]
+   Svc_Cnt : INT ;	//DBW50 SERVICE / LAUER Pushes Measured (Arm Only?)
+   Svc_Last_ms : DINT ;	//DBD52 SERVICE: B5.1 Longest ON, Last Push [mS]
+   Svc_Min_ms : DINT  := L#99999;	//DBD56 SERVICE: Shortest [mS]
+   Svc_Max_ms : DINT ;	//DBD60 SERVICE: Longest [mS]
+   Lead_ms : DINT ;	//DBD64 Lead This Push: First B5.1 ON -> Pusher 0 Extended [mS]
+   Auto_Lead_Last : DINT ;	//DBD68 AUTO: Lead, Last Push [mS]
+   Auto_Lead_Min : DINT  := L#99999;	//DBD72 AUTO: Shortest Lead [mS]
+   Auto_Lead_Max : DINT ;	//DBD76 AUTO: Longest Lead [mS]
+   Svc_Lead_Last : DINT ;	//DBD80 SERVICE: Lead, Last Push [mS]
+   Svc_Lead_Min : DINT  := L#99999;	//DBD84 SERVICE: Shortest Lead [mS]
+   Svc_Lead_Max : DINT ;	//DBD88 SERVICE: Longest Lead [mS]
+  END_STRUCT ;	
+BEGIN
+   Enable := TRUE; 
+   Auto_Min_ms := L#99999; 
+   Svc_Min_ms := L#99999; 
+   Auto_Lead_Min := L#99999; 
+   Svc_Lead_Min := L#99999; 
+END_DATA_BLOCK
+
+FUNCTION FC 1310 : VOID
+TITLE =Elevator / Pusher 0 Shadow Test (Measurement Only)
+//v0.1 2026-12-03: runs the NEW elevator / pusher 0 interlocks (FC916 v0.9, FC912
+//v0.8) in parallel with production and counts in DB19 every time they WOULD have
+//acted. Writes ONLY DB19 - no output, no machine bit. DB19.DBX0.0 = 0 stops it.
+//Call: last network of OB1 (CALL FC 1310). Remove: delete the CALL.
+//v0.2 2026-12-03: + event 4 COLLISION RISK (DBW24): the elevator really LEAVES the
+//bottom (P4.0 0 -> 1) while pusher 0 is extending (K62.2) or beyond MID (shadow
+//memory ON and NOT in front of MID). The normal "rise at MID" is NOT a collision.
+//v0.3 2026-12-03: shadow memory reset like FC916 v1.1: pusher 0 ARRIVES at MID while
+//retracting (was: leaves MID). DB19 unchanged (no re-download of DB19 needed).
+//v0.4 2026-12-03: + B5.1 ON time per pusher 0 push (needs DB19 v0.3): longest
+//continuous ON while pusher 0 is out at the bottom, stored when pusher 0 is back
+//home, AUTO (M132.3/5/6 seen) and SERVICE / LAUER separately (count, last, min, max).
+//v0.5 2026-12-03: + LEAD time per push (needs DB19 v0.4): first B5.1 ON -> pusher 0
+//extended (P35.6 = 0). Packet front = long lead, arm only = ~0 mS.
+NAME : SHADOW
+VERSION : 0.5
+
+
+VAR_TEMP
+  EVENT : BOOL ;	//An Event This Scan -> Snapshot
+  PUSH_START : BOOL ;	//Pusher 0 Extend Started This Scan
+  PUSH_OUT : BOOL ;	//Pusher 0 Out With the Elevator at the Bottom
+  PUSH_END : BOOL ;	//Pusher 0 Back Home This Scan (End of Push)
+END_VAR
+BEGIN
+NETWORK
+TITLE =Enable / Reset Counters
+
+      AN    DB19.DBX    0.0; // Enable
+      BEC   ; 
+//;
+      A     DB19.DBX    0.1; // Reset_PB
+      JCN   RS01; 
+
+      L     0; 
+      T     DB19.DBW    2; 
+      T     DB19.DBW    4; 
+      T     DB19.DBW    6; 
+      T     DB19.DBW   16; 
+      T     DB19.DBW   18; 
+      T     DB19.DBW   20; 
+      T     DB19.DBW   22; 
+      T     DB19.DBW   24; 
+      T     DB19.DBW   36; 
+      T     DB19.DBW   50; 
+      L     L#0; 
+      T     DB19.DBD    8; 
+      T     DB19.DBD   12; 
+      T     DB19.DBD   28; 
+      T     DB19.DBD   32; 
+      T     DB19.DBD   38; 
+      T     DB19.DBD   46; 
+      T     DB19.DBD   52; 
+      T     DB19.DBD   60; 
+      T     DB19.DBD   64; 
+      T     DB19.DBD   68; 
+      T     DB19.DBD   76; 
+      T     DB19.DBD   80; 
+      T     DB19.DBD   88; 
+      L     L#99999; 
+      T     DB19.DBD   42; 
+      T     DB19.DBD   56; 
+      T     DB19.DBD   72; 
+      T     DB19.DBD   84; 
+      SET   ; 
+      R     DB19.DBX    0.1; 
+
+RS01: NOP   0; 
+NETWORK
+TITLE =Shadow Memory: Pusher 0 Out / Over Platform (Same as FC916 v0.9)
+
+      A     "K 62.2"; // Pusher 0 Ordered OUT
+      O(    ; 
+      AN    "P 35.7"; // or at Mid
+      AN    "K 62.3"; // NOT Retracting
+      )     ; 
+      O(    ; 
+      AN    "P 35.6"; // or Extended
+      )     ; 
+      S     DB19.DBX    0.2; 
+//;
+      AN    "P 35.7"; // v0.3: ARRIVES at Mid
+      A     "K 62.3"; // while Retracting
+      O(    ; 
+      AN    "P 35.5"; // or Home
+      AN    "K 62.2"; // and NOT Ordered Out
+      )     ; 
+      R     DB19.DBX    0.2; 
+NETWORK
+TITLE =Counts: Pushes / Rises Seen
+
+      A     "K 62.2"; 
+      FP    DB19.DBX    1.0; 
+      =     #PUSH_START; 
+      JCN   CN01; 
+      L     DB19.DBW    2; 
+      +     1; 
+      T     DB19.DBW    2; 
+CN01: A     "M 92.0"; // Elevator Rise
+      FP    DB19.DBX    0.7; 
+      JCN   CN02; 
+      L     DB19.DBW    4; 
+      +     1; 
+      T     DB19.DBW    4; 
+CN02: NOP   0; 
+NETWORK
+TITLE =Event 1: Elevator Rises but NEW Logic Would Wait (Delay Measured)
+
+      A     "M 92.0"; // Elevator Rising (OLD Logic)
+      A(    ; 
+      O     DB19.DBX    0.2; // NEW: Pusher 0 Out
+      O     "K 62.2"; // NEW: Pusher 0 Extending
+      )     ; 
+      =     DB19.DBX    0.4; // Rise_Blocked_Now
+//;
+      A     DB19.DBX    0.4; 
+      FP    DB19.DBX    1.1; 
+      =     #EVENT; 
+      JCN   E101; 
+      L     DB19.DBW    6; 
+      +     1; 
+      T     DB19.DBW    6; 
+      L     1; 
+      T     DB19.DBW   22; 
+      L     L#0; 
+      T     DB19.DBD    8; 
+E101: A     DB19.DBX    0.4; 
+      JCN   E102; 
+      L     DB19.DBD    8; 
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      ITD   ; 
+      +D    ; 
+      T     DB19.DBD    8; 
+      L     DB19.DBD   12; 
+      >D    ; 
+      JCN   E102; 
+      L     DB19.DBD    8; 
+      T     DB19.DBD   12; 
+E102: NOP   0; 
+NETWORK
+TITLE =Event 2: Pusher 0 Extends With the Elevator NOT at Bottom
+
+      A     "K 62.2"; // Pusher 0 Extending
+      A     "P 4.0"; // Elevator NOT at Bottom
+      =     DB19.DBX    0.5; // Push_Blocked_Now
+//;
+      A     DB19.DBX    0.5; 
+      FP    DB19.DBX    1.2; 
+      JCN   E201; 
+      SET   ; 
+      =     #EVENT; 
+      L     DB19.DBW   16; 
+      +     1; 
+      T     DB19.DBW   16; 
+      L     2; 
+      T     DB19.DBW   22; 
+E201: NOP   0; 
+NETWORK
+TITLE =Event 3: Push Started With a Packet Already on the Platform
+
+      A     #PUSH_START; // Push Started This Scan
+      AN    "P 35.5"; // Pusher 0 Still Home (Push Just Started)
+      A     "HMI_DB".ELEVATOR_PACKET_ON; // Packet on Platform (FC916 v0.4+)
+      =     DB19.DBX    0.6; 
+      JCN   E301; 
+      SET   ; 
+      =     #EVENT; 
+      L     DB19.DBW   18; 
+      +     1; 
+      T     DB19.DBW   18; 
+      L     3; 
+      T     DB19.DBW   22; 
+E301: NOP   0; 
+NETWORK
+TITLE =Event 4: COLLISION RISK - Elevator Leaves the Bottom, Pusher 0 Out
+
+      A     "P 4.0"; // Elevator NOT at Bottom (0 -> 1 = Leaves)
+      FP    DB19.DBX    1.3; 
+      A(    ; 
+      O     "K 62.2"; // Pusher 0 Extending
+      O(    ; 
+      A     DB19.DBX    0.2; // or Shadow Memory: Pusher 0 Out
+      A     "P 35.7"; // and NOT in Front of Mid (Beyond It)
+      AN    "K 62.3"; // and NOT on Its Way Back Past Mid
+      )     ; 
+      )     ; 
+      JCN   E401; 
+      SET   ; 
+      =     #EVENT; 
+      L     DB19.DBW   24; 
+      +     1; 
+      T     DB19.DBW   24; 
+      L     4; 
+      T     DB19.DBW   22; 
+E401: NOP   0; 
+NETWORK
+TITLE =B5.1 ON Time per Push - Packet (AUTO) or Arm Only (SERVICE) (v0.4)
+
+      A     "P 35.5"; // Pusher 0 Out (NOT Home)
+      AN    "P 4.0"; // Elevator at Bottom
+      =     #PUSH_OUT; 
+//;
+      A     #PUSH_OUT; 
+      A(    ; 
+      O     "M 132.3"; // AUTO Infeed Cycle
+      O     "M 132.5"; 
+      O     "M 132.6"; 
+      )     ; 
+      S     DB19.DBX   26.0; // Auto_Seen
+//;
+      A     #PUSH_OUT; 
+      A     "B 5.1"; 
+      JCN   B501; 
+      L     DB19.DBD   28; // Continuous ON Time + Scan
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      ITD   ; 
+      +D    ; 
+      T     DB19.DBD   28; 
+      L     DB19.DBD   32; 
+      >D    ; 
+      JCN   B502; 
+      L     DB19.DBD   28; 
+      T     DB19.DBD   32; // Longest This Push
+      JU    B502; 
+
+B501: L     L#0; // B5.1 OFF: Pulse Ends
+      T     DB19.DBD   28; 
+
+B502: NOP   0; 
+//;
+      A     "P 35.5"; // Pusher 0 Back Home = End of Push
+      FN    DB19.DBX   26.1; 
+      =     #PUSH_END; 
+      JCN   B509; 
+
+      A     DB19.DBX   26.0; // AUTO Push ?
+      JCN   B505; 
+
+      L     DB19.DBW   36; // AUTO: Count, Last, Min, Max
+      +     1; 
+      T     DB19.DBW   36; 
+      L     DB19.DBD   32; 
+      T     DB19.DBD   38; 
+      L     DB19.DBD   42; 
+      <D    ; 
+      JCN   B503; 
+      L     DB19.DBD   32; 
+      T     DB19.DBD   42; 
+B503: L     DB19.DBD   32; 
+      L     DB19.DBD   46; 
+      >D    ; 
+      JCN   B508; 
+      L     DB19.DBD   32; 
+      T     DB19.DBD   46; 
+      JU    B508; 
+
+B505: L     DB19.DBW   50; // SERVICE: Count, Last, Min, Max
+      +     1; 
+      T     DB19.DBW   50; 
+      L     DB19.DBD   32; 
+      T     DB19.DBD   52; 
+      L     DB19.DBD   56; 
+      <D    ; 
+      JCN   B506; 
+      L     DB19.DBD   32; 
+      T     DB19.DBD   56; 
+B506: L     DB19.DBD   32; 
+      L     DB19.DBD   60; 
+      >D    ; 
+      JCN   B508; 
+      L     DB19.DBD   32; 
+      T     DB19.DBD   60; 
+
+B508: L     L#0; // Ready for the Next Push
+      T     DB19.DBD   28; 
+      T     DB19.DBD   32; 
+
+B509: NOP   0; 
+NETWORK
+TITLE =LEAD Time per Push: First B5.1 ON -> Pusher 0 Extended (v0.5)
+//Packet: its front reaches B5.1 long before pusher 0 is extended. Arm only: B5.1 and
+//"extended" come almost together (~0 mS).
+      A     #PUSH_OUT; 
+      A     "B 5.1"; // First B5.1 ON of This Push
+      AN    DB19.DBX   26.3; // (Before Extended)
+      S     DB19.DBX   26.2; // First_Seen
+//;
+      A     DB19.DBX   26.2; 
+      AN    DB19.DBX   26.3; 
+      A     "P 35.6"; // NOT Yet Extended
+      JCN   L501; 
+      L     DB19.DBD   64; // Lead + Scan
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      ITD   ; 
+      +D    ; 
+      T     DB19.DBD   64; 
+L501: A     #PUSH_OUT; 
+      AN    "P 35.6"; // Pusher 0 Extended: Lead Final
+      S     DB19.DBX   26.3; // Lead_Done
+//;
+      A     #PUSH_END; // Pusher 0 Back Home: Store
+      JCN   L509; 
+      A     DB19.DBX   26.0; // AUTO Push ?
+      JCN   L505; 
+      L     DB19.DBD   64; 
+      T     DB19.DBD   68; 
+      L     DB19.DBD   72; 
+      <D    ; 
+      JCN   L503; 
+      L     DB19.DBD   64; 
+      T     DB19.DBD   72; 
+L503: L     DB19.DBD   64; 
+      L     DB19.DBD   76; 
+      >D    ; 
+      JCN   L508; 
+      L     DB19.DBD   64; 
+      T     DB19.DBD   76; 
+      JU    L508; 
+
+L505: L     DB19.DBD   64; 
+      T     DB19.DBD   80; 
+      L     DB19.DBD   84; 
+      <D    ; 
+      JCN   L506; 
+      L     DB19.DBD   64; 
+      T     DB19.DBD   84; 
+L506: L     DB19.DBD   64; 
+      L     DB19.DBD   88; 
+      >D    ; 
+      JCN   L508; 
+      L     DB19.DBD   64; 
+      T     DB19.DBD   88; 
+
+L508: L     L#0; 
+      T     DB19.DBD   64; 
+      SET   ; 
+      R     DB19.DBX   26.2; 
+      R     DB19.DBX   26.3; 
+      R     DB19.DBX   26.0; // Auto_Seen Reset HERE (After Both Stores)
+L509: NOP   0; 
+NETWORK
+TITLE =Snapshot of the Sensors at the Last Event
+
+      A     #EVENT; 
+      JCN   SN01; 
+      A     "P 35.5"; 
+      =     DB19.DBX   20.0; 
+      A     "P 35.6"; 
+      =     DB19.DBX   20.1; 
+      A     "P 35.7"; 
+      =     DB19.DBX   20.2; 
+      A     "P 4.0"; 
+      =     DB19.DBX   20.3; 
+      A     "P 4.3"; 
+      =     DB19.DBX   20.4; 
+      A     "K 62.2"; 
+      =     DB19.DBX   20.5; 
+      A     "K 62.3"; 
+      =     DB19.DBX   20.6; 
+      A     "M 92.0"; 
+      =     DB19.DBX   20.7; 
+      A     "M 132.7"; 
+      =     DB19.DBX   21.0; 
+      A     DB19.DBX    0.2; 
+      =     DB19.DBX   21.1; 
+      A     "HMI_DB".ELEVATOR_PACKET_ON; 
+      =     DB19.DBX   21.2; 
+      A     "B 5.1"; 
+      =     DB19.DBX   21.3; 
+      A     "HMI_DB".SERVICE_SW_1_STATUS; 
+      =     DB19.DBX   21.4; 
+SN01: NOP   0; 
+END_FUNCTION
