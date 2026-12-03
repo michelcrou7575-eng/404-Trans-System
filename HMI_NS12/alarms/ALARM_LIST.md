@@ -71,6 +71,9 @@ Address format from the NS12 project: `SERIALA:DB0013_DBXbbbbb.ii`
 | 65 | `SERIALA:DB0013_DBX00009.02` | Status | Control voltage OFF - press START | `AN "M 0.3" AN "M 0.2" AN "M 0.1"` |
 | 66 | `SERIALA:DB0013_DBX00009.03` | Status | Start ready (10 s) | `A "M 0.2" AN "M 0.3"` |
 | 67 | `SERIALA:DB0013_DBX00009.04` | Status | LOADER WAITS C13 - C11/C12/C13 DISABLED (FC1220 v1.2) | `A "M 73.6" AN "M 73.2"` AND C11/12/13 Disable |
+| 69 | `SERIALA:DB0013_DBX00008.05` | Elevator | PUSHER 0 WAITS - PACKET ON ELEVATOR PLATFORM (FC1220 v1.3) | (M132.5 or M133.6) AND ELEVATOR_PACKET_ON AND pusher 0 home, 3 s |
+| 70 | `SERIALA:DB0013_DBX00008.06` | Elevator | PUSHER 0 BLOCKED - ELEVATOR NOT AT BOTTOM (FC1220 v1.3) | (M132.5 or M133.6) AND P4.0 AND P35.6, 3 s |
+| 71 | `SERIALA:DB0013_DBX00008.07` | Elevator | ELEVATOR WAITS - PUSHER 0 NOT CLEAR (FC1220 v1.3) | M15.7 AN M16.1 AND (DB12.DBX21.7 or K62.2), 3 s |
 | 68 | `SERIALA:DB0013_DBX00009.05` | Status | LOADER WAITS C23 - C21/C22/C23 DISABLED (FC1220 v1.2) | `A "M 73.7" AN "M 73.4"` AND C21/22/23 Disable |
 
 ## Import file
@@ -79,3 +82,4 @@ Address format from the NS12 project: `SERIALA:DB0013_DBXbbbbb.ii`
 
 ## Added 2026-12-03
 `Alarm_DB13_add_9.4_9.5.csv`: alarms 67 / 68 only (same format), import in CX-Designer after the 66.
+`Alarm_DB13_add_8.5_8.7.csv`: alarms 69 / 70 / 71 (same format).
