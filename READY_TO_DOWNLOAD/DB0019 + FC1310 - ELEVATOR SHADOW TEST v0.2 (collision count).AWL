@@ -3,8 +3,7 @@ TITLE =Elevator / Pusher 0 Shadow Test - Results
 //v0.1 2026-12-03: written ONLY by FC1310 "ELEVATOR SHADOW". Counts what the NEW
 //interlocks (FC916 v0.9 + FC912 v0.8) WOULD have blocked while production runs
 //the OLD blocks. Nothing on the machine is changed. Reset_PB = 1 clears the counts.
-//v0.2 2026-12-03: + Collision_Cnt DBW24 (REAL risk, not just a delay) and
-//Rise_Delay_Max_ms now only for rises NOT already counted as a collision.
+//v0.2 2026-12-03: + Collision_Cnt DBW24 (REAL risk, not just a delay).
 VERSION : 0.2
 
 
