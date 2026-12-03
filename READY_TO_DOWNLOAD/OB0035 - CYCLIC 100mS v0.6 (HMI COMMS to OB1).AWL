@@ -1,0 +1,78 @@
+ORGANIZATION_BLOCK "Cyclic 100mS"
+TITLE = "Cyclic Interrupt"
+//v0.3 2026-12-03 (from v0.1; the F19 change of v0.2 is NOT included, still on 
+//hold):
+//TIME SLICES to shorten each OB35 run (one run took ~25-30 mS = scan peaks).
+//MB 233 (free) counts 0, 1, 2. Every run: GENERAL FAULTS, HMI CONTROL, LIGHT BAR,
+//LAUER CALL (keys, service), LAUER COMM. Slice 0 only: HMI COMMS (FC1200, NS12
+//display only). Slice 1 only: LAUER MESSAGE1 (FC199, inside FC1 v0.1). = every 
+//300 mS.
+//v0.4 2026-12-03: NS12 needed more updates: HMI COMMS on slices 0 AND 2 (= 2 runs
+//out of 3, never in the same run as LAUER MESSAGE1 = slice 1). F19 still not 
+//included.
+//v0.5 2026-12-03: with FC1200 v0.2 (always current, own animation tick) HMI COMMS
+//is called EVERY run again. Only LAUER MESSAGE1 stays sliced (slice 1, FC1 v0.1).
+//v0.6 2026-12-03: HMI COMMS (FC1200 v0.6) moved to OB1 v1.5: every 50 mS (both
+//edges of M6.0). Not called here any more.
+VERSION : 0.6
+
+
+VAR_TEMP
+  OB35_EV_CLASS : BYTE ;	//Bits 0-3 = 1 (Coming event), Bits 4-7 = 1 (Event class 1)
+  OB35_STRT_INF : BYTE ;	//16#36 (OB 35 has started)
+  OB35_PRIORITY : BYTE ;	//Priority of OB Execution
+  OB35_OB_NUMBR : BYTE ;	//35 (Organization block 35, OB35)
+  OB35_RESERVED_1 : BYTE ;	//Reserved for system
+  OB35_RESERVED_2 : BYTE ;	//Reserved for system
+  OB35_PHASE_OFFSET : WORD ;	//Phase offset (msec)
+  OB35_RESERVED_3 : INT ;	//Reserved for system
+  OB35_EXC_FREQ : INT ;	//Frequency of execution (msec)
+  OB35_DATE_TIME : DATE_AND_TIME ;	//Date and time OB35 started
+END_VAR
+BEGIN
+NETWORK
+TITLE =Time Slice Counter - MB 233 = 0, 1, 2 (One Step per OB35 Run)
+
+      L     MB   233; 
+      L     1; 
+      +I    ; 
+      T     MB   233; 
+      L     3; 
+      <I    ; 
+      JC    S001; 
+
+      L     0; 
+      T     MB   233; 
+
+S001: NOP   0; 
+NETWORK
+TITLE =CYCLIC 100 mS 
+
+      CALL "GENERAL FAULTS" ;
+      CALL "HMI CONTROL" ;
+//  CALL "HMI COMMS" - v0.6: Moved to OB1 v1.5 (Every 50 mS)
+      CALL "LIGHT BAR" ;
+
+//  CALL  "Sensor Check Calls"
+NETWORK
+TITLE =Lauer Comms
+
+      CALL "LAUER CALL" ;
+
+NETWORK
+TITLE =Lauer Comms
+
+      CALL "LAUER COMM FC" (
+           UBDB                     := "DB LAUER",
+           RXFA                     := 36,
+           RXLE                     := 32,
+           TXFA                     := 3,
+           TXLE                     := 32,
+           RSET                     := "M 210.1",
+           TIMT                     := "Timer 105",
+           TIMZ                     := S5T#1S,
+           COFF                     := "LAUER RESTART FC",
+           INIT                     := "LAUER COMM ERR FC",
+           RFLM                     := "M 210.0",
+           EROR                     := "M 210.2");
+END_ORGANIZATION_BLOCK
