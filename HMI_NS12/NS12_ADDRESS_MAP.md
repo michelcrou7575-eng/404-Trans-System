@@ -320,3 +320,10 @@ Symbol table exported from CX-Designer, matched with DB12 "HMI_DB" and DB1 "DB U
 | AutoGen438 | BOOL | `DB0001_DBX00020.00` | "DB UTILITY".Pusher_0_Disable | Pusher 0 Disable |
 | AutoGen511 | CHANNEL | `DB0012_DBW00168` | "HMI_DB".WORD_PACKET_LENGTH | WD Actual Packet Length mm |
 | AutoGen562 | CHANNEL | `DB0012_DBW00170` | "HMI_DB".DELAY_DISPLAY_7 | WD HMI Flipper 7 Delay Display |
+
+## Added 2026-12-03 (FC955 v0.5) - to place on the NS12
+
+| Name | Type | Address | PLC | Use |
+|---|---|---|---|---|
+| Pivot_Lock_Up | BOOL | `DB0012_DBX00025.02` | "HMI_DB".BIT202 | Alternate switch: pivot locked HIGH (C21...C23) |
+| Pivot_Lock_Dn | BOOL | `DB0012_DBX00025.03` | "HMI_DB".BIT203 | Alternate switch: pivot locked LOW (C11...C13) |
