@@ -76,6 +76,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-03 | ALL2.AWL (LAB) check | Same code as READY: FC212 v0.3, FC911 v0.2, FC916 v0.4, FC942 v1.4, FC955 v0.3, FC966/986 v0.2, FC1100 v0.8, FC912 v0.4 (v0.5 comment not taken, harmless). DB12 names: DBX21.5 = INIT_PB_SHOW, DBX21.6 = ELEVATOR_PACKET_ON (names only, do NOT download DB12) |
 | 2026-12-03 | FC912 v0.5, FC955 v0.3, FC911 v0.2, FC212 v0.3 | Timer comments corrected (T76 200 mS, T53 5 s, T10 2 s, T4 15 s) |
 | 2026-12-03 | FC916 v0.4, FC942 v1.4 | 100 mS dust filters on elevator not-centered and flipper obstruct faults (T85 / T88) |
 | 2026-12-03 | Survey | FC212 v0.2 (screen call 2), FC966/986 v0.2 (exit sensor 300 mS); proposals in SURVEY_2026-12-03.md |

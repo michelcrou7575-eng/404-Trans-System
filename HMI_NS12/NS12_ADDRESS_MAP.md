@@ -256,8 +256,8 @@ Symbol table exported from CX-Designer, matched with DB12 "HMI_DB" and DB1 "DB U
 | AutoGen343 | BOOL | `DB0012_DBX00088.01` | "HMI_DB".PIVOT_GRAPHIC (bit 1 of byte 88) | WD Pivot Conveyor Graphic |
 | AutoGen344 | BOOL | `DB0012_DBX00088.03` | "HMI_DB".PIVOT_GRAPHIC (bit 3 of byte 88) | WD Pivot Conveyor Graphic |
 | AutoGen347 | BOOL | `DB0012_DBX00021.04` | "HMI_DB".ELEVATOR_ROUND_TRIP_SSW | FL Elevator - Round Trip PB |
-| AutoGen351 | BOOL | `DB0012_DBX00021.06` | "HMI_DB".BIT174 | Elevator packet on platform memory (FC916 v0.2) |
-| (Init_Show) | BOOL | `DB0012_DBX00021.05` | "HMI_DB".BIT173 | INIT button display flag (FC1100 v0.8): All Service Enable AND service switch of the screen shown |
+| AutoGen351 | BOOL | `DB0012_DBX00021.06` | "HMI_DB".ELEVATOR_PACKET_ON | Elevator packet on platform memory (FC916 v0.4) |
+| (Init_Show) | BOOL | `DB0012_DBX00021.05` | "HMI_DB".INIT_PB_SHOW | INIT button display flag (FC1100 v0.8): All Service Enable AND service switch of the screen shown |
 | AutoGen354 | CHANNEL | `DB0012_DBW00112` | "HMI_DB".FLIPPER_CCW | WD Flipper Graphic CCW |
 | AutoGen355 | CHANNEL | `DB0012_DBW00114` | "HMI_DB".FLIPPER_CW | WD Flipper Graphic CW |
 | AutoGen357 | CHANNEL | `DB0012_DBW00120` | "HMI_DB".FLIPPER_COLOR | WD Flipper Color |
