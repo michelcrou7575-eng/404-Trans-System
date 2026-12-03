@@ -325,5 +325,5 @@ Symbol table exported from CX-Designer, matched with DB12 "HMI_DB" and DB1 "DB U
 
 | Name | Type | Address | PLC | Use |
 |---|---|---|---|---|
-| Pivot_Lock_Up | BOOL | `DB0012_DBX00025.02` | "HMI_DB".BIT202 | Alternate switch: pivot locked HIGH (C21...C23) |
-| Pivot_Lock_Dn | BOOL | `DB0012_DBX00025.03` | "HMI_DB".BIT203 | Alternate switch: pivot locked LOW (C11...C13) |
+| Pivot_Lock_Up | BOOL | `DB0012_DBX00025.02` | "HMI_DB".C10_PIVOT_LOCK_UP | Alternate switch: pivot locked HIGH (C21...C23) |
+| Pivot_Lock_Dn | BOOL | `DB0012_DBX00025.03` | "HMI_DB".C10_PIVOT_LOCK_DOWN | Alternate switch: pivot locked LOW (C11...C13) |

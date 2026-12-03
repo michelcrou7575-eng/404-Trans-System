@@ -80,6 +80,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-03 | ALL4.AWL (LAB) check | FC955 v0.5 renamed "NEW C10 - PIVOT" (OB1 call updated), same code; DB12.DBX25.2 / 25.3 = C10_PIVOT_LOCK_UP / C10_PIVOT_LOCK_DOWN; lock edges moved to FP 188.1 / 188.2 (freed by OB1 v1.3, used once each) |
 | 2026-12-03 | FC955 v0.5 | C10 pivot lock UP / DOWN from the NS12 (DB12.DBX25.2 / 25.3) |
 | 2026-12-03 | ALL3.AWL (LAB) check | Cleanup set 5o + 5p = READY code (0 diffs). DB22 "HMI DB NEW" and FC "ELEVATOR TEST FUNCTION" deleted from the project, no reference left |
 | 2026-12-03 | FC911 v0.5, FC955 v0.4 | M11.4 / M54.1 removed |
