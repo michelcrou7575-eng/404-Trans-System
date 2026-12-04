@@ -36,6 +36,7 @@ NAME : POS_12
 //auto, LAUER jog and lock moves had none of them. Whole OR now in brackets, and NEW:
 //no pivot move while a packet is at the C10 EXIT (B10.6 ON), all modes.
 //Rebuilt on ALL5 (keeps the fault reset without the B10.4 / B10.6 check).
+//Block number now FC954 (symbol "NEW C10 - PIVOT", was FC955).
 VERSION : 0.7
 
 
