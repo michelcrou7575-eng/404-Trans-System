@@ -1,0 +1,90 @@
+FUNCTION "SETUP" : VOID
+TITLE =Setup Values
+//Do Not Change These Values !!!
+//
+//C4_Wheel_Circ_01mm (DB1.DBW0 / DBW18): 
+//Encoder 1000 P/R + 152.1 mm wheel (4780).
+NAME : SETUP
+//v0.7 2026-12-04: C8 NS12 times (FC948 v0.5) set only if 0 (NS12 values kept at START):
+//CONV_8_POS_FWD_mS = 100 (1000 mS = 300 + 700 as before), CONV_8_POS_REV_mS = 30 (300 mS).
+VERSION : 0.7
+
+BEGIN
+NETWORK
+TITLE =Setup Values - Slat Conveyor 3
+
+      L     8000; 
+      T     "COLLATORS DB".Conveyor_Length_C3; 
+NETWORK
+TITLE =Setup Values - Conveyor 4
+
+      L     "DB UTILITY".C4_Encoder_PPR; 
+      L     0; 
+      >I    ; 
+      JC    S001; 
+      L     1000; // 1000 Pulses/Rev
+      T     "DB UTILITY".C4_Encoder_PPR; 
+
+S001: L     "DB UTILITY".C4_Wheel_Circ_01mm; 
+      L     0; 
+      >I    ; 
+      JC    S002; 
+      L     4780; // Encoder Wheel Circumference[0.1mm]
+      T     "DB UTILITY".C4_Wheel_Circ_01mm; 
+
+S002: L     5.100000e+004; // 5100 mm Surface [0.1 mm]
+      L     "DB UTILITY".C4_Encoder_PPR; 
+      ITD   ; 
+      DTR   ; 
+      *R    ; 
+      L     "DB UTILITY".C4_Wheel_Circ_01mm; 
+      ITD   ; 
+      DTR   ; 
+      /R    ; 
+      RND   ; 
+      T     "COLLATORS DB".Surface_Length_C4; // [Encoder Pulses]
+NETWORK
+TITLE =Setup Value  - TurnTable - Need " Packet IN " to Start
+
+      S     "M 47.4"; 
+
+NETWORK
+TITLE =Setup Values - Conveyor 10
+
+      L     13000; 
+      T     "COLLATORS DB".Surface_Length_10; 
+NETWORK
+TITLE =Counter Setup
+
+      S     "M 167.7"; 
+
+NETWORK
+TITLE =HMI - Conveyor Time 
+
+      L     150; 
+      T     "HMI_DB".CONV_7_POS_mS; 
+//;
+      L     "HMI_DB".CONV_8_POS_FWD_mS; // v0.7: Only if Not Set
+      L     0; 
+      >I    ; 
+      JC    S003; 
+      L     100; // C8 FWD 1000 mS (x 10)
+      T     "HMI_DB".CONV_8_POS_FWD_mS; 
+S003: L     "HMI_DB".CONV_8_POS_REV_mS; 
+      L     0; 
+      >I    ; 
+      JC    S004; 
+      L     30; // C8 REV 300 mS (x 10)
+      T     "HMI_DB".CONV_8_POS_REV_mS; 
+S004: NOP   0; 
+//;
+      L     15; 
+      T     "HMI_DB".CONV_9_POS_mS; 
+NETWORK
+TITLE =HMI Control - Reset
+
+      R     "HMI_DB".SERVICE_SW_1_STATUS; 
+      R     "HMI_DB".SERVICE_SW_2_STATUS; 
+      R     "HMI_DB".SERVICE_SW_3_STATUS; 
+      R     "HMI_DB".SERVICE_SW_1_2_STATUS; 
+END_FUNCTION
