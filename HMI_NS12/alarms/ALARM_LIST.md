@@ -77,6 +77,9 @@ Address format from the NS12 project: `SERIALA:DB0013_DBXbbbbb.ii`
 | 70 | `SERIALA:DB0013_DBX00008.06` | Elevator | PUSHER 0 BLOCKED - ELEVATOR NOT AT BOTTOM (FC1220 v1.3) | (M132.5 or M133.6) AND P4.0 AND P35.6, 3 s |
 | 71 | `SERIALA:DB0013_DBX00008.07` | Elevator | ELEVATOR WAITS - PUSHER 0 NOT CLEAR (FC1220 v1.3) | M15.7 AN M16.1 AND (DB12.DBX21.7 or K62.2), 3 s |
 | 68 | `SERIALA:DB0013_DBX00009.05` | Status | LOADER WAITS C23 - C21/C22/C23 DISABLED (FC1220 v1.2) | `A "M 73.7" AN "M 73.4"` AND C21/22/23 Disable |
+| 74 | `SERIALA:DB0013_DBX00003.06` | Loader | C13 WAITS - LOADER FINGERS NOT READY (FC1220 v1.6) | M67.3 AN M67.4 A M73.6 AN P11.4 AND fingers not ready, 3 s (T 26) |
+| 75 | `SERIALA:DB0013_DBX00003.07` | Loader | C23 WAITS - LOADER FINGERS NOT READY (FC1220 v1.6) | M87.3 AN M87.4 A M73.7 AN P13.2 AND fingers not ready, 3 s (T 27) |
+| 76 | `SERIALA:DB0013_DBX00001.05` | Loader | LOADER NOT IN AUTO - PRESS RESET AT FEEDER BOX (FC1220 v1.6) | S2.6 A M74.0 AN M74.2 AND (M67.3 or M87.3), 5 s (T 28) |
 
 ## Import file
 `Alarm_DB13_66_v1.0.csv` (UTF-16, CRLF, same format as the CX-Designer export `Alarm_sample_1_row.csv`): all 66 alarms with the settings of the sample row (priority 1, high alarm, rising edge, history ON, no screen switch). Texts in capitals, max 46 characters. Sensor texts shortened: `B5.1 ON, LINE EMPTY - ELEVATOR PLATFORM INFEED`.
@@ -87,3 +90,4 @@ Address format from the NS12 project: `SERIALA:DB0013_DBXbbbbb.ii`
 `Alarm_DB13_add_8.5_8.7.csv`: alarms 69 / 70 / 71 (same format).
 `Alarm_DB13_add_1.3.csv`: alarm 72 (TS full).
 `Alarm_DB13_add_1.4.csv`: alarm 73 (feeder light curtain).
+`Alarm_DB13_add_3.6_3.7_1.5.csv`: alarms 74 / 75 / 76 (loader, FC1220 v1.6).
