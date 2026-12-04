@@ -644,13 +644,13 @@ TITLE =Step 11N15 - Conveyor 10 - Move Up Stop
       A     "M 54.0"; 
       A     "M 56.5"; 
       S     "M 56.6"; 
-      A(    ; // v0.7
 //;
       AN    "M 56.5"; 
       R     "M 56.6"; 
 NETWORK
 TITLE =Conveyor 10 - Pivot Down - Actuator
 
+      A(    ; // v0.7
       A(    ; 
       A     "M 56.2"; 
       AN    "M 56.3"; 
@@ -658,23 +658,23 @@ TITLE =Conveyor 10 - Pivot Down - Actuator
       A     "M 54.0"; 
       AN    #PIVOT_SERVICE_SW; 
       O     ; 
-      )     ; // v0.7: Whole OR in Brackets
-      AN    "B 10.6"; // v0.7: No Move With a Packet at the C10 Exit
       A     "M 190.6"; 
       A     "M 161.1"; 
       O     ; 
       A     "M 134.6"; // v0.6: Lock Move DOWN (Latched)
       )     ; 
       O     #PIVOT_DN; 
+      )     ; // v0.7: Whole OR in Brackets
+      AN    "B 10.6"; // v0.7: No Move With a Packet at the C10 Exit
       AN    "P 15.1"; 
       AN    "A 48.0"; 
-      A(    ; // v0.7
       AN    "K 53.1"; // Interlock - Not while Going Up     
       AN    "DB UTILITY".Pivot_Disable; // C11 / C21 in Service Test
       =     "K 53.0"; 
 NETWORK
 TITLE =Conveyor 10 - Pivot Up - Actuator
 
+      A(    ; // v0.7
       A(    ; 
       A     "M 56.5"; 
       AN    "M 56.6"; 
@@ -682,14 +682,14 @@ TITLE =Conveyor 10 - Pivot Up - Actuator
       A     "M 54.0"; 
       AN    #PIVOT_SERVICE_SW; 
       O     ; 
-      )     ; // v0.7: Whole OR in Brackets
-      AN    "B 10.6"; // v0.7: No Move With a Packet at the C10 Exit
       A     "M 190.6"; 
       A     "M 161.0"; 
       O     ; 
       A     "M 134.7"; // v0.6: Lock Move UP (Latched)
       )     ; 
       O     #PIVOT_UP; 
+      )     ; // v0.7: Whole OR in Brackets
+      AN    "B 10.6"; // v0.7: No Move With a Packet at the C10 Exit
       AN    "P 15.0"; 
       AN    "A 48.0"; 
       AN    "K 53.0"; // Interlock - Not while Going Down
