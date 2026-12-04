@@ -6,7 +6,7 @@ TITLE =NEW FC922 (was FC1022) - Angle Conveyor 2 Pos. 4
 NAME : POS_4
 //v0.2 2026-12-04: FIX rollers K43.5 (AND binds before OR): Conveyor_2_Disable, freeze,
 //VFD ready and control ON (M0.3) only gated the SERVICE run; in auto the rollers ran
-//with C2 disabled (C3 test) or control OFF. Auto / service OR now in brackets.
+//with C2 disabled (C3 test) or control OFF. Auto / service OR now in brackets. Rebuilt on ALL5.
 VERSION : 0.2
 
 

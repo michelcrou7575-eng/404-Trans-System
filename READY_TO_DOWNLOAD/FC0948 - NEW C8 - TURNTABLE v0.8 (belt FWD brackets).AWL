@@ -7,7 +7,6 @@ TITLE =NEW FC948 (was FC1048) - Turn Table Pos.10
 //x C4_Wheel_Circ_01mm / (63.5 x PPR) - 6350 / 100 = x 1 as before.
 //v0.3 2026-12-03: cleanup: network "Length Convertion - TurnTable Belt" (MW196, SCALER,
 //never read) and "HMI_DB".RNDTRIP_PB_VISIBLE (not on the NS12) removed.
-NAME : POS_10
 //v0.4 2026-12-04: Tst ON (M140.3): NS12 turntable switch INVERTED like FC1100 v1.0:
 //TURNTABLE_SSW_MAIN = 0 -> turn (invert, M46.2 = 1), 1 -> pass. Same as LAUER F16
 //M152.2 = 1 -> turn. The switch-over LAUER <-> NS12 stays bumpless.
@@ -20,14 +19,15 @@ NAME : POS_10
 //Tst OFF (LAUER): unchanged (300 mS, no extension). Defaults FC2 v0.7: FWD 100, REV 30.
 //v0.6 2026-12-04: 300 mS FIXED first on BOTH packets (Timer 47, not adjustable), the
 //NS12 time is the TOTAL: FWD 700...1200 mS, REV 300...600 mS. The part above 300 mS
-//runs as the Timer 49 extension for both (MW234 FWD, MW196 REV).
+//runs as the Timer 49 extension for both (MW234 FWD, MW176 REV).
 //v0.7 2026-12-04: NS12 C8 times entered in mS DIRECTLY (no more x 10):
 //CONV_8_POS_FWD_mS 700...1200 mS, CONV_8_POS_REV_mS 300...600 mS (totals, 300 mS
 //fixed included). FC2 v0.8 defaults 1000 / 300 mS.
+NAME : POS_10
 //v0.8 2026-12-04: FIX belt FWD A46.4 (AND binds before OR): enable M46.3 (door, jam
 //M46.6, temp, C8 disable), VFD ready and the FWD/REV interlock only gated the Timer 49
 //branch: in auto the belt ignored an open door and the entry jam stop. Whole OR in
-//brackets.
+//brackets. Rebuilt on the PLC upload ALL5 (keeps MW176 for the REV time).
 VERSION : 0.8
 
 
@@ -285,7 +285,7 @@ TITLE =TurnTable Belt Entry Jam Stop
       A     "Timer 84"; 
       S     "M 46.6"; // Entry Jam Bit
 NETWORK
-TITLE =Time Convertion - TurnTable Belt (v0.6: FWD 700...1200 mS, REV 300...600 mS)
+TITLE =Time Convertion - TurnTable Belt (v0.6: FWD 700...1200 mS, REV 300.
 //- FWD packet (CW, M7.3 = 0): CONV_8_POS_FWD_mS [mS] = TOTAL run after the entry
 //  sensor -> Timer 47 300 mS + MW234 (rest, Timer 49 extension).
 //- REV packet (CCW, M7.3 = 1): CONV_8_POS_REV_mS [mS] = TOTAL 300...600 mS ->
@@ -337,7 +337,7 @@ C804: L     #RUN_MS;
       T     #ZOOLOO; 
       CALL "TIM_S5TI" (
            IN                       := #ZOOLOO,
-           RET_VAL                  := "MW 196");
+           RET_VAL                  := "MW 176");
 
 END:  NOP   0; 
 NETWORK
@@ -351,7 +351,7 @@ TITLE =TurnTable Belt  - Run Time FWD & REV  300mS
 //;
       A     "M 7.3"; // v0.6: Extension = NS12 Total - 300 mS
       JCN   T491; 
-      L     "MW 196"; // REV Packet (CCW)
+      L     "MW 176"; // REV Packet (CCW)
       JU    T492; 
 T491: L     "MW 234"; // FWD Packet (CW)
 T492: A     "M 140.3"; // NS12 in Control (Tst ON)
@@ -360,7 +360,7 @@ T492: A     "M 140.3"; // NS12 in Control (Tst ON)
       A     "M 0.3"; 
       A     "Timer 47"; 
       FP    "FP 168.7"; 
-      SF    "Timer 49"; // Preset Loaded Above (MW234 / MW196)
+      SF    "Timer 49"; // Preset Loaded Above (MW234 / MW176)
 NETWORK
 TITLE =Step 9N6 - TurnTable Belt 8 - Stop
 

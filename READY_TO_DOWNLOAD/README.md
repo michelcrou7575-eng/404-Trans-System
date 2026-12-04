@@ -112,6 +112,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-04 | ALL5 checked | Everything loaded matches. FC955 v0.7, FC948 v0.8, FC922 v0.2 rebuilt on ALL5 (keep MW176 in FC948 and the FC955 fault reset without B10.4 / B10.6) — not yet in the PLC |
 | 2026-12-04 | AND/OR fixes | FC955 v0.7 (+ B10.6), FC948 v0.8, FC922 v0.2: checks after a top-level OR only gated the last branch |
 | 2026-12-04 | FC934 v0.2 | C5 ran while disabled (bracket bug in VFD release) |
 | 2026-12-04 | FC950 v1.3 | Service pusher 2 one-stroke test |
