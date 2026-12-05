@@ -1,6 +1,6 @@
 # Sensor Check - foul switching counters (NS12)
 
-FC3 v0.2 / FC9 v0.5 / DB3 v0.5, called from OB1 v1.6 (2026-12-05). Measurement only:
+FC3 v0.2 / FC9 v0.6 / DB3 v0.6, called from OB1 v1.6 (2026-12-05). Measurement only:
 nothing on the machine changes.
 
 A counter goes +1 each time its light barrier is ON for **less than 500 mS** (dust,
@@ -191,3 +191,75 @@ X = alarm DBX in DB3), only to help building it, not to draw on the NS12.
 
 ## String Table (optional)
 `StringTable_SensorCheck_0-58.csv`: CX-Designer String Table import (same format as the export: UTF-16, columns "No","Type0", rows 0...9999). Strings 0...58 = worst sensor texts (0 = (NONE)). Importing REPLACES the whole table: export yours first if you already use strings. Not needed for the String Display on DBW370 (the PLC writes the text).
+
+## Worst sensor with BIT LAMPS (v0.6)
+DB3 `Worst_Flag[0...58]`: only ONE bit ON = the worst sensor (bit 0 = none / all counters 0).
+Bit n = `DB0003_DBX(2768 + n DIV 8).(n MOD 8)`.
+
+Two ways:
+- **Row highlight**: per row one Bit Lamp (e.g. orange frame or flicker ON) on its Worst_Flag bit
+  -> the worst row lights on the table itself.
+- **Stacked lamps**: 58 Bit Lamps on top of each other in the WORST SENSOR box, each with its
+  sensor name as ON label and NO OFF colour/label (transparent) -> only the worst one shows.
+
+| n | Sensor | Worst_Flag bit |
+|---|---|---|
+| 0 | (none) | `DB0003_DBX02768.00` |
+| 1 | ELEV B5.1 - ELEVATOR PLATFORM INFEED | `DB0003_DBX02768.01` |
+| 2 | ELEV B5.2 - ELEVATOR PLATFORM LIMIT | `DB0003_DBX02768.02` |
+| 3 | LB1 B5.4 - C1 EXIT | `DB0003_DBX02768.03` |
+| 4 | LB2 B5.5 - C2 INFEED | `DB0003_DBX02768.04` |
+| 5 | LB3 B6.0 - C2 PRESENCE | `DB0003_DBX02768.05` |
+| 6 | LB4 B6.1 - C2 EXIT | `DB0003_DBX02768.06` |
+| 7 | LB5 B6.2 - C3 INFEED | `DB0003_DBX02768.07` |
+| 8 | LB6 B6.4 - C3 EXIT | `DB0003_DBX02769.00` |
+| 9 | LB7 B6.7 - C4 INFEED | `DB0003_DBX02769.01` |
+| 10 | LB8 B7.0 - C4 EXIT | `DB0003_DBX02769.02` |
+| 11 | LB9 B7.1 - C5 EXIT | `DB0003_DBX02769.03` |
+| 12 | LB10 B7.2 - C6 SLOW | `DB0003_DBX02769.04` |
+| 13 | LB11 B7.3 - C6 EXIT | `DB0003_DBX02769.05` |
+| 14 | LB12 B7.4 - FLIPPER INFEED | `DB0003_DBX02769.06` |
+| 15 | LB13 B8.2 - FLIPPER EXIT | `DB0003_DBX02769.07` |
+| 16 | LB14 B9.6 - C9 INFEED | `DB0003_DBX02770.00` |
+| 17 | LB15 B9.7 - C9 PACKET | `DB0003_DBX02770.01` |
+| 18 | LB16 B10.3 - C10 START | `DB0003_DBX02770.02` |
+| 19 | LB17 B10.4 - C10 INFEED | `DB0003_DBX02770.03` |
+| 20 | LB18 B10.5 - C10 FULL | `DB0003_DBX02770.04` |
+| 21 | LB19 B10.6 - C10 EXIT | `DB0003_DBX02770.05` |
+| 22 | LB20 B10.7 - C11 EXIT | `DB0003_DBX02770.06` |
+| 23 | LB21 B11.0 - C12 EXIT | `DB0003_DBX02770.07` |
+| 24 | LB22 B11.1 - C13 SLOW | `DB0003_DBX02771.00` |
+| 25 | LB24 B12.3 - FINGERS DELIVERY | `DB0003_DBX02771.01` |
+| 26 | LB25 B13.0 - LOADER EMPTY | `DB0003_DBX02771.02` |
+| 27 | LB26 B15.4 - C21 EXIT | `DB0003_DBX02771.03` |
+| 28 | LB27 B15.5 - C22 EXIT | `DB0003_DBX02771.04` |
+| 29 | LB28 B15.6 - C23 SLOW | `DB0003_DBX02771.05` |
+| 30 | LB29 B15.7 - C23 EXIT | `DB0003_DBX02771.06` |
+| 31 | LB30 B35.2 - C0 INFEED | `DB0003_DBX02771.07` |
+| 32 | LB31 B35.3 - C0 EXIT | `DB0003_DBX02772.00` |
+| 33 | LB32 B35.4 - C0 LENGTH | `DB0003_DBX02772.01` |
+| 34 | LB23 B11.2 - C13 EXIT | `DB0003_DBX02772.02` |
+| 35 | PROX1 P4.0 - ELEVATOR BOTTOM | `DB0003_DBX02772.03` |
+| 36 | PROX2 P4.1 - ELEVATOR SLOW BOTTOM | `DB0003_DBX02772.04` |
+| 37 | PROX3 P4.2 - ELEVATOR SLOW TOP | `DB0003_DBX02772.05` |
+| 38 | PROX4 P4.3 - ELEVATOR TOP | `DB0003_DBX02772.06` |
+| 39 | PROX5 P4.4 - PUSHER 1 HOME | `DB0003_DBX02772.07` |
+| 40 | PROX6 P4.5 - PUSHER 1 LIMIT | `DB0003_DBX02773.00` |
+| 41 | PROX7 P8.0 - FLIPPER FINGERS RIGHT | `DB0003_DBX02773.01` |
+| 42 | PROX8 P8.1 - FLIPPER FINGERS LEFT | `DB0003_DBX02773.02` |
+| 43 | PROX9 P8.5 - TURNTABLE INFEED SLOW | `DB0003_DBX02773.03` |
+| 44 | PROX10 P8.6 - TURNTABLE INFEED STOP | `DB0003_DBX02773.04` |
+| 45 | PROX11 P9.2 - TURNTABLE EXIT SLOW | `DB0003_DBX02773.05` |
+| 46 | PROX12 P9.3 - TURNTABLE EXIT STOP | `DB0003_DBX02773.06` |
+| 47 | PROX13 P10.0 - PUSHER 2 RETRACTED | `DB0003_DBX02773.07` |
+| 48 | PROX14 P10.1 - PUSHER 2 EXTENDED | `DB0003_DBX02774.00` |
+| 49 | PROX15 P15.0 - PIVOT HIGH | `DB0003_DBX02774.01` |
+| 50 | PROX16 P15.1 - PIVOT LOW | `DB0003_DBX02774.02` |
+| 51 | PROX17 P13.2 - LOADER HIGH LEVEL STOP | `DB0003_DBX02774.03` |
+| 52 | PROX18 P13.1 - LOADER HIGH LEVEL SLOW | `DB0003_DBX02774.04` |
+| 53 | PROX19 P11.4 - LOADER LOW LEVEL STOP | `DB0003_DBX02774.05` |
+| 54 | PROX20 P11.5 - LOADER LOW LEVEL SLOW | `DB0003_DBX02774.06` |
+| 55 | PROX21 P11.6 - LOADER BOTTOM SLOW | `DB0003_DBX02774.07` |
+| 56 | PROX22 P11.7 - LOADER BOTTOM STOP | `DB0003_DBX02775.00` |
+| 57 | PROX23 P12.0 - FINGERS RETRACTED | `DB0003_DBX02775.01` |
+| 58 | PROX24 P12.1 - FINGERS EXTENDED | `DB0003_DBX02775.02` |

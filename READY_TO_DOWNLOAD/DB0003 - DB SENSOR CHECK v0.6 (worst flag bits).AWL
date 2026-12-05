@@ -1,0 +1,699 @@
+DATA_BLOCK "DB SENSOR CHECK"
+TITLE =Sensor Check - Foul Switching Counters (FC3 / FC9)
+//One struct per light barrier: Word_Result = ON pulses shorter than 500 mS since
+//the last clear (dust, flicker, reflection, loose cable).
+//v0.2 2026-12-05: spare bits renamed (layout unchanged) + NS12 fields at the end:
+// Clear_PB DBX204.0 (NS12 momentary, reset by FC9), Foul_Total DBW206 (sum, max
+// 32767), Worst_Count DBW208, Worst_Sensor DBW210 (1 = B5.1 ... 34 = B11.2).
+//Word_Result of sensor n (1...34) = DBW (6 x n - 2): B5.1 = DBW4 ... B11.2 = DBW202.
+//v0.3 2026-12-05: + NS12 ALARMS: Alarm_Limit DBW212 (default 20 counts, 0 = off)
+// and Alarm[1...34] DBX214.0...218.1: sensor n ON when its counter >= the limit,
+// OFF again with CLEAR. Sensor n = DBX (214 + (n-1) DIV 8).((n-1) MOD 8).
+//v0.4 2026-12-05: + 24 PROXES (NS12 numbers 1...24 of the main screen) after the
+// alarms: struct of prox k at DBB 220 + 6 x (k-1), counter DBW 218 + 6 x k (P4.0 =
+// DBW224 ... P12.1 = DBW362), Prox_Alarm[1...24] DBX364.0...366.7. Counted: the
+// signal LEAVING its target for < 500 mS (drop-out while in position). Worst_Sensor
+// 35...58 = prox 1...24. Light barrier part unchanged.
+//v0.5 2026-12-05: worst sensor as TEXT for the NS12 (Word Lamp has only 10 states):
+// Worst_Text STRING[38] DBB368 (characters from DBB370, 38 chars) = name of
+// Worst_Sensor, copied by FC9 from the text table T00...T58 (STRING[38], 40 bytes
+// each from DBB408: Tn = DBB 408 + 40 x n). T00 = "-" (none).
+//v0.6 2026-12-05: + Worst_Flag[0...58] DBX2768.0...2775.2: ONE bit ON = the worst
+// sensor (0 = none) - for NS12 Bit Lamps (row highlight, or stacked lamps).
+VERSION : 0.6
+
+
+  STRUCT 	
+   B5_1 : "Sensor Check Struct";	
+   B5_2 : "Sensor Check Struct";	
+   B5_4 : "Sensor Check Struct";	
+   B5_5 : "Sensor Check Struct";	
+   B6_0 : "Sensor Check Struct";	
+   B6_1 : "Sensor Check Struct";	
+   B6_2 : "Sensor Check Struct";	
+   B6_4 : "Sensor Check Struct";	
+   B6_7 : "Sensor Check Struct";	
+   B7_0 : "Sensor Check Struct";	
+   B7_1 : "Sensor Check Struct";	
+   B7_2 : "Sensor Check Struct";	
+   B7_3 : "Sensor Check Struct";	
+   B7_4 : "Sensor Check Struct";	
+   B8_2 : "Sensor Check Struct";	
+   B9_6 : "Sensor Check Struct";	
+   B9_7 : "Sensor Check Struct";	
+   B10_3 : "Sensor Check Struct";	
+   B10_4 : "Sensor Check Struct";	
+   B10_5 : "Sensor Check Struct";	
+   B10_6 : "Sensor Check Struct";	
+   B10_7 : "Sensor Check Struct";	
+   B11_0 : "Sensor Check Struct";	
+   B11_1 : "Sensor Check Struct";	
+   B12_3 : "Sensor Check Struct";	
+   B13_0 : "Sensor Check Struct";	
+   B15_4 : "Sensor Check Struct";	
+   B15_5 : "Sensor Check Struct";	
+   B15_6 : "Sensor Check Struct";	
+   B15_7 : "Sensor Check Struct";	
+   B35_2 : "Sensor Check Struct";	
+   B35_3 : "Sensor Check Struct";	
+   B35_4 : "Sensor Check Struct";	
+   B11_2 : "Sensor Check Struct";	
+   Clear_PB : BOOL ;	//v0.2: NS12 CLEAR COUNTERS (Momentary, Reset by FC9) - DBX204.0
+   Spare_204_1 : BOOL ;	
+   Spare_204_2 : BOOL ;	
+   Spare_204_3 : BOOL ;	
+   Spare_204_4 : BOOL ;	
+   Spare_204_5 : BOOL ;	
+   Spare_204_6 : BOOL ;	
+   Spare_204_7 : BOOL ;	
+   Foul_Total : INT ;	//v0.2: Sum of All Counters (Max 32767) - DBW206
+   Worst_Count : INT ;	//v0.2: Highest Counter - DBW208
+   Worst_Sensor : INT ;	//Its Sensor 1 = B5.1 ... 34 = B11.2, 35...58 = Prox 1...24 (0 = None) - DBW210
+   Alarm_Limit : INT  := 20;	//v0.3: Alarm When a Counter Reaches This (0 = No Alarm) - DBW212
+   Alarm : ARRAY  [1 .. 34 ] OF BOOL ;	//v0.3: NS12 Alarm per Sensor (1 = B5.1 ... 34 = B11.2) - DBX214.0...218.1
+   P4_0 : "Sensor Check Struct";	//v0.4: Prox 1 P4.0 - Elevator Bottom
+   P4_1 : "Sensor Check Struct";	//v0.4: Prox 2 P4.1 - Elevator Slow Bottom
+   P4_2 : "Sensor Check Struct";	//v0.4: Prox 3 P4.2 - Elevator Slow Top
+   P4_3 : "Sensor Check Struct";	//v0.4: Prox 4 P4.3 - Elevator Top
+   P4_4 : "Sensor Check Struct";	//v0.4: Prox 5 P4.4 - Pusher 1 Home
+   P4_5 : "Sensor Check Struct";	//v0.4: Prox 6 P4.5 - Pusher 1 Limit
+   P8_0 : "Sensor Check Struct";	//v0.4: Prox 7 P8.0 - Flipper Fingers Right
+   P8_1 : "Sensor Check Struct";	//v0.4: Prox 8 P8.1 - Flipper Fingers Left
+   P8_5 : "Sensor Check Struct";	//v0.4: Prox 9 P8.5 - Turntable Infeed Slow
+   P8_6 : "Sensor Check Struct";	//v0.4: Prox 10 P8.6 - Turntable Infeed Stop
+   P9_2 : "Sensor Check Struct";	//v0.4: Prox 11 P9.2 - Turntable Exit Slow
+   P9_3 : "Sensor Check Struct";	//v0.4: Prox 12 P9.3 - Turntable Exit Stop
+   P10_0 : "Sensor Check Struct";	//v0.4: Prox 13 P10.0 - Pusher 2 Retracted
+   P10_1 : "Sensor Check Struct";	//v0.4: Prox 14 P10.1 - Pusher 2 Extended
+   P15_0 : "Sensor Check Struct";	//v0.4: Prox 15 P15.0 - Pivot High
+   P15_1 : "Sensor Check Struct";	//v0.4: Prox 16 P15.1 - Pivot Low
+   P13_2 : "Sensor Check Struct";	//v0.4: Prox 17 P13.2 - Loader High Level Stop
+   P13_1 : "Sensor Check Struct";	//v0.4: Prox 18 P13.1 - Loader High Level Slow
+   P11_4 : "Sensor Check Struct";	//v0.4: Prox 19 P11.4 - Loader Low Level Stop
+   P11_5 : "Sensor Check Struct";	//v0.4: Prox 20 P11.5 - Loader Low Level Slow
+   P11_6 : "Sensor Check Struct";	//v0.4: Prox 21 P11.6 - Loader Bottom Slow
+   P11_7 : "Sensor Check Struct";	//v0.4: Prox 22 P11.7 - Loader Bottom Stop
+   P12_0 : "Sensor Check Struct";	//v0.4: Prox 23 P12.0 - Fingers Retracted
+   P12_1 : "Sensor Check Struct";	//v0.4: Prox 24 P12.1 - Fingers Extended
+   Prox_Alarm : ARRAY  [1 .. 24 ] OF BOOL ;	//v0.4: NS12 Alarm per Prox 1...24 - DBX364.0...366.7
+   Worst_Text : STRING  [38 ] := '-';	//v0.5: NS12 String Display (Chars From DBB370, 38) - Name of Worst_Sensor
+   T00 : STRING  [38 ] := '-';	//v0.5: Text Table - Worst_Sensor = 0
+   T01 : STRING  [38 ] := 'ELEV B5.1 - ELEVATOR PLATFORM INFEED';	//v0.5: Text Table - Worst_Sensor = 1
+   T02 : STRING  [38 ] := 'ELEV B5.2 - ELEVATOR PLATFORM LIMIT';	//v0.5: Text Table - Worst_Sensor = 2
+   T03 : STRING  [38 ] := 'LB1 B5.4 - C1 EXIT';	//v0.5: Text Table - Worst_Sensor = 3
+   T04 : STRING  [38 ] := 'LB2 B5.5 - C2 INFEED';	//v0.5: Text Table - Worst_Sensor = 4
+   T05 : STRING  [38 ] := 'LB3 B6.0 - C2 PRESENCE';	//v0.5: Text Table - Worst_Sensor = 5
+   T06 : STRING  [38 ] := 'LB4 B6.1 - C2 EXIT';	//v0.5: Text Table - Worst_Sensor = 6
+   T07 : STRING  [38 ] := 'LB5 B6.2 - C3 INFEED';	//v0.5: Text Table - Worst_Sensor = 7
+   T08 : STRING  [38 ] := 'LB6 B6.4 - C3 EXIT';	//v0.5: Text Table - Worst_Sensor = 8
+   T09 : STRING  [38 ] := 'LB7 B6.7 - C4 INFEED';	//v0.5: Text Table - Worst_Sensor = 9
+   T10 : STRING  [38 ] := 'LB8 B7.0 - C4 EXIT';	//v0.5: Text Table - Worst_Sensor = 10
+   T11 : STRING  [38 ] := 'LB9 B7.1 - C5 EXIT';	//v0.5: Text Table - Worst_Sensor = 11
+   T12 : STRING  [38 ] := 'LB10 B7.2 - C6 SLOW';	//v0.5: Text Table - Worst_Sensor = 12
+   T13 : STRING  [38 ] := 'LB11 B7.3 - C6 EXIT';	//v0.5: Text Table - Worst_Sensor = 13
+   T14 : STRING  [38 ] := 'LB12 B7.4 - FLIPPER INFEED';	//v0.5: Text Table - Worst_Sensor = 14
+   T15 : STRING  [38 ] := 'LB13 B8.2 - FLIPPER EXIT';	//v0.5: Text Table - Worst_Sensor = 15
+   T16 : STRING  [38 ] := 'LB14 B9.6 - C9 INFEED';	//v0.5: Text Table - Worst_Sensor = 16
+   T17 : STRING  [38 ] := 'LB15 B9.7 - C9 PACKET';	//v0.5: Text Table - Worst_Sensor = 17
+   T18 : STRING  [38 ] := 'LB16 B10.3 - C10 START';	//v0.5: Text Table - Worst_Sensor = 18
+   T19 : STRING  [38 ] := 'LB17 B10.4 - C10 INFEED';	//v0.5: Text Table - Worst_Sensor = 19
+   T20 : STRING  [38 ] := 'LB18 B10.5 - C10 FULL';	//v0.5: Text Table - Worst_Sensor = 20
+   T21 : STRING  [38 ] := 'LB19 B10.6 - C10 EXIT';	//v0.5: Text Table - Worst_Sensor = 21
+   T22 : STRING  [38 ] := 'LB20 B10.7 - C11 EXIT';	//v0.5: Text Table - Worst_Sensor = 22
+   T23 : STRING  [38 ] := 'LB21 B11.0 - C12 EXIT';	//v0.5: Text Table - Worst_Sensor = 23
+   T24 : STRING  [38 ] := 'LB22 B11.1 - C13 SLOW';	//v0.5: Text Table - Worst_Sensor = 24
+   T25 : STRING  [38 ] := 'LB24 B12.3 - FINGERS DELIVERY';	//v0.5: Text Table - Worst_Sensor = 25
+   T26 : STRING  [38 ] := 'LB25 B13.0 - LOADER EMPTY';	//v0.5: Text Table - Worst_Sensor = 26
+   T27 : STRING  [38 ] := 'LB26 B15.4 - C21 EXIT';	//v0.5: Text Table - Worst_Sensor = 27
+   T28 : STRING  [38 ] := 'LB27 B15.5 - C22 EXIT';	//v0.5: Text Table - Worst_Sensor = 28
+   T29 : STRING  [38 ] := 'LB28 B15.6 - C23 SLOW';	//v0.5: Text Table - Worst_Sensor = 29
+   T30 : STRING  [38 ] := 'LB29 B15.7 - C23 EXIT';	//v0.5: Text Table - Worst_Sensor = 30
+   T31 : STRING  [38 ] := 'LB30 B35.2 - C0 INFEED';	//v0.5: Text Table - Worst_Sensor = 31
+   T32 : STRING  [38 ] := 'LB31 B35.3 - C0 EXIT';	//v0.5: Text Table - Worst_Sensor = 32
+   T33 : STRING  [38 ] := 'LB32 B35.4 - C0 LENGTH';	//v0.5: Text Table - Worst_Sensor = 33
+   T34 : STRING  [38 ] := 'LB23 B11.2 - C13 EXIT';	//v0.5: Text Table - Worst_Sensor = 34
+   T35 : STRING  [38 ] := 'PROX1 P4.0 - ELEVATOR BOTTOM';	//v0.5: Text Table - Worst_Sensor = 35
+   T36 : STRING  [38 ] := 'PROX2 P4.1 - ELEVATOR SLOW BOTTOM';	//v0.5: Text Table - Worst_Sensor = 36
+   T37 : STRING  [38 ] := 'PROX3 P4.2 - ELEVATOR SLOW TOP';	//v0.5: Text Table - Worst_Sensor = 37
+   T38 : STRING  [38 ] := 'PROX4 P4.3 - ELEVATOR TOP';	//v0.5: Text Table - Worst_Sensor = 38
+   T39 : STRING  [38 ] := 'PROX5 P4.4 - PUSHER 1 HOME';	//v0.5: Text Table - Worst_Sensor = 39
+   T40 : STRING  [38 ] := 'PROX6 P4.5 - PUSHER 1 LIMIT';	//v0.5: Text Table - Worst_Sensor = 40
+   T41 : STRING  [38 ] := 'PROX7 P8.0 - FLIPPER FINGERS RIGHT';	//v0.5: Text Table - Worst_Sensor = 41
+   T42 : STRING  [38 ] := 'PROX8 P8.1 - FLIPPER FINGERS LEFT';	//v0.5: Text Table - Worst_Sensor = 42
+   T43 : STRING  [38 ] := 'PROX9 P8.5 - TURNTABLE INFEED SLOW';	//v0.5: Text Table - Worst_Sensor = 43
+   T44 : STRING  [38 ] := 'PROX10 P8.6 - TURNTABLE INFEED STOP';	//v0.5: Text Table - Worst_Sensor = 44
+   T45 : STRING  [38 ] := 'PROX11 P9.2 - TURNTABLE EXIT SLOW';	//v0.5: Text Table - Worst_Sensor = 45
+   T46 : STRING  [38 ] := 'PROX12 P9.3 - TURNTABLE EXIT STOP';	//v0.5: Text Table - Worst_Sensor = 46
+   T47 : STRING  [38 ] := 'PROX13 P10.0 - PUSHER 2 RETRACTED';	//v0.5: Text Table - Worst_Sensor = 47
+   T48 : STRING  [38 ] := 'PROX14 P10.1 - PUSHER 2 EXTENDED';	//v0.5: Text Table - Worst_Sensor = 48
+   T49 : STRING  [38 ] := 'PROX15 P15.0 - PIVOT HIGH';	//v0.5: Text Table - Worst_Sensor = 49
+   T50 : STRING  [38 ] := 'PROX16 P15.1 - PIVOT LOW';	//v0.5: Text Table - Worst_Sensor = 50
+   T51 : STRING  [38 ] := 'PROX17 P13.2 - LOADER HIGH LEVEL STOP';	//v0.5: Text Table - Worst_Sensor = 51
+   T52 : STRING  [38 ] := 'PROX18 P13.1 - LOADER HIGH LEVEL SLOW';	//v0.5: Text Table - Worst_Sensor = 52
+   T53 : STRING  [38 ] := 'PROX19 P11.4 - LOADER LOW LEVEL STOP';	//v0.5: Text Table - Worst_Sensor = 53
+   T54 : STRING  [38 ] := 'PROX20 P11.5 - LOADER LOW LEVEL SLOW';	//v0.5: Text Table - Worst_Sensor = 54
+   T55 : STRING  [38 ] := 'PROX21 P11.6 - LOADER BOTTOM SLOW';	//v0.5: Text Table - Worst_Sensor = 55
+   T56 : STRING  [38 ] := 'PROX22 P11.7 - LOADER BOTTOM STOP';	//v0.5: Text Table - Worst_Sensor = 56
+   T57 : STRING  [38 ] := 'PROX23 P12.0 - FINGERS RETRACTED';	//v0.5: Text Table - Worst_Sensor = 57
+   T58 : STRING  [38 ] := 'PROX24 P12.1 - FINGERS EXTENDED';	//v0.5: Text Table - Worst_Sensor = 58
+   Worst_Flag : ARRAY  [0 .. 58 ] OF BOOL ;	//v0.6: Bit n ON = Sensor n Is the Worst (0 = None) - DBX2768.0...2775.2
+  END_STRUCT ;	
+BEGIN
+   B5_1.Rising_Pulse_1 := FALSE; 
+   B5_1.Rising_Pulse_2 := FALSE; 
+   B5_1.Memory_Bit_1 := FALSE; 
+   B5_1.Memory_Bit_2 := FALSE; 
+   B5_1.Word_buffer := 0; 
+   B5_1.Word_Result := 0; 
+   B5_2.Rising_Pulse_1 := FALSE; 
+   B5_2.Rising_Pulse_2 := FALSE; 
+   B5_2.Memory_Bit_1 := FALSE; 
+   B5_2.Memory_Bit_2 := FALSE; 
+   B5_2.Word_buffer := 0; 
+   B5_2.Word_Result := 0; 
+   B5_4.Rising_Pulse_1 := FALSE; 
+   B5_4.Rising_Pulse_2 := FALSE; 
+   B5_4.Memory_Bit_1 := FALSE; 
+   B5_4.Memory_Bit_2 := FALSE; 
+   B5_4.Word_buffer := 0; 
+   B5_4.Word_Result := 0; 
+   B5_5.Rising_Pulse_1 := FALSE; 
+   B5_5.Rising_Pulse_2 := FALSE; 
+   B5_5.Memory_Bit_1 := FALSE; 
+   B5_5.Memory_Bit_2 := FALSE; 
+   B5_5.Word_buffer := 0; 
+   B5_5.Word_Result := 0; 
+   B6_0.Rising_Pulse_1 := FALSE; 
+   B6_0.Rising_Pulse_2 := FALSE; 
+   B6_0.Memory_Bit_1 := FALSE; 
+   B6_0.Memory_Bit_2 := FALSE; 
+   B6_0.Word_buffer := 0; 
+   B6_0.Word_Result := 0; 
+   B6_1.Rising_Pulse_1 := FALSE; 
+   B6_1.Rising_Pulse_2 := FALSE; 
+   B6_1.Memory_Bit_1 := FALSE; 
+   B6_1.Memory_Bit_2 := FALSE; 
+   B6_1.Word_buffer := 0; 
+   B6_1.Word_Result := 0; 
+   B6_2.Rising_Pulse_1 := FALSE; 
+   B6_2.Rising_Pulse_2 := FALSE; 
+   B6_2.Memory_Bit_1 := FALSE; 
+   B6_2.Memory_Bit_2 := FALSE; 
+   B6_2.Word_buffer := 0; 
+   B6_2.Word_Result := 0; 
+   B6_4.Rising_Pulse_1 := FALSE; 
+   B6_4.Rising_Pulse_2 := FALSE; 
+   B6_4.Memory_Bit_1 := FALSE; 
+   B6_4.Memory_Bit_2 := FALSE; 
+   B6_4.Word_buffer := 0; 
+   B6_4.Word_Result := 0; 
+   B6_7.Rising_Pulse_1 := FALSE; 
+   B6_7.Rising_Pulse_2 := FALSE; 
+   B6_7.Memory_Bit_1 := FALSE; 
+   B6_7.Memory_Bit_2 := FALSE; 
+   B6_7.Word_buffer := 0; 
+   B6_7.Word_Result := 0; 
+   B7_0.Rising_Pulse_1 := FALSE; 
+   B7_0.Rising_Pulse_2 := FALSE; 
+   B7_0.Memory_Bit_1 := FALSE; 
+   B7_0.Memory_Bit_2 := FALSE; 
+   B7_0.Word_buffer := 0; 
+   B7_0.Word_Result := 0; 
+   B7_1.Rising_Pulse_1 := FALSE; 
+   B7_1.Rising_Pulse_2 := FALSE; 
+   B7_1.Memory_Bit_1 := FALSE; 
+   B7_1.Memory_Bit_2 := FALSE; 
+   B7_1.Word_buffer := 0; 
+   B7_1.Word_Result := 0; 
+   B7_2.Rising_Pulse_1 := FALSE; 
+   B7_2.Rising_Pulse_2 := FALSE; 
+   B7_2.Memory_Bit_1 := FALSE; 
+   B7_2.Memory_Bit_2 := FALSE; 
+   B7_2.Word_buffer := 0; 
+   B7_2.Word_Result := 0; 
+   B7_3.Rising_Pulse_1 := FALSE; 
+   B7_3.Rising_Pulse_2 := FALSE; 
+   B7_3.Memory_Bit_1 := FALSE; 
+   B7_3.Memory_Bit_2 := FALSE; 
+   B7_3.Word_buffer := 0; 
+   B7_3.Word_Result := 0; 
+   B7_4.Rising_Pulse_1 := FALSE; 
+   B7_4.Rising_Pulse_2 := FALSE; 
+   B7_4.Memory_Bit_1 := FALSE; 
+   B7_4.Memory_Bit_2 := FALSE; 
+   B7_4.Word_buffer := 0; 
+   B7_4.Word_Result := 0; 
+   B8_2.Rising_Pulse_1 := FALSE; 
+   B8_2.Rising_Pulse_2 := FALSE; 
+   B8_2.Memory_Bit_1 := FALSE; 
+   B8_2.Memory_Bit_2 := FALSE; 
+   B8_2.Word_buffer := 0; 
+   B8_2.Word_Result := 0; 
+   B9_6.Rising_Pulse_1 := FALSE; 
+   B9_6.Rising_Pulse_2 := FALSE; 
+   B9_6.Memory_Bit_1 := FALSE; 
+   B9_6.Memory_Bit_2 := FALSE; 
+   B9_6.Word_buffer := 0; 
+   B9_6.Word_Result := 0; 
+   B9_7.Rising_Pulse_1 := FALSE; 
+   B9_7.Rising_Pulse_2 := FALSE; 
+   B9_7.Memory_Bit_1 := FALSE; 
+   B9_7.Memory_Bit_2 := FALSE; 
+   B9_7.Word_buffer := 0; 
+   B9_7.Word_Result := 0; 
+   B10_3.Rising_Pulse_1 := FALSE; 
+   B10_3.Rising_Pulse_2 := FALSE; 
+   B10_3.Memory_Bit_1 := FALSE; 
+   B10_3.Memory_Bit_2 := FALSE; 
+   B10_3.Word_buffer := 0; 
+   B10_3.Word_Result := 0; 
+   B10_4.Rising_Pulse_1 := FALSE; 
+   B10_4.Rising_Pulse_2 := FALSE; 
+   B10_4.Memory_Bit_1 := FALSE; 
+   B10_4.Memory_Bit_2 := FALSE; 
+   B10_4.Word_buffer := 0; 
+   B10_4.Word_Result := 0; 
+   B10_5.Rising_Pulse_1 := FALSE; 
+   B10_5.Rising_Pulse_2 := FALSE; 
+   B10_5.Memory_Bit_1 := FALSE; 
+   B10_5.Memory_Bit_2 := FALSE; 
+   B10_5.Word_buffer := 0; 
+   B10_5.Word_Result := 0; 
+   B10_6.Rising_Pulse_1 := FALSE; 
+   B10_6.Rising_Pulse_2 := FALSE; 
+   B10_6.Memory_Bit_1 := FALSE; 
+   B10_6.Memory_Bit_2 := FALSE; 
+   B10_6.Word_buffer := 0; 
+   B10_6.Word_Result := 0; 
+   B10_7.Rising_Pulse_1 := FALSE; 
+   B10_7.Rising_Pulse_2 := FALSE; 
+   B10_7.Memory_Bit_1 := FALSE; 
+   B10_7.Memory_Bit_2 := FALSE; 
+   B10_7.Word_buffer := 0; 
+   B10_7.Word_Result := 0; 
+   B11_0.Rising_Pulse_1 := FALSE; 
+   B11_0.Rising_Pulse_2 := FALSE; 
+   B11_0.Memory_Bit_1 := FALSE; 
+   B11_0.Memory_Bit_2 := FALSE; 
+   B11_0.Word_buffer := 0; 
+   B11_0.Word_Result := 0; 
+   B11_1.Rising_Pulse_1 := FALSE; 
+   B11_1.Rising_Pulse_2 := FALSE; 
+   B11_1.Memory_Bit_1 := FALSE; 
+   B11_1.Memory_Bit_2 := FALSE; 
+   B11_1.Word_buffer := 0; 
+   B11_1.Word_Result := 0; 
+   B12_3.Rising_Pulse_1 := FALSE; 
+   B12_3.Rising_Pulse_2 := FALSE; 
+   B12_3.Memory_Bit_1 := FALSE; 
+   B12_3.Memory_Bit_2 := FALSE; 
+   B12_3.Word_buffer := 0; 
+   B12_3.Word_Result := 0; 
+   B13_0.Rising_Pulse_1 := FALSE; 
+   B13_0.Rising_Pulse_2 := FALSE; 
+   B13_0.Memory_Bit_1 := FALSE; 
+   B13_0.Memory_Bit_2 := FALSE; 
+   B13_0.Word_buffer := 0; 
+   B13_0.Word_Result := 0; 
+   B15_4.Rising_Pulse_1 := FALSE; 
+   B15_4.Rising_Pulse_2 := FALSE; 
+   B15_4.Memory_Bit_1 := FALSE; 
+   B15_4.Memory_Bit_2 := FALSE; 
+   B15_4.Word_buffer := 0; 
+   B15_4.Word_Result := 0; 
+   B15_5.Rising_Pulse_1 := FALSE; 
+   B15_5.Rising_Pulse_2 := FALSE; 
+   B15_5.Memory_Bit_1 := FALSE; 
+   B15_5.Memory_Bit_2 := FALSE; 
+   B15_5.Word_buffer := 0; 
+   B15_5.Word_Result := 0; 
+   B15_6.Rising_Pulse_1 := FALSE; 
+   B15_6.Rising_Pulse_2 := FALSE; 
+   B15_6.Memory_Bit_1 := FALSE; 
+   B15_6.Memory_Bit_2 := FALSE; 
+   B15_6.Word_buffer := 0; 
+   B15_6.Word_Result := 0; 
+   B15_7.Rising_Pulse_1 := FALSE; 
+   B15_7.Rising_Pulse_2 := FALSE; 
+   B15_7.Memory_Bit_1 := FALSE; 
+   B15_7.Memory_Bit_2 := FALSE; 
+   B15_7.Word_buffer := 0; 
+   B15_7.Word_Result := 0; 
+   B35_2.Rising_Pulse_1 := FALSE; 
+   B35_2.Rising_Pulse_2 := FALSE; 
+   B35_2.Memory_Bit_1 := FALSE; 
+   B35_2.Memory_Bit_2 := FALSE; 
+   B35_2.Word_buffer := 0; 
+   B35_2.Word_Result := 0; 
+   B35_3.Rising_Pulse_1 := FALSE; 
+   B35_3.Rising_Pulse_2 := FALSE; 
+   B35_3.Memory_Bit_1 := FALSE; 
+   B35_3.Memory_Bit_2 := FALSE; 
+   B35_3.Word_buffer := 0; 
+   B35_3.Word_Result := 0; 
+   B35_4.Rising_Pulse_1 := FALSE; 
+   B35_4.Rising_Pulse_2 := FALSE; 
+   B35_4.Memory_Bit_1 := FALSE; 
+   B35_4.Memory_Bit_2 := FALSE; 
+   B35_4.Word_buffer := 0; 
+   B35_4.Word_Result := 0; 
+   B11_2.Rising_Pulse_1 := FALSE; 
+   B11_2.Rising_Pulse_2 := FALSE; 
+   B11_2.Memory_Bit_1 := FALSE; 
+   B11_2.Memory_Bit_2 := FALSE; 
+   B11_2.Word_buffer := 0; 
+   B11_2.Word_Result := 0; 
+   Clear_PB := FALSE; 
+   Spare_204_1 := FALSE; 
+   Spare_204_2 := FALSE; 
+   Spare_204_3 := FALSE; 
+   Spare_204_4 := FALSE; 
+   Spare_204_5 := FALSE; 
+   Spare_204_6 := FALSE; 
+   Spare_204_7 := FALSE; 
+   Foul_Total := 0; 
+   Worst_Count := 0; 
+   Worst_Sensor := 0; 
+   Alarm_Limit := 20; 
+   Alarm[1] := FALSE; 
+   Alarm[2] := FALSE; 
+   Alarm[3] := FALSE; 
+   Alarm[4] := FALSE; 
+   Alarm[5] := FALSE; 
+   Alarm[6] := FALSE; 
+   Alarm[7] := FALSE; 
+   Alarm[8] := FALSE; 
+   Alarm[9] := FALSE; 
+   Alarm[10] := FALSE; 
+   Alarm[11] := FALSE; 
+   Alarm[12] := FALSE; 
+   Alarm[13] := FALSE; 
+   Alarm[14] := FALSE; 
+   Alarm[15] := FALSE; 
+   Alarm[16] := FALSE; 
+   Alarm[17] := FALSE; 
+   Alarm[18] := FALSE; 
+   Alarm[19] := FALSE; 
+   Alarm[20] := FALSE; 
+   Alarm[21] := FALSE; 
+   Alarm[22] := FALSE; 
+   Alarm[23] := FALSE; 
+   Alarm[24] := FALSE; 
+   Alarm[25] := FALSE; 
+   Alarm[26] := FALSE; 
+   Alarm[27] := FALSE; 
+   Alarm[28] := FALSE; 
+   Alarm[29] := FALSE; 
+   Alarm[30] := FALSE; 
+   Alarm[31] := FALSE; 
+   Alarm[32] := FALSE; 
+   Alarm[33] := FALSE; 
+   Alarm[34] := FALSE; 
+   P4_0.Rising_Pulse_1 := FALSE; 
+   P4_0.Rising_Pulse_2 := FALSE; 
+   P4_0.Memory_Bit_1 := FALSE; 
+   P4_0.Memory_Bit_2 := FALSE; 
+   P4_0.Word_buffer := 0; 
+   P4_0.Word_Result := 0; 
+   P4_1.Rising_Pulse_1 := FALSE; 
+   P4_1.Rising_Pulse_2 := FALSE; 
+   P4_1.Memory_Bit_1 := FALSE; 
+   P4_1.Memory_Bit_2 := FALSE; 
+   P4_1.Word_buffer := 0; 
+   P4_1.Word_Result := 0; 
+   P4_2.Rising_Pulse_1 := FALSE; 
+   P4_2.Rising_Pulse_2 := FALSE; 
+   P4_2.Memory_Bit_1 := FALSE; 
+   P4_2.Memory_Bit_2 := FALSE; 
+   P4_2.Word_buffer := 0; 
+   P4_2.Word_Result := 0; 
+   P4_3.Rising_Pulse_1 := FALSE; 
+   P4_3.Rising_Pulse_2 := FALSE; 
+   P4_3.Memory_Bit_1 := FALSE; 
+   P4_3.Memory_Bit_2 := FALSE; 
+   P4_3.Word_buffer := 0; 
+   P4_3.Word_Result := 0; 
+   P4_4.Rising_Pulse_1 := FALSE; 
+   P4_4.Rising_Pulse_2 := FALSE; 
+   P4_4.Memory_Bit_1 := FALSE; 
+   P4_4.Memory_Bit_2 := FALSE; 
+   P4_4.Word_buffer := 0; 
+   P4_4.Word_Result := 0; 
+   P4_5.Rising_Pulse_1 := FALSE; 
+   P4_5.Rising_Pulse_2 := FALSE; 
+   P4_5.Memory_Bit_1 := FALSE; 
+   P4_5.Memory_Bit_2 := FALSE; 
+   P4_5.Word_buffer := 0; 
+   P4_5.Word_Result := 0; 
+   P8_0.Rising_Pulse_1 := FALSE; 
+   P8_0.Rising_Pulse_2 := FALSE; 
+   P8_0.Memory_Bit_1 := FALSE; 
+   P8_0.Memory_Bit_2 := FALSE; 
+   P8_0.Word_buffer := 0; 
+   P8_0.Word_Result := 0; 
+   P8_1.Rising_Pulse_1 := FALSE; 
+   P8_1.Rising_Pulse_2 := FALSE; 
+   P8_1.Memory_Bit_1 := FALSE; 
+   P8_1.Memory_Bit_2 := FALSE; 
+   P8_1.Word_buffer := 0; 
+   P8_1.Word_Result := 0; 
+   P8_5.Rising_Pulse_1 := FALSE; 
+   P8_5.Rising_Pulse_2 := FALSE; 
+   P8_5.Memory_Bit_1 := FALSE; 
+   P8_5.Memory_Bit_2 := FALSE; 
+   P8_5.Word_buffer := 0; 
+   P8_5.Word_Result := 0; 
+   P8_6.Rising_Pulse_1 := FALSE; 
+   P8_6.Rising_Pulse_2 := FALSE; 
+   P8_6.Memory_Bit_1 := FALSE; 
+   P8_6.Memory_Bit_2 := FALSE; 
+   P8_6.Word_buffer := 0; 
+   P8_6.Word_Result := 0; 
+   P9_2.Rising_Pulse_1 := FALSE; 
+   P9_2.Rising_Pulse_2 := FALSE; 
+   P9_2.Memory_Bit_1 := FALSE; 
+   P9_2.Memory_Bit_2 := FALSE; 
+   P9_2.Word_buffer := 0; 
+   P9_2.Word_Result := 0; 
+   P9_3.Rising_Pulse_1 := FALSE; 
+   P9_3.Rising_Pulse_2 := FALSE; 
+   P9_3.Memory_Bit_1 := FALSE; 
+   P9_3.Memory_Bit_2 := FALSE; 
+   P9_3.Word_buffer := 0; 
+   P9_3.Word_Result := 0; 
+   P10_0.Rising_Pulse_1 := FALSE; 
+   P10_0.Rising_Pulse_2 := FALSE; 
+   P10_0.Memory_Bit_1 := FALSE; 
+   P10_0.Memory_Bit_2 := FALSE; 
+   P10_0.Word_buffer := 0; 
+   P10_0.Word_Result := 0; 
+   P10_1.Rising_Pulse_1 := FALSE; 
+   P10_1.Rising_Pulse_2 := FALSE; 
+   P10_1.Memory_Bit_1 := FALSE; 
+   P10_1.Memory_Bit_2 := FALSE; 
+   P10_1.Word_buffer := 0; 
+   P10_1.Word_Result := 0; 
+   P15_0.Rising_Pulse_1 := FALSE; 
+   P15_0.Rising_Pulse_2 := FALSE; 
+   P15_0.Memory_Bit_1 := FALSE; 
+   P15_0.Memory_Bit_2 := FALSE; 
+   P15_0.Word_buffer := 0; 
+   P15_0.Word_Result := 0; 
+   P15_1.Rising_Pulse_1 := FALSE; 
+   P15_1.Rising_Pulse_2 := FALSE; 
+   P15_1.Memory_Bit_1 := FALSE; 
+   P15_1.Memory_Bit_2 := FALSE; 
+   P15_1.Word_buffer := 0; 
+   P15_1.Word_Result := 0; 
+   P13_2.Rising_Pulse_1 := FALSE; 
+   P13_2.Rising_Pulse_2 := FALSE; 
+   P13_2.Memory_Bit_1 := FALSE; 
+   P13_2.Memory_Bit_2 := FALSE; 
+   P13_2.Word_buffer := 0; 
+   P13_2.Word_Result := 0; 
+   P13_1.Rising_Pulse_1 := FALSE; 
+   P13_1.Rising_Pulse_2 := FALSE; 
+   P13_1.Memory_Bit_1 := FALSE; 
+   P13_1.Memory_Bit_2 := FALSE; 
+   P13_1.Word_buffer := 0; 
+   P13_1.Word_Result := 0; 
+   P11_4.Rising_Pulse_1 := FALSE; 
+   P11_4.Rising_Pulse_2 := FALSE; 
+   P11_4.Memory_Bit_1 := FALSE; 
+   P11_4.Memory_Bit_2 := FALSE; 
+   P11_4.Word_buffer := 0; 
+   P11_4.Word_Result := 0; 
+   P11_5.Rising_Pulse_1 := FALSE; 
+   P11_5.Rising_Pulse_2 := FALSE; 
+   P11_5.Memory_Bit_1 := FALSE; 
+   P11_5.Memory_Bit_2 := FALSE; 
+   P11_5.Word_buffer := 0; 
+   P11_5.Word_Result := 0; 
+   P11_6.Rising_Pulse_1 := FALSE; 
+   P11_6.Rising_Pulse_2 := FALSE; 
+   P11_6.Memory_Bit_1 := FALSE; 
+   P11_6.Memory_Bit_2 := FALSE; 
+   P11_6.Word_buffer := 0; 
+   P11_6.Word_Result := 0; 
+   P11_7.Rising_Pulse_1 := FALSE; 
+   P11_7.Rising_Pulse_2 := FALSE; 
+   P11_7.Memory_Bit_1 := FALSE; 
+   P11_7.Memory_Bit_2 := FALSE; 
+   P11_7.Word_buffer := 0; 
+   P11_7.Word_Result := 0; 
+   P12_0.Rising_Pulse_1 := FALSE; 
+   P12_0.Rising_Pulse_2 := FALSE; 
+   P12_0.Memory_Bit_1 := FALSE; 
+   P12_0.Memory_Bit_2 := FALSE; 
+   P12_0.Word_buffer := 0; 
+   P12_0.Word_Result := 0; 
+   P12_1.Rising_Pulse_1 := FALSE; 
+   P12_1.Rising_Pulse_2 := FALSE; 
+   P12_1.Memory_Bit_1 := FALSE; 
+   P12_1.Memory_Bit_2 := FALSE; 
+   P12_1.Word_buffer := 0; 
+   P12_1.Word_Result := 0; 
+   Prox_Alarm[1] := FALSE; 
+   Prox_Alarm[2] := FALSE; 
+   Prox_Alarm[3] := FALSE; 
+   Prox_Alarm[4] := FALSE; 
+   Prox_Alarm[5] := FALSE; 
+   Prox_Alarm[6] := FALSE; 
+   Prox_Alarm[7] := FALSE; 
+   Prox_Alarm[8] := FALSE; 
+   Prox_Alarm[9] := FALSE; 
+   Prox_Alarm[10] := FALSE; 
+   Prox_Alarm[11] := FALSE; 
+   Prox_Alarm[12] := FALSE; 
+   Prox_Alarm[13] := FALSE; 
+   Prox_Alarm[14] := FALSE; 
+   Prox_Alarm[15] := FALSE; 
+   Prox_Alarm[16] := FALSE; 
+   Prox_Alarm[17] := FALSE; 
+   Prox_Alarm[18] := FALSE; 
+   Prox_Alarm[19] := FALSE; 
+   Prox_Alarm[20] := FALSE; 
+   Prox_Alarm[21] := FALSE; 
+   Prox_Alarm[22] := FALSE; 
+   Prox_Alarm[23] := FALSE; 
+   Prox_Alarm[24] := FALSE; 
+   Worst_Text := '-'; 
+   T00 := '-'; 
+   T01 := 'ELEV B5.1 - ELEVATOR PLATFORM INFEED'; 
+   T02 := 'ELEV B5.2 - ELEVATOR PLATFORM LIMIT'; 
+   T03 := 'LB1 B5.4 - C1 EXIT'; 
+   T04 := 'LB2 B5.5 - C2 INFEED'; 
+   T05 := 'LB3 B6.0 - C2 PRESENCE'; 
+   T06 := 'LB4 B6.1 - C2 EXIT'; 
+   T07 := 'LB5 B6.2 - C3 INFEED'; 
+   T08 := 'LB6 B6.4 - C3 EXIT'; 
+   T09 := 'LB7 B6.7 - C4 INFEED'; 
+   T10 := 'LB8 B7.0 - C4 EXIT'; 
+   T11 := 'LB9 B7.1 - C5 EXIT'; 
+   T12 := 'LB10 B7.2 - C6 SLOW'; 
+   T13 := 'LB11 B7.3 - C6 EXIT'; 
+   T14 := 'LB12 B7.4 - FLIPPER INFEED'; 
+   T15 := 'LB13 B8.2 - FLIPPER EXIT'; 
+   T16 := 'LB14 B9.6 - C9 INFEED'; 
+   T17 := 'LB15 B9.7 - C9 PACKET'; 
+   T18 := 'LB16 B10.3 - C10 START'; 
+   T19 := 'LB17 B10.4 - C10 INFEED'; 
+   T20 := 'LB18 B10.5 - C10 FULL'; 
+   T21 := 'LB19 B10.6 - C10 EXIT'; 
+   T22 := 'LB20 B10.7 - C11 EXIT'; 
+   T23 := 'LB21 B11.0 - C12 EXIT'; 
+   T24 := 'LB22 B11.1 - C13 SLOW'; 
+   T25 := 'LB24 B12.3 - FINGERS DELIVERY'; 
+   T26 := 'LB25 B13.0 - LOADER EMPTY'; 
+   T27 := 'LB26 B15.4 - C21 EXIT'; 
+   T28 := 'LB27 B15.5 - C22 EXIT'; 
+   T29 := 'LB28 B15.6 - C23 SLOW'; 
+   T30 := 'LB29 B15.7 - C23 EXIT'; 
+   T31 := 'LB30 B35.2 - C0 INFEED'; 
+   T32 := 'LB31 B35.3 - C0 EXIT'; 
+   T33 := 'LB32 B35.4 - C0 LENGTH'; 
+   T34 := 'LB23 B11.2 - C13 EXIT'; 
+   T35 := 'PROX1 P4.0 - ELEVATOR BOTTOM'; 
+   T36 := 'PROX2 P4.1 - ELEVATOR SLOW BOTTOM'; 
+   T37 := 'PROX3 P4.2 - ELEVATOR SLOW TOP'; 
+   T38 := 'PROX4 P4.3 - ELEVATOR TOP'; 
+   T39 := 'PROX5 P4.4 - PUSHER 1 HOME'; 
+   T40 := 'PROX6 P4.5 - PUSHER 1 LIMIT'; 
+   T41 := 'PROX7 P8.0 - FLIPPER FINGERS RIGHT'; 
+   T42 := 'PROX8 P8.1 - FLIPPER FINGERS LEFT'; 
+   T43 := 'PROX9 P8.5 - TURNTABLE INFEED SLOW'; 
+   T44 := 'PROX10 P8.6 - TURNTABLE INFEED STOP'; 
+   T45 := 'PROX11 P9.2 - TURNTABLE EXIT SLOW'; 
+   T46 := 'PROX12 P9.3 - TURNTABLE EXIT STOP'; 
+   T47 := 'PROX13 P10.0 - PUSHER 2 RETRACTED'; 
+   T48 := 'PROX14 P10.1 - PUSHER 2 EXTENDED'; 
+   T49 := 'PROX15 P15.0 - PIVOT HIGH'; 
+   T50 := 'PROX16 P15.1 - PIVOT LOW'; 
+   T51 := 'PROX17 P13.2 - LOADER HIGH LEVEL STOP'; 
+   T52 := 'PROX18 P13.1 - LOADER HIGH LEVEL SLOW'; 
+   T53 := 'PROX19 P11.4 - LOADER LOW LEVEL STOP'; 
+   T54 := 'PROX20 P11.5 - LOADER LOW LEVEL SLOW'; 
+   T55 := 'PROX21 P11.6 - LOADER BOTTOM SLOW'; 
+   T56 := 'PROX22 P11.7 - LOADER BOTTOM STOP'; 
+   T57 := 'PROX23 P12.0 - FINGERS RETRACTED'; 
+   T58 := 'PROX24 P12.1 - FINGERS EXTENDED'; 
+   Worst_Flag[0] := FALSE; 
+   Worst_Flag[1] := FALSE; 
+   Worst_Flag[2] := FALSE; 
+   Worst_Flag[3] := FALSE; 
+   Worst_Flag[4] := FALSE; 
+   Worst_Flag[5] := FALSE; 
+   Worst_Flag[6] := FALSE; 
+   Worst_Flag[7] := FALSE; 
+   Worst_Flag[8] := FALSE; 
+   Worst_Flag[9] := FALSE; 
+   Worst_Flag[10] := FALSE; 
+   Worst_Flag[11] := FALSE; 
+   Worst_Flag[12] := FALSE; 
+   Worst_Flag[13] := FALSE; 
+   Worst_Flag[14] := FALSE; 
+   Worst_Flag[15] := FALSE; 
+   Worst_Flag[16] := FALSE; 
+   Worst_Flag[17] := FALSE; 
+   Worst_Flag[18] := FALSE; 
+   Worst_Flag[19] := FALSE; 
+   Worst_Flag[20] := FALSE; 
+   Worst_Flag[21] := FALSE; 
+   Worst_Flag[22] := FALSE; 
+   Worst_Flag[23] := FALSE; 
+   Worst_Flag[24] := FALSE; 
+   Worst_Flag[25] := FALSE; 
+   Worst_Flag[26] := FALSE; 
+   Worst_Flag[27] := FALSE; 
+   Worst_Flag[28] := FALSE; 
+   Worst_Flag[29] := FALSE; 
+   Worst_Flag[30] := FALSE; 
+   Worst_Flag[31] := FALSE; 
+   Worst_Flag[32] := FALSE; 
+   Worst_Flag[33] := FALSE; 
+   Worst_Flag[34] := FALSE; 
+   Worst_Flag[35] := FALSE; 
+   Worst_Flag[36] := FALSE; 
+   Worst_Flag[37] := FALSE; 
+   Worst_Flag[38] := FALSE; 
+   Worst_Flag[39] := FALSE; 
+   Worst_Flag[40] := FALSE; 
+   Worst_Flag[41] := FALSE; 
+   Worst_Flag[42] := FALSE; 
+   Worst_Flag[43] := FALSE; 
+   Worst_Flag[44] := FALSE; 
+   Worst_Flag[45] := FALSE; 
+   Worst_Flag[46] := FALSE; 
+   Worst_Flag[47] := FALSE; 
+   Worst_Flag[48] := FALSE; 
+   Worst_Flag[49] := FALSE; 
+   Worst_Flag[50] := FALSE; 
+   Worst_Flag[51] := FALSE; 
+   Worst_Flag[52] := FALSE; 
+   Worst_Flag[53] := FALSE; 
+   Worst_Flag[54] := FALSE; 
+   Worst_Flag[55] := FALSE; 
+   Worst_Flag[56] := FALSE; 
+   Worst_Flag[57] := FALSE; 
+   Worst_Flag[58] := FALSE; 
+END_DATA_BLOCK
