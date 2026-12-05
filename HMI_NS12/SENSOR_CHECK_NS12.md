@@ -1,6 +1,6 @@
 # Sensor Check - foul switching counters (NS12)
 
-FC3 v0.2 / FC9 v0.4 / DB3 v0.4, called from OB1 v1.6 (2026-12-05). Measurement only:
+FC3 v0.2 / FC9 v0.5 / DB3 v0.5, called from OB1 v1.6 (2026-12-05). Measurement only:
 nothing on the machine changes.
 
 A counter goes +1 each time its light barrier is ON for **less than 500 mS** (dust,
@@ -17,7 +17,8 @@ B5.1 / B5.2 (elevator platform) have no LB number on the screen.
 | CLEAR COUNTERS button (momentary, PLC resets it) | `DB0003_DBX00204.00` | BOOL |
 | Total of all counters | `DB0003_DBW00206` | INT, 5 digits |
 | Highest counter | `DB0003_DBW00208` | INT, 5 digits |
-| Sensor with the highest counter | `DB0003_DBW00210` | **Word Lamp**, 59 labels (value 0...58, see "Worst sensor" below) |
+| WORST SENSOR name (text written by the PLC) | `DB0003_DBW00370` | **String Display**, 38 characters |
+| Worst sensor number (if wanted) | `DB0003_DBW00210` | Numeral Display, 0...58 |
 | Alarm limit (counts, 0 = no alarm) | `DB0003_DBW00212` | INT, numeric INPUT, default 20 |
 | Summary alarm (alarm bar) | `DB0013_DBX00001.06` | BOOL |
 
@@ -94,71 +95,76 @@ position (loose target, wrong gap, cable). Passing a target while moving is NOT 
 | 23 | P12.0 | Fingers Retracted | 57 | `DB0003_DBW00356` | `DB0003_DBX00366.06` | 1 = at target, inverted in FC9 |
 | 24 | P12.1 | Fingers Extended | 58 | `DB0003_DBW00362` | `DB0003_DBX00366.07` | 1 = at target, inverted in FC9 |
 
-## "Worst sensor" display (DB3.DBW210) - Word Lamp labels
-Object: **Word Lamp**, address `SERIALA:DB0003_DBW00210`, 59 states (value 0...58), one
-label per state (copy the texts below). Colour: 0 grey, 1...34 yellow (or red).
+## "Worst sensor" display - String Display (v0.5)
+The NS12 Word Lamp has only 10 states, so the PLC writes the NAME itself: FC9 copies the
+text of the worst sensor into DB3 `Worst_Text`. On the NS12: **String Display**, address
+`SERIALA:DB0003_DBW00370`, **38 characters**, display only. (DBB368/369 = Siemens STRING
+header, not displayed.) If the letters come out swapped in pairs ("BL21 7B..."), change the
+project's string byte order (Project Properties, storing type of string) - tell me.
 
-| Value | Label | Colour |
-|---|---|---|
-| 0 | (none) | grey |
-| 1 | ELEV B5.1 - ELEVATOR PLATFORM INFEED | yellow |
-| 2 | ELEV B5.2 - ELEVATOR PLATFORM LIMIT | yellow |
-| 3 | LB1 B5.4 - C1 EXIT | yellow |
-| 4 | LB2 B5.5 - C2 INFEED | yellow |
-| 5 | LB3 B6.0 - C2 PRESENCE | yellow |
-| 6 | LB4 B6.1 - C2 EXIT | yellow |
-| 7 | LB5 B6.2 - C3 INFEED | yellow |
-| 8 | LB6 B6.4 - C3 EXIT | yellow |
-| 9 | LB7 B6.7 - C4 INFEED | yellow |
-| 10 | LB8 B7.0 - C4 EXIT | yellow |
-| 11 | LB9 B7.1 - C5 EXIT | yellow |
-| 12 | LB10 B7.2 - C6 SLOW | yellow |
-| 13 | LB11 B7.3 - C6 EXIT | yellow |
-| 14 | LB12 B7.4 - FLIPPER INFEED | yellow |
-| 15 | LB13 B8.2 - FLIPPER EXIT | yellow |
-| 16 | LB14 B9.6 - C9 INFEED | yellow |
-| 17 | LB15 B9.7 - C9 PACKET | yellow |
-| 18 | LB16 B10.3 - C10 START | yellow |
-| 19 | LB17 B10.4 - C10 INFEED | yellow |
-| 20 | LB18 B10.5 - C10 FULL | yellow |
-| 21 | LB19 B10.6 - C10 EXIT | yellow |
-| 22 | LB20 B10.7 - C11 EXIT | yellow |
-| 23 | LB21 B11.0 - C12 EXIT | yellow |
-| 24 | LB22 B11.1 - C13 SLOW | yellow |
-| 25 | LB24 B12.3 - FINGERS DELIVERY | yellow |
-| 26 | LB25 B13.0 - LOADER EMPTY | yellow |
-| 27 | LB26 B15.4 - C21 EXIT | yellow |
-| 28 | LB27 B15.5 - C22 EXIT | yellow |
-| 29 | LB28 B15.6 - C23 SLOW | yellow |
-| 30 | LB29 B15.7 - C23 EXIT | yellow |
-| 31 | LB30 B35.2 - C0 INFEED | yellow |
-| 32 | LB31 B35.3 - C0 EXIT | yellow |
-| 33 | LB32 B35.4 - C0 LENGTH | yellow |
-| 34 | LB23 B11.2 - C13 EXIT | yellow |
-| 35 | PROX1 P4.0 - ELEVATOR BOTTOM | yellow |
-| 36 | PROX2 P4.1 - ELEVATOR SLOW BOTTOM | yellow |
-| 37 | PROX3 P4.2 - ELEVATOR SLOW TOP | yellow |
-| 38 | PROX4 P4.3 - ELEVATOR TOP | yellow |
-| 39 | PROX5 P4.4 - PUSHER 1 HOME | yellow |
-| 40 | PROX6 P4.5 - PUSHER 1 LIMIT | yellow |
-| 41 | PROX7 P8.0 - FLIPPER FINGERS RIGHT | yellow |
-| 42 | PROX8 P8.1 - FLIPPER FINGERS LEFT | yellow |
-| 43 | PROX9 P8.5 - TURNTABLE INFEED SLOW | yellow |
-| 44 | PROX10 P8.6 - TURNTABLE INFEED STOP | yellow |
-| 45 | PROX11 P9.2 - TURNTABLE EXIT SLOW | yellow |
-| 46 | PROX12 P9.3 - TURNTABLE EXIT STOP | yellow |
-| 47 | PROX13 P10.0 - PUSHER 2 RETRACTED | yellow |
-| 48 | PROX14 P10.1 - PUSHER 2 EXTENDED | yellow |
-| 49 | PROX15 P15.0 - PIVOT HIGH | yellow |
-| 50 | PROX16 P15.1 - PIVOT LOW | yellow |
-| 51 | PROX17 P13.2 - LOADER HIGH LEVEL STOP | yellow |
-| 52 | PROX18 P13.1 - LOADER HIGH LEVEL SLOW | yellow |
-| 53 | PROX19 P11.4 - LOADER LOW LEVEL STOP | yellow |
-| 54 | PROX20 P11.5 - LOADER LOW LEVEL SLOW | yellow |
-| 55 | PROX21 P11.6 - LOADER BOTTOM SLOW | yellow |
-| 56 | PROX22 P11.7 - LOADER BOTTOM STOP | yellow |
-| 57 | PROX23 P12.0 - FINGERS RETRACTED | yellow |
-| 58 | PROX24 P12.1 - FINGERS EXTENDED | yellow |
+Texts (DB3 T00...T58, value = Worst_Sensor):
+
+| Value | Text |
+|---|---|
+| 0 | (none) |
+| 1 | ELEV B5.1 - ELEVATOR PLATFORM INFEED |
+| 2 | ELEV B5.2 - ELEVATOR PLATFORM LIMIT |
+| 3 | LB1 B5.4 - C1 EXIT |
+| 4 | LB2 B5.5 - C2 INFEED |
+| 5 | LB3 B6.0 - C2 PRESENCE |
+| 6 | LB4 B6.1 - C2 EXIT |
+| 7 | LB5 B6.2 - C3 INFEED |
+| 8 | LB6 B6.4 - C3 EXIT |
+| 9 | LB7 B6.7 - C4 INFEED |
+| 10 | LB8 B7.0 - C4 EXIT |
+| 11 | LB9 B7.1 - C5 EXIT |
+| 12 | LB10 B7.2 - C6 SLOW |
+| 13 | LB11 B7.3 - C6 EXIT |
+| 14 | LB12 B7.4 - FLIPPER INFEED |
+| 15 | LB13 B8.2 - FLIPPER EXIT |
+| 16 | LB14 B9.6 - C9 INFEED |
+| 17 | LB15 B9.7 - C9 PACKET |
+| 18 | LB16 B10.3 - C10 START |
+| 19 | LB17 B10.4 - C10 INFEED |
+| 20 | LB18 B10.5 - C10 FULL |
+| 21 | LB19 B10.6 - C10 EXIT |
+| 22 | LB20 B10.7 - C11 EXIT |
+| 23 | LB21 B11.0 - C12 EXIT |
+| 24 | LB22 B11.1 - C13 SLOW |
+| 25 | LB24 B12.3 - FINGERS DELIVERY |
+| 26 | LB25 B13.0 - LOADER EMPTY |
+| 27 | LB26 B15.4 - C21 EXIT |
+| 28 | LB27 B15.5 - C22 EXIT |
+| 29 | LB28 B15.6 - C23 SLOW |
+| 30 | LB29 B15.7 - C23 EXIT |
+| 31 | LB30 B35.2 - C0 INFEED |
+| 32 | LB31 B35.3 - C0 EXIT |
+| 33 | LB32 B35.4 - C0 LENGTH |
+| 34 | LB23 B11.2 - C13 EXIT |
+| 35 | PROX1 P4.0 - ELEVATOR BOTTOM |
+| 36 | PROX2 P4.1 - ELEVATOR SLOW BOTTOM |
+| 37 | PROX3 P4.2 - ELEVATOR SLOW TOP |
+| 38 | PROX4 P4.3 - ELEVATOR TOP |
+| 39 | PROX5 P4.4 - PUSHER 1 HOME |
+| 40 | PROX6 P4.5 - PUSHER 1 LIMIT |
+| 41 | PROX7 P8.0 - FLIPPER FINGERS RIGHT |
+| 42 | PROX8 P8.1 - FLIPPER FINGERS LEFT |
+| 43 | PROX9 P8.5 - TURNTABLE INFEED SLOW |
+| 44 | PROX10 P8.6 - TURNTABLE INFEED STOP |
+| 45 | PROX11 P9.2 - TURNTABLE EXIT SLOW |
+| 46 | PROX12 P9.3 - TURNTABLE EXIT STOP |
+| 47 | PROX13 P10.0 - PUSHER 2 RETRACTED |
+| 48 | PROX14 P10.1 - PUSHER 2 EXTENDED |
+| 49 | PROX15 P15.0 - PIVOT HIGH |
+| 50 | PROX16 P15.1 - PIVOT LOW |
+| 51 | PROX17 P13.2 - LOADER HIGH LEVEL STOP |
+| 52 | PROX18 P13.1 - LOADER HIGH LEVEL SLOW |
+| 53 | PROX19 P11.4 - LOADER LOW LEVEL STOP |
+| 54 | PROX20 P11.5 - LOADER LOW LEVEL SLOW |
+| 55 | PROX21 P11.6 - LOADER BOTTOM SLOW |
+| 56 | PROX22 P11.7 - LOADER BOTTOM STOP |
+| 57 | PROX23 P12.0 - FINGERS RETRACTED |
+| 58 | PROX24 P12.1 - FINGERS EXTENDED |
 
 ## Alarms
 `alarms/Alarm_SensorCheck_DB3_DB13_1.6.csv` (CX-Designer Alarm/Event import): 1 summary
@@ -181,4 +187,4 @@ X = alarm DBX in DB3), only to help building it, not to draw on the NS12.
 - Prox 7 is **P8.0** (flipper fingers right), the screen says P8.7.
 - LB23 text shows boxes: retype **B11.2** (font / character problem).
 - Header: **ALARM LIMIT** (screen says ALRAM). Its field = numeric INPUT on `DB0003_DBW00212`.
-- Empty box on the right = WORST SENSOR: Word Lamp on `DB0003_DBW00210`, 59 labels (above).
+- Empty box on the right = WORST SENSOR: **String Display** on `DB0003_DBW00370`, 38 characters (above).
