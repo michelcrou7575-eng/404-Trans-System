@@ -188,3 +188,6 @@ X = alarm DBX in DB3), only to help building it, not to draw on the NS12.
 - LB23 text shows boxes: retype **B11.2** (font / character problem).
 - Header: **ALARM LIMIT** (screen says ALRAM). Its field = numeric INPUT on `DB0003_DBW00212`.
 - Empty box on the right = WORST SENSOR: **String Display** on `DB0003_DBW00370`, 38 characters (above).
+
+## String Table (optional)
+`StringTable_SensorCheck_0-58.csv`: CX-Designer String Table import (same format as the export: UTF-16, columns "No","Type0", rows 0...9999). Strings 0...58 = worst sensor texts (0 = (NONE)). Importing REPLACES the whole table: export yours first if you already use strings. Not needed for the String Display on DBW370 (the PLC writes the text).
