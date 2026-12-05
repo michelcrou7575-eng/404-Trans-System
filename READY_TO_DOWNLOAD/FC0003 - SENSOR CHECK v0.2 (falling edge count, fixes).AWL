@@ -1,0 +1,98 @@
+FUNCTION "SENSOR CHECK" : VOID
+TITLE =Sensor Check
+//Counting Foul Sensor Switching of less than PreSet Time (500mS)
+//v0.2 2026-12-05: switched ON (FC9 called from OB1 v1.6). Fixes:
+// - count on the FALLING edge of the sensor (edge memory Memory_Bit_2, was unused):
+//   no false count at power-up any more (FP on "OFF + short" counted once).
+// - long-event bypass (ON >= 10 s, Memory_Bit_1) now cleared on the NEXT rising
+//   edge (was at the release: a release < 500 mS after the 10 s wrap counted 1).
+// - Word_Result stops at 32767 (no roll-over to negative).
+//Rising_Pulse_2 no longer used (interface and DB3 layout unchanged).
+VERSION : 0.2
+
+
+VAR_INPUT
+  Bit : BOOL ;	
+  Preset_ms : INT ;	
+  Plc_Scan_ms : INT ;	
+END_VAR
+VAR_IN_OUT
+  Rising_Pulse_1 : BOOL ;	//Db3 Struct 
+  Rising_Pulse_2 : BOOL ;	//Db3 Struct - v0.2: Not Used
+  Memory_Bit_1 : BOOL ;	//Db3 Struct - Long Event Bypass (ON >= 10 s)
+  Memory_Bit_2 : BOOL ;	//Db3 Struct - v0.2: Falling Edge Memory
+  Word_Buffer : INT ;	//Db3 Struct - ON Time [mS]
+  Word_Result : INT ;	//Db3 Struct - Foul Count (ON < Preset_ms)
+END_VAR
+VAR_TEMP
+  MEMORY_BIT : BOOL ;	
+  FALLING : BOOL ;	//v0.2: Sensor Went OFF This Scan
+END_VAR
+BEGIN
+NETWORK
+TITLE =Input Bit - Rising Edge: ON Time + Bypass Reset
+
+      A     #Bit; 
+      FP    #Rising_Pulse_1; 
+      JNB   _001; 
+      L     0; 
+      T     #Word_Buffer; 
+      SET   ; 
+      R     #Memory_Bit_1; // v0.2: Bypass Cleared Here (Was at the Release)
+
+_001: NOP   0; 
+NETWORK
+TITLE =TimeBase 
+//TimeBase -> ScanTime 
+      A     #Bit; 
+      JNB   _002; 
+      L     #Word_Buffer; 
+      L     #Plc_Scan_ms; 
+      +I    ; 
+      T     #Word_Buffer; 
+
+_002: NOP   0; 
+
+      A(    ; 
+      L     #Word_Buffer; 
+      L     10000; 
+      >=I   ; 
+      )     ; 
+      =     #MEMORY_BIT; 
+      JNB   _003; 
+      L     0; 
+      T     #Word_Buffer; 
+
+_003: NOP   0; 
+NETWORK
+TITLE =ByPass Conditions
+//Longer Switching Event Corrector
+      A     #Bit; 
+      A     #MEMORY_BIT; 
+      S     #Memory_Bit_1; 
+NETWORK
+TITLE =Result - Falling Edge With ON Time < Preset (v0.2)
+//WordResult + 1 
+      A     #Bit; 
+      FN    #Memory_Bit_2; // v0.2: Falling Edge (Was FP on "OFF + Short")
+      =     #FALLING; 
+//;
+      A     #FALLING; 
+      AN    #Memory_Bit_1; // Not a Long Event
+      A(    ; 
+      L     #Word_Buffer; 
+      L     #Preset_ms; 
+      <I    ; 
+      )     ; 
+      JNB   _004; 
+      L     #Word_Result; 
+      L     32767; // v0.2: Stop at Max (No Roll-Over)
+      <I    ; 
+      JCN   _004; 
+      L     #Word_Result; 
+      L     1; 
+      +I    ; 
+      T     #Word_Result; 
+
+_004: NOP   0; 
+END_FUNCTION
