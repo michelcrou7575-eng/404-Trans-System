@@ -80,6 +80,41 @@ Address format from the NS12 project: `SERIALA:DB0013_DBXbbbbb.ii`
 | 74 | `SERIALA:DB0013_DBX00003.06` | Loader | C13 WAITS - LOADER FINGERS NOT READY (FC1220 v1.6) | M67.3 AN M67.4 A M73.6 AN P11.4 AND fingers not ready, 3 s (T 26) |
 | 75 | `SERIALA:DB0013_DBX00003.07` | Loader | C23 WAITS - LOADER FINGERS NOT READY (FC1220 v1.6) | M87.3 AN M87.4 A M73.7 AN P13.2 AND fingers not ready, 3 s (T 27) |
 | 76 | `SERIALA:DB0013_DBX00001.05` | Loader | LOADER NOT IN AUTO - PRESS RESET AT FEEDER BOX (FC1220 v1.6) | S2.6 A M74.0 AN M74.2 AND (M67.3 or M87.3), 5 s (T 28) |
+| 77 | `SERIALA:DB0013_DBX00001.06` | Sensor | SENSOR FLICKER - SEE SENSOR CHECK (FC9 v0.3) | any DB3 Alarm[n] |
+| 78 | `SERIALA:DB0003_DBX00214.00` | Sensor | FLICKER B5.1 - ELEVATOR PLATFORM INFEED (FC9 v0.3) | DB3 counter B5.1 >= Alarm_Limit (DBW212, 20) |
+| 79 | `SERIALA:DB0003_DBX00214.01` | Sensor | FLICKER B5.2 - ELEVATOR PLATFORM LIMIT (FC9 v0.3) | DB3 counter B5.2 >= Alarm_Limit (DBW212, 20) |
+| 80 | `SERIALA:DB0003_DBX00214.02` | Sensor | FLICKER B5.4 - C1 EXIT (FC9 v0.3) | DB3 counter B5.4 >= Alarm_Limit (DBW212, 20) |
+| 81 | `SERIALA:DB0003_DBX00214.03` | Sensor | FLICKER B5.5 - C2 INFEED (FC9 v0.3) | DB3 counter B5.5 >= Alarm_Limit (DBW212, 20) |
+| 82 | `SERIALA:DB0003_DBX00214.04` | Sensor | FLICKER B6.0 - C2 ROLLER CENTER (FC9 v0.3) | DB3 counter B6.0 >= Alarm_Limit (DBW212, 20) |
+| 83 | `SERIALA:DB0003_DBX00214.05` | Sensor | FLICKER B6.1 - C2 ROLLER EXIT (FC9 v0.3) | DB3 counter B6.1 >= Alarm_Limit (DBW212, 20) |
+| 84 | `SERIALA:DB0003_DBX00214.06` | Sensor | FLICKER B6.2 - C3 INFEED (FC9 v0.3) | DB3 counter B6.2 >= Alarm_Limit (DBW212, 20) |
+| 85 | `SERIALA:DB0003_DBX00214.07` | Sensor | FLICKER B6.4 - C3 EXIT (FC9 v0.3) | DB3 counter B6.4 >= Alarm_Limit (DBW212, 20) |
+| 86 | `SERIALA:DB0003_DBX00215.00` | Sensor | FLICKER B6.7 - C4 INFEED (FC9 v0.3) | DB3 counter B6.7 >= Alarm_Limit (DBW212, 20) |
+| 87 | `SERIALA:DB0003_DBX00215.01` | Sensor | FLICKER B7.0 - C4 EXIT (FC9 v0.3) | DB3 counter B7.0 >= Alarm_Limit (DBW212, 20) |
+| 88 | `SERIALA:DB0003_DBX00215.02` | Sensor | FLICKER B7.1 - C5 EXIT (FC9 v0.3) | DB3 counter B7.1 >= Alarm_Limit (DBW212, 20) |
+| 89 | `SERIALA:DB0003_DBX00215.03` | Sensor | FLICKER B7.2 - C6 REACHING (FC9 v0.3) | DB3 counter B7.2 >= Alarm_Limit (DBW212, 20) |
+| 90 | `SERIALA:DB0003_DBX00215.04` | Sensor | FLICKER B7.3 - C6 EXIT (FC9 v0.3) | DB3 counter B7.3 >= Alarm_Limit (DBW212, 20) |
+| 91 | `SERIALA:DB0003_DBX00215.05` | Sensor | FLICKER B7.4 - FLIPPER INFEED (FC9 v0.3) | DB3 counter B7.4 >= Alarm_Limit (DBW212, 20) |
+| 92 | `SERIALA:DB0003_DBX00215.06` | Sensor | FLICKER B8.2 - FLIPPER EXIT (FC9 v0.3) | DB3 counter B8.2 >= Alarm_Limit (DBW212, 20) |
+| 93 | `SERIALA:DB0003_DBX00215.07` | Sensor | FLICKER B9.6 - C9 INFEED (FC9 v0.3) | DB3 counter B9.6 >= Alarm_Limit (DBW212, 20) |
+| 94 | `SERIALA:DB0003_DBX00216.00` | Sensor | FLICKER B9.7 - C9 PACKET EDGE (FC9 v0.3) | DB3 counter B9.7 >= Alarm_Limit (DBW212, 20) |
+| 95 | `SERIALA:DB0003_DBX00216.01` | Sensor | FLICKER B10.3 - PUSHER 2 EXTENDED (FC9 v0.3) | DB3 counter B10.3 >= Alarm_Limit (DBW212, 20) |
+| 96 | `SERIALA:DB0003_DBX00216.02` | Sensor | FLICKER B10.4 - C10 INFEED (FC9 v0.3) | DB3 counter B10.4 >= Alarm_Limit (DBW212, 20) |
+| 97 | `SERIALA:DB0003_DBX00216.03` | Sensor | FLICKER B10.5 - C10 FULL (FC9 v0.3) | DB3 counter B10.5 >= Alarm_Limit (DBW212, 20) |
+| 98 | `SERIALA:DB0003_DBX00216.04` | Sensor | FLICKER B10.6 - C10 EXIT (FC9 v0.3) | DB3 counter B10.6 >= Alarm_Limit (DBW212, 20) |
+| 99 | `SERIALA:DB0003_DBX00216.05` | Sensor | FLICKER B10.7 - C11 EXIT (FC9 v0.3) | DB3 counter B10.7 >= Alarm_Limit (DBW212, 20) |
+| 100 | `SERIALA:DB0003_DBX00216.06` | Sensor | FLICKER B11.0 - C12 EXIT (FC9 v0.3) | DB3 counter B11.0 >= Alarm_Limit (DBW212, 20) |
+| 101 | `SERIALA:DB0003_DBX00216.07` | Sensor | FLICKER B11.1 - C13 SLOW (FC9 v0.3) | DB3 counter B11.1 >= Alarm_Limit (DBW212, 20) |
+| 102 | `SERIALA:DB0003_DBX00217.00` | Sensor | FLICKER B12.3 - LOADER FINGERS PACKET (FC9 v0.3) | DB3 counter B12.3 >= Alarm_Limit (DBW212, 20) |
+| 103 | `SERIALA:DB0003_DBX00217.01` | Sensor | FLICKER B13.0 - FEEDER EMPTY (FC9 v0.3) | DB3 counter B13.0 >= Alarm_Limit (DBW212, 20) |
+| 104 | `SERIALA:DB0003_DBX00217.02` | Sensor | FLICKER B15.4 - C21 EXIT (FC9 v0.3) | DB3 counter B15.4 >= Alarm_Limit (DBW212, 20) |
+| 105 | `SERIALA:DB0003_DBX00217.03` | Sensor | FLICKER B15.5 - C22 EXIT (FC9 v0.3) | DB3 counter B15.5 >= Alarm_Limit (DBW212, 20) |
+| 106 | `SERIALA:DB0003_DBX00217.04` | Sensor | FLICKER B15.6 - C23 SLOW (FC9 v0.3) | DB3 counter B15.6 >= Alarm_Limit (DBW212, 20) |
+| 107 | `SERIALA:DB0003_DBX00217.05` | Sensor | FLICKER B15.7 - C23 EXIT (FC9 v0.3) | DB3 counter B15.7 >= Alarm_Limit (DBW212, 20) |
+| 108 | `SERIALA:DB0003_DBX00217.06` | Sensor | FLICKER B35.2 - LINK 508 INFEED (FC9 v0.3) | DB3 counter B35.2 >= Alarm_Limit (DBW212, 20) |
+| 109 | `SERIALA:DB0003_DBX00217.07` | Sensor | FLICKER B35.3 - C0 INFEED (FC9 v0.3) | DB3 counter B35.3 >= Alarm_Limit (DBW212, 20) |
+| 110 | `SERIALA:DB0003_DBX00218.00` | Sensor | FLICKER B35.4 - C0 LENGTH (FC9 v0.3) | DB3 counter B35.4 >= Alarm_Limit (DBW212, 20) |
+| 111 | `SERIALA:DB0003_DBX00218.01` | Sensor | FLICKER B11.2 - C13 EXIT (FC9 v0.3) | DB3 counter B11.2 >= Alarm_Limit (DBW212, 20) |
 
 ## Import file
 `Alarm_DB13_66_v1.0.csv` (UTF-16, CRLF, same format as the CX-Designer export `Alarm_sample_1_row.csv`): all 66 alarms with the settings of the sample row (priority 1, high alarm, rising edge, history ON, no screen switch). Texts in capitals, max 46 characters. Sensor texts shortened: `B5.1 ON, LINE EMPTY - ELEVATOR PLATFORM INFEED`.
@@ -91,3 +126,4 @@ Address format from the NS12 project: `SERIALA:DB0013_DBXbbbbb.ii`
 `Alarm_DB13_add_1.3.csv`: alarm 72 (TS full).
 `Alarm_DB13_add_1.4.csv`: alarm 73 (feeder light curtain).
 `Alarm_DB13_add_3.6_3.7_1.5.csv`: alarms 74 / 75 / 76 (loader, FC1220 v1.6).
+`Alarm_SensorCheck_DB3_DB13_1.6.csv`: alarms 77...111 (sensor check, FC9 v0.3 / DB3 v0.3): 1 summary in DB13 + 34 per sensor in DB3.

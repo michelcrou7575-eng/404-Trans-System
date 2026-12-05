@@ -1,0 +1,609 @@
+FUNCTION "SENSOR CHECK CALLS" : VOID
+TITLE =Sensor Check Calls - Foul Switching Counters (DB3)
+//v0.2 2026-12-05: switched ON (called from OB1 v1.6). + B13.0 (feeder empty sens,
+//struct existed, no call). + NS12: CLEAR COUNTERS (DB3.DBX204.0) and totals:
+//Foul_Total, Worst_Count, Worst_Sensor (1 = B5.1 ... 34 = B11.2, DB3 order).
+//v0.3 2026-12-05: + NS12 ALARMS: DB3 Alarm[n] = counter >= Alarm_Limit (DBW212,
+//default 20, 0 = off), cleared with CLEAR. Any sensor alarm -> "HMI ALARMS"
+//DBX1.6 (Spare_1_6) for the NS12 alarm bar (FC1220 Any_Fault, bytes 0...8).
+VERSION : 0.3
+
+
+VAR_TEMP
+  L_BITS : BYTE ;	//LB0: L 0.0...0.3 = Gated Sensor Bits Above (Absolute, Kept)
+  CNT : INT ;	//Loop Counter
+  IDX : INT ;	//Sensor Number 1...34
+  VAL : INT ;	//Counter Read
+  WORST : INT ;	
+  WORST_IDX : INT ;	
+  SUM : DINT ;	
+  BITPTR : DWORD ;	//v0.3: Pointer to DB3 Alarm[n]
+  ANY_ALARM : BOOL ;	//v0.3: At Least One Sensor Alarm
+END_VAR
+BEGIN
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 5.1",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B5_1.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B5_1.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B5_1.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B5_1.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B5_1.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B5_1.Word_Result);
+
+NETWORK
+TITLE =
+
+      AN    "K 42.6"; 
+      A     "B 5.2"; 
+      =     L      0.0; 
+//;
+      CALL "SENSOR CHECK" (
+           Bit                      := L      0.0,
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B5_2.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B5_2.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B5_2.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B5_2.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B5_2.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B5_2.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 5.4",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B5_4.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B5_4.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B5_4.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B5_4.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B5_4.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B5_4.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 5.5",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B5_5.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B5_5.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B5_5.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B5_5.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B5_5.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B5_5.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 6.0",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B6_0.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B6_0.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B6_0.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B6_0.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B6_0.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B6_0.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 6.1",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B6_1.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B6_1.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B6_1.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B6_1.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B6_1.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B6_1.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 6.2",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B6_2.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B6_2.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B6_2.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B6_2.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B6_2.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B6_2.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 6.4",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B6_4.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B6_4.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B6_4.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B6_4.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B6_4.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B6_4.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 6.7",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B6_7.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B6_7.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B6_7.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B6_7.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B6_7.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B6_7.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 7.0",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B7_0.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B7_0.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B7_0.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B7_0.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B7_0.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B7_0.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 7.1",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B7_1.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B7_1.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B7_1.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B7_1.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B7_1.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B7_1.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 7.2",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B7_2.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B7_2.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B7_2.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B7_2.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B7_2.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B7_2.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 7.3",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B7_3.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B7_3.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B7_3.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B7_3.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B7_3.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B7_3.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 7.4",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B7_4.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B7_4.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B7_4.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B7_4.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B7_4.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B7_4.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 8.2",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B8_2.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B8_2.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B8_2.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B8_2.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B8_2.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B8_2.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 9.6",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B9_6.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B9_6.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B9_6.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B9_6.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B9_6.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B9_6.Word_Result);
+
+NETWORK
+TITLE =
+
+      AN    "K 47.7"; 
+      A     "B 9.7"; 
+      =     L      0.1; 
+//;
+      CALL "SENSOR CHECK" (
+           Bit                      := L      0.1,
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B9_7.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B9_7.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B9_7.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B9_7.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B9_7.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B9_7.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 10.3",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B10_3.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B10_3.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B10_3.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B10_3.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B10_3.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B10_3.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 10.4",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B10_4.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B10_4.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B10_4.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B10_4.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B10_4.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B10_4.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 10.5",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B10_5.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B10_5.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B10_5.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B10_5.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B10_5.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B10_5.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 10.6",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B10_6.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B10_6.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B10_6.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B10_6.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B10_6.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B10_6.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 10.7",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B10_7.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B10_7.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B10_7.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B10_7.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B10_7.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B10_7.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 11.0",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B11_0.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B11_0.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B11_0.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B11_0.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B11_0.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B11_0.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 11.1",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B11_1.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B11_1.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B11_1.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B11_1.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B11_1.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B11_1.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 12.3",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B12_3.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B12_3.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B12_3.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B12_3.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B12_3.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B12_3.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 15.4",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B15_4.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B15_4.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B15_4.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B15_4.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B15_4.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B15_4.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 15.5",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B15_5.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B15_5.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B15_5.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B15_5.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B15_5.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B15_5.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 15.6",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B15_6.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B15_6.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B15_6.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B15_6.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B15_6.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B15_6.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 15.7",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B15_7.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B15_7.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B15_7.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B15_7.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B15_7.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B15_7.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 35.2",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B35_2.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B35_2.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B35_2.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B35_2.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B35_2.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B35_2.Word_Result);
+
+NETWORK
+TITLE =
+
+      A     "K 62.3"; 
+      A     "B 35.3"; 
+      =     L      0.2; 
+
+      CALL "SENSOR CHECK" (
+           Bit                      := L      0.2,
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B35_3.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B35_3.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B35_3.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B35_3.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B35_3.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B35_3.Word_Result);
+
+NETWORK
+TITLE =
+
+      A     "K 62.3"; 
+      A     "B 35.4"; 
+      =     L      0.3; 
+//;
+      CALL "SENSOR CHECK" (
+           Bit                      := L      0.3,
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B35_4.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B35_4.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B35_4.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B35_4.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B35_4.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B35_4.Word_Result);
+
+NETWORK
+TITLE =
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 11.2",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B11_2.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B11_2.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B11_2.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B11_2.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B11_2.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B11_2.Word_Result);
+
+NETWORK
+TITLE =B13.0 Feeder Empty Sens (v0.2)
+
+      CALL "SENSOR CHECK" (
+           Bit                      := "B 13.0",
+           Preset_ms                := 500,
+           Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
+           Rising_Pulse_1           := "DB SENSOR CHECK".B13_0.Rising_Pulse_1,
+           Rising_Pulse_2           := "DB SENSOR CHECK".B13_0.Rising_Pulse_2,
+           Memory_Bit_1             := "DB SENSOR CHECK".B13_0.Memory_Bit_1,
+           Memory_Bit_2             := "DB SENSOR CHECK".B13_0.Memory_Bit_2,
+           Word_Buffer              := "DB SENSOR CHECK".B13_0.Word_buffer,
+           Word_Result              := "DB SENSOR CHECK".B13_0.Word_Result);
+
+NETWORK
+TITLE =NS12 - CLEAR COUNTERS (DB3.DBX204.0) (v0.2)
+//All 34 Word_Result (DBW4, then every 6 bytes) set to 0.
+      OPN   "DB SENSOR CHECK"; 
+      A     DBX  204.0; // Clear_PB (NS12)
+      JCN   C002; 
+      L     P#4.0; // B5_1.Word_Result
+      LAR1  ; 
+      L     34; 
+C001: T     #CNT; 
+      L     0; 
+      T     DBW [AR1,P#0.0]; 
+      +AR1  P#6.0; 
+      L     #CNT; 
+      LOOP  C001; 
+      SET   ; 
+      R     DBX  204.0; // Clear_PB Reset by the PLC
+
+C002: NOP   0; 
+NETWORK
+TITLE =NS12 - Total + Worst Sensor (v0.2)
+
+      OPN   "DB SENSOR CHECK"; 
+      L     L#0; 
+      T     #SUM; 
+      L     0; 
+      T     #WORST; 
+      T     #WORST_IDX; 
+      L     1; 
+      T     #IDX; 
+      L     P#214.0; // v0.3: Alarm[1]
+      T     #BITPTR; 
+      CLR   ; 
+      =     #ANY_ALARM; 
+      L     P#4.0; // B5_1.Word_Result
+      LAR1  ; 
+C010: L     DBW [AR1,P#0.0]; 
+      T     #VAL; 
+//;
+      L     #VAL; // v0.3: Alarm[n] = Counter >= Alarm_Limit (Limit > 0)
+      L     DBW  212; // Alarm_Limit
+      >=I   ; 
+      A(    ; 
+      L     DBW  212; 
+      L     0; 
+      >I    ; 
+      )     ; 
+      =     DBX [#BITPTR]; 
+      A     DBX [#BITPTR]; 
+      O     #ANY_ALARM; 
+      =     #ANY_ALARM; 
+      L     #BITPTR; 
+      L     L#1; // Next Bit
+      +D    ; 
+      T     #BITPTR; 
+//;
+      L     #VAL; 
+      ITD   ; 
+      L     #SUM; 
+      +D    ; 
+      T     #SUM; 
+      L     #VAL; 
+      L     #WORST; 
+      >I    ; 
+      JCN   C011; 
+      L     #VAL; 
+      T     #WORST; 
+      L     #IDX; 
+      T     #WORST_IDX; 
+C011: +AR1  P#6.0; 
+      L     #IDX; 
+      L     1; 
+      +I    ; 
+      T     #IDX; 
+      L     34; 
+      <=I   ; 
+      JC    C010; 
+//;
+      L     #SUM; 
+      L     L#32767; 
+      <=D   ; 
+      JC    C012; 
+      L     L#32767; 
+      T     #SUM; 
+C012: L     #SUM; 
+      T     DBW  206; // Foul_Total
+      L     #WORST; 
+      T     DBW  208; // Worst_Count
+      L     #WORST_IDX; 
+      T     DBW  210; // Worst_Sensor
+//;
+      A     #ANY_ALARM; // v0.3: NS12 Alarm Bar (FC1220 Any_Fault)
+      =     "HMI ALARMS".Spare_1_6; // SENSOR FLICKER - SEE SENSOR CHECK
+END_FUNCTION
