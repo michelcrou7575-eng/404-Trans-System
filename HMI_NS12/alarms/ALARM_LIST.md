@@ -115,6 +115,30 @@ Address format from the NS12 project: `SERIALA:DB0013_DBXbbbbb.ii`
 | 109 | `SERIALA:DB0003_DBX00217.07` | Sensor | FLICKER LB31 B35.3 - C0 EXIT (FC9 v0.3) | DB3 counter B35.3 >= Alarm_Limit (DBW212, 20) |
 | 110 | `SERIALA:DB0003_DBX00218.00` | Sensor | FLICKER LB32 B35.4 - C0 LENGTH (FC9 v0.3) | DB3 counter B35.4 >= Alarm_Limit (DBW212, 20) |
 | 111 | `SERIALA:DB0003_DBX00218.01` | Sensor | FLICKER LB23 B11.2 - C13 EXIT (FC9 v0.3) | DB3 counter B11.2 >= Alarm_Limit (DBW212, 20) |
+| 112 | `SERIALA:DB0003_DBX00364.00` | Sensor | FLICKER PROX1 P4.0 - ELEVATOR BOTTOM (FC9 v0.4) | DB3 counter prox 1 >= Alarm_Limit |
+| 113 | `SERIALA:DB0003_DBX00364.01` | Sensor | FLICKER PROX2 P4.1 - ELEVATOR SLOW BOTTOM (FC9 v0.4) | DB3 counter prox 2 >= Alarm_Limit |
+| 114 | `SERIALA:DB0003_DBX00364.02` | Sensor | FLICKER PROX3 P4.2 - ELEVATOR SLOW TOP (FC9 v0.4) | DB3 counter prox 3 >= Alarm_Limit |
+| 115 | `SERIALA:DB0003_DBX00364.03` | Sensor | FLICKER PROX4 P4.3 - ELEVATOR TOP (FC9 v0.4) | DB3 counter prox 4 >= Alarm_Limit |
+| 116 | `SERIALA:DB0003_DBX00364.04` | Sensor | FLICKER PROX5 P4.4 - PUSHER 1 HOME (FC9 v0.4) | DB3 counter prox 5 >= Alarm_Limit |
+| 117 | `SERIALA:DB0003_DBX00364.05` | Sensor | FLICKER PROX6 P4.5 - PUSHER 1 LIMIT (FC9 v0.4) | DB3 counter prox 6 >= Alarm_Limit |
+| 118 | `SERIALA:DB0003_DBX00364.06` | Sensor | FLICKER PROX7 P8.0 - FLIPPER FINGERS RIGHT (FC9 v0.4) | DB3 counter prox 7 >= Alarm_Limit |
+| 119 | `SERIALA:DB0003_DBX00364.07` | Sensor | FLICKER PROX8 P8.1 - FLIPPER FINGERS LEFT (FC9 v0.4) | DB3 counter prox 8 >= Alarm_Limit |
+| 120 | `SERIALA:DB0003_DBX00365.00` | Sensor | FLICKER PROX9 P8.5 - TURNTABLE INFEED SLOW (FC9 v0.4) | DB3 counter prox 9 >= Alarm_Limit |
+| 121 | `SERIALA:DB0003_DBX00365.01` | Sensor | FLICKER PROX10 P8.6 - TURNTABLE INFEED STOP (FC9 v0.4) | DB3 counter prox 10 >= Alarm_Limit |
+| 122 | `SERIALA:DB0003_DBX00365.02` | Sensor | FLICKER PROX11 P9.2 - TURNTABLE EXIT SLOW (FC9 v0.4) | DB3 counter prox 11 >= Alarm_Limit |
+| 123 | `SERIALA:DB0003_DBX00365.03` | Sensor | FLICKER PROX12 P9.3 - TURNTABLE EXIT STOP (FC9 v0.4) | DB3 counter prox 12 >= Alarm_Limit |
+| 124 | `SERIALA:DB0003_DBX00365.04` | Sensor | FLICKER PROX13 P10.0 - PUSHER 2 RETRACTED (FC9 v0.4) | DB3 counter prox 13 >= Alarm_Limit |
+| 125 | `SERIALA:DB0003_DBX00365.05` | Sensor | FLICKER PROX14 P10.1 - PUSHER 2 EXTENDED (FC9 v0.4) | DB3 counter prox 14 >= Alarm_Limit |
+| 126 | `SERIALA:DB0003_DBX00365.06` | Sensor | FLICKER PROX15 P15.0 - PIVOT HIGH (FC9 v0.4) | DB3 counter prox 15 >= Alarm_Limit |
+| 127 | `SERIALA:DB0003_DBX00365.07` | Sensor | FLICKER PROX16 P15.1 - PIVOT LOW (FC9 v0.4) | DB3 counter prox 16 >= Alarm_Limit |
+| 128 | `SERIALA:DB0003_DBX00366.00` | Sensor | FLICKER PROX17 P13.2 - LOADER HIGH LEVEL STOP (FC9 v0.4) | DB3 counter prox 17 >= Alarm_Limit |
+| 129 | `SERIALA:DB0003_DBX00366.01` | Sensor | FLICKER PROX18 P13.1 - LOADER HIGH LEVEL SLOW (FC9 v0.4) | DB3 counter prox 18 >= Alarm_Limit |
+| 130 | `SERIALA:DB0003_DBX00366.02` | Sensor | FLICKER PROX19 P11.4 - LOADER LOW LEVEL STOP (FC9 v0.4) | DB3 counter prox 19 >= Alarm_Limit |
+| 131 | `SERIALA:DB0003_DBX00366.03` | Sensor | FLICKER PROX20 P11.5 - LOADER LOW LEVEL SLOW (FC9 v0.4) | DB3 counter prox 20 >= Alarm_Limit |
+| 132 | `SERIALA:DB0003_DBX00366.04` | Sensor | FLICKER PROX21 P11.6 - LOADER BOTTOM SLOW (FC9 v0.4) | DB3 counter prox 21 >= Alarm_Limit |
+| 133 | `SERIALA:DB0003_DBX00366.05` | Sensor | FLICKER PROX22 P11.7 - LOADER BOTTOM STOP (FC9 v0.4) | DB3 counter prox 22 >= Alarm_Limit |
+| 134 | `SERIALA:DB0003_DBX00366.06` | Sensor | FLICKER PROX23 P12.0 - FINGERS RETRACTED (FC9 v0.4) | DB3 counter prox 23 >= Alarm_Limit |
+| 135 | `SERIALA:DB0003_DBX00366.07` | Sensor | FLICKER PROX24 P12.1 - FINGERS EXTENDED (FC9 v0.4) | DB3 counter prox 24 >= Alarm_Limit |
 
 ## Import file
 `Alarm_DB13_66_v1.0.csv` (UTF-16, CRLF, same format as the CX-Designer export `Alarm_sample_1_row.csv`): all 66 alarms with the settings of the sample row (priority 1, high alarm, rising edge, history ON, no screen switch). Texts in capitals, max 46 characters. Sensor texts shortened: `B5.1 ON, LINE EMPTY - ELEVATOR PLATFORM INFEED`.
@@ -126,4 +150,4 @@ Address format from the NS12 project: `SERIALA:DB0013_DBXbbbbb.ii`
 `Alarm_DB13_add_1.3.csv`: alarm 72 (TS full).
 `Alarm_DB13_add_1.4.csv`: alarm 73 (feeder light curtain).
 `Alarm_DB13_add_3.6_3.7_1.5.csv`: alarms 74 / 75 / 76 (loader, FC1220 v1.6).
-`Alarm_SensorCheck_DB3_DB13_1.6.csv`: alarms 77...111 (sensor check, FC9 v0.3 / DB3 v0.3): 1 summary in DB13 + 34 per sensor in DB3.
+`Alarm_SensorCheck_DB3_DB13_1.6.csv`: alarms 77...135 (sensor check, FC9 v0.4 / DB3 v0.4): 1 summary in DB13 + 34 light barriers + 24 proxes in DB3.
