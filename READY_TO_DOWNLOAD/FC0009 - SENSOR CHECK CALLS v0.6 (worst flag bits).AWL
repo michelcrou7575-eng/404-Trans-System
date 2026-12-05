@@ -13,7 +13,7 @@ TITLE =Sensor Check Calls - Foul Switching Counters (DB3)
 //v0.5 2026-12-05: worst sensor NAME for the NS12: text T[Worst_Sensor] (DB3 DBB408 +
 //40 x n, STRING[38]) copied to Worst_Text (DBB368) every scan (10 x DWORD).
 //v0.6 2026-12-05: + Worst_Flag[n] (DB3 DBX2768.0 + n bits): only the worst sensor's
-//bit ON (0 = none), for NS12 Bit Lamps.
+//bit ON (0 = none), for NS12 Bit Lamps. Prox symbols "P x.y" (was "P Px.y"), no AR2.
 VERSION : 0.6
 
 
@@ -527,7 +527,7 @@ NETWORK
 TITLE =Prox 1 - P4.0 Elevator Bottom (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P4.0",
+           Bit                      := "P 4.0",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P4_0.Rising_Pulse_1,
@@ -541,7 +541,7 @@ NETWORK
 TITLE =Prox 2 - P4.1 Elevator Slow Bottom (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P4.1",
+           Bit                      := "P 4.1",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P4_1.Rising_Pulse_1,
@@ -555,7 +555,7 @@ NETWORK
 TITLE =Prox 3 - P4.2 Elevator Slow Top (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P4.2",
+           Bit                      := "P 4.2",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P4_2.Rising_Pulse_1,
@@ -569,7 +569,7 @@ NETWORK
 TITLE =Prox 4 - P4.3 Elevator Top (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P4.3",
+           Bit                      := "P 4.3",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P4_3.Rising_Pulse_1,
@@ -583,7 +583,7 @@ NETWORK
 TITLE =Prox 5 - P4.4 Pusher 1 Home (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P4.4",
+           Bit                      := "P 4.4",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P4_4.Rising_Pulse_1,
@@ -597,7 +597,7 @@ NETWORK
 TITLE =Prox 6 - P4.5 Pusher 1 Limit (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P4.5",
+           Bit                      := "P 4.5",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P4_5.Rising_Pulse_1,
@@ -611,7 +611,7 @@ NETWORK
 TITLE =Prox 7 - P8.0 Flipper Fingers Right (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P8.0",
+           Bit                      := "P 8.0",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P8_0.Rising_Pulse_1,
@@ -625,7 +625,7 @@ NETWORK
 TITLE =Prox 8 - P8.1 Flipper Fingers Left (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P8.1",
+           Bit                      := "P 8.1",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P8_1.Rising_Pulse_1,
@@ -639,7 +639,7 @@ NETWORK
 TITLE =Prox 9 - P8.5 Turntable Infeed Slow (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P8.5",
+           Bit                      := "P 8.5",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P8_5.Rising_Pulse_1,
@@ -653,7 +653,7 @@ NETWORK
 TITLE =Prox 10 - P8.6 Turntable Infeed Stop (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P8.6",
+           Bit                      := "P 8.6",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P8_6.Rising_Pulse_1,
@@ -667,7 +667,7 @@ NETWORK
 TITLE =Prox 11 - P9.2 Turntable Exit Slow (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P9.2",
+           Bit                      := "P 9.2",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P9_2.Rising_Pulse_1,
@@ -681,7 +681,7 @@ NETWORK
 TITLE =Prox 12 - P9.3 Turntable Exit Stop (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P9.3",
+           Bit                      := "P 9.3",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P9_3.Rising_Pulse_1,
@@ -695,7 +695,7 @@ NETWORK
 TITLE =Prox 13 - P10.0 Pusher 2 Retracted (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P10.0",
+           Bit                      := "P 10.0",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P10_0.Rising_Pulse_1,
@@ -709,7 +709,7 @@ NETWORK
 TITLE =Prox 14 - P10.1 Pusher 2 Extended (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P10.1",
+           Bit                      := "P 10.1",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P10_1.Rising_Pulse_1,
@@ -722,7 +722,7 @@ TITLE =Prox 14 - P10.1 Pusher 2 Extended (v0.4)
 NETWORK
 TITLE =Prox 15 - P15.0 Pivot High (v0.4)
 
-      AN    "P P15.0"; // 1 = at Target -> Inverted
+      AN    "P 15.0"; // 1 = at Target -> Inverted
       =     #INV; 
 //;
       CALL "SENSOR CHECK" (
@@ -739,7 +739,7 @@ TITLE =Prox 15 - P15.0 Pivot High (v0.4)
 NETWORK
 TITLE =Prox 16 - P15.1 Pivot Low (v0.4)
 
-      AN    "P P15.1"; // 1 = at Target -> Inverted
+      AN    "P 15.1"; // 1 = at Target -> Inverted
       =     #INV; 
 //;
       CALL "SENSOR CHECK" (
@@ -757,7 +757,7 @@ NETWORK
 TITLE =Prox 17 - P13.2 Loader High Level Stop (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P13.2",
+           Bit                      := "P 13.2",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P13_2.Rising_Pulse_1,
@@ -771,7 +771,7 @@ NETWORK
 TITLE =Prox 18 - P13.1 Loader High Level Slow (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P13.1",
+           Bit                      := "P 13.1",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P13_1.Rising_Pulse_1,
@@ -785,7 +785,7 @@ NETWORK
 TITLE =Prox 19 - P11.4 Loader Low Level Stop (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P11.4",
+           Bit                      := "P 11.4",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P11_4.Rising_Pulse_1,
@@ -799,7 +799,7 @@ NETWORK
 TITLE =Prox 20 - P11.5 Loader Low Level Slow (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P11.5",
+           Bit                      := "P 11.5",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P11_5.Rising_Pulse_1,
@@ -813,7 +813,7 @@ NETWORK
 TITLE =Prox 21 - P11.6 Loader Bottom Slow (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P11.6",
+           Bit                      := "P 11.6",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P11_6.Rising_Pulse_1,
@@ -827,7 +827,7 @@ NETWORK
 TITLE =Prox 22 - P11.7 Loader Bottom Stop (v0.4)
 
       CALL "SENSOR CHECK" (
-           Bit                      := "P P11.7",
+           Bit                      := "P 11.7",
            Preset_ms                := 500,
            Plc_Scan_ms              := "DB UTILITY".Scan_Cycle_Previous,
            Rising_Pulse_1           := "DB SENSOR CHECK".P11_7.Rising_Pulse_1,
@@ -840,7 +840,7 @@ TITLE =Prox 22 - P11.7 Loader Bottom Stop (v0.4)
 NETWORK
 TITLE =Prox 23 - P12.0 Fingers Retracted (v0.4)
 
-      AN    "P P12.0"; // 1 = at Target -> Inverted
+      AN    "P 12.0"; // 1 = at Target -> Inverted
       =     #INV; 
 //;
       CALL "SENSOR CHECK" (
@@ -857,7 +857,7 @@ TITLE =Prox 23 - P12.0 Fingers Retracted (v0.4)
 NETWORK
 TITLE =Prox 24 - P12.1 Fingers Extended (v0.4)
 
-      AN    "P P12.1"; // 1 = at Target -> Inverted
+      AN    "P 12.1"; // 1 = at Target -> Inverted
       =     #INV; 
 //;
       CALL "SENSOR CHECK" (
@@ -992,14 +992,17 @@ C012: L     #SUM;
       +I    ; 
       SLD   3; 
       LAR1  ; 
-      L     P#368.0; // Worst_Text
-      LAR2  ; 
+      L     P#368.0; // Worst_Text (Memory-Indirect, No AR2)
+      T     #BITPTR; 
       L     10; 
 C020: T     #CNT; 
       L     DBD [AR1,P#0.0]; 
-      T     DBD [AR2,P#0.0]; 
+      T     DBD [#BITPTR]; 
       +AR1  P#4.0; 
-      +AR2  P#4.0; 
+      L     #BITPTR; 
+      L     P#4.0; 
+      +D    ; 
+      T     #BITPTR; 
       L     #CNT; 
       LOOP  C020; 
 //;
