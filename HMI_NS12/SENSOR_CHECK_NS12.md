@@ -66,3 +66,6 @@ flicker, reflection, loose cable). A real packet blocks the beam much longer. ON
 
 ## Alarms
 `alarms/Alarm_SensorCheck_DB3_DB13_1.6.csv`: import in CX-Designer (Alarm/Event setting). A sensor alarm comes when its counter reaches the limit (DBW212, default 20) and goes with CLEAR COUNTERS. The summary alarm (DB13 1.6) also opens the NS12 alarm bar.
+
+## Screen example
+`screens/SENSOR_CHECK_mockup.png` (800 x 600): top row CLEAR / total / highest / worst sensor / limit input, 4 table blocks grouped by line (lamp = alarm bit, number = counter, small grey = DB3 addresses: W = DBW counter, X = DBX alarm bit, not to draw on the NS12), alarm summary (group "SENSOR CHECK") + RETURN at the bottom. Example values.
