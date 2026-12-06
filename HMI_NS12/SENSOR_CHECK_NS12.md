@@ -327,3 +327,20 @@ All with `SERIALA:`. Bit Lamp (circle) = alarm, Numeral Display = counter.
 | (22) | P11.7 | `DB0003_DBX00366.05` | `DB0003_DBW00350` | `DB0003_DBX02775.00` |
 | (23) | P12.0 | `DB0003_DBX00366.06` | `DB0003_DBW00356` | `DB0003_DBX02775.01` |
 | (24) | P12.1 | `DB0003_DBX00366.07` | `DB0003_DBW00362` | `DB0003_DBX02775.02` |
+
+## Test plan (2026-12-06)
+Prepare: PLC FC3 v0.2 -> DB3 v0.6 -> FC9 v0.6 -> OB1 v1.6 (last). NS12: screen 11 + alarm CSV
+(Alarm_SensorCheck_DB3_DB13_1.6.csv) transferred. Tests with **control voltage OFF** (M0.3 = 0):
+the counters run, nothing on the machine moves when a sensor is waved.
+1. Start: all counters 0, TOTAL 0, HIGHEST 0, WORST SENSOR "-", ALARM LIMIT 20. Set the limit to **3**.
+2. Short pulse: wave a hand fast through LB12 (B7.4) -> counter 1, TOTAL 1, WORST "LB12 B7.4 - FLIPPER INFEED".
+3. Long pulse: block LB12 for 2 s -> NO count.
+4. 3rd short pulse on LB12 -> circle ON, NS12 alarms "FLICKER LB12 B7.4 - FLIPPER INFEED" + "SENSOR FLICKER - SEE SENSOR CHECK", alarm bar.
+5. Prox (NOT type, e.g. (19) P11.4 when the lift is NOT at level low): hold a metal piece on it 2 s,
+   pull it away < 0.5 s, put it back -> counter (19) +1. A short touch only (metal < 0.5 s) -> NO count.
+6. Inverted prox (15) P15.0 / (16) P15.1 / (23) P12.0 / (24) P12.1: same, the count is on the short LOSS of metal.
+7. WORST text: letters in the right order? Nothing odd after the name?
+8. CLEAR COUNTERS -> all 0, circles OFF, alarms gone, WORST "-".
+9. Set ALARM LIMIT back to **20**. Not testable with control OFF: B5.2 (only K42.6 OFF), B9.7 (only K47.7 OFF),
+   B35.3 / B35.4 (only K62.3 ON) - they count in production.
+10. Scan time: OB1 cycle (DB17 profiler) before / after OB1 v1.6 - expect + < 1 mS.
