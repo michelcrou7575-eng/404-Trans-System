@@ -1,0 +1,50 @@
+// ===== SENSOR CHECK - NS12 TEST MACRO (CX-Designer Test Tool or the real NS12) =====
+// Put a Command Button "TEST" on screen 11 -> Macro tab -> "When pressed" -> paste.
+// Remove the button (or hide it) after the test: it writes into DB3 / DB13 of the PLC!
+//
+// --- counters
+[SERIALA:DB0003_DBW00004] = 4;      // A   B5.1
+[SERIALA:DB0003_DBW00082] = 37;     // 12  B7.4
+[SERIALA:DB0003_DBW00124] = 22;     // 19  B10.6
+[SERIALA:DB0003_DBW00202] = 3;      // 23  B11.2 (odd address)
+[SERIALA:DB0003_DBW00332] = 25;     // (19) P11.4
+[SERIALA:DB0003_DBW00362] = 1;      // (24) P12.1
+// --- total / highest / limit
+[SERIALA:DB0003_DBW00206] = 92;
+[SERIALA:DB0003_DBW00208] = 37;
+[SERIALA:DB0003_DBW00212] = 20;
+// --- alarm lamps (counter >= 20)
+[SERIALA:DB0003_DBX00215.05] = 1;   // 12  B7.4
+[SERIALA:DB0003_DBX00216.04] = 1;   // 19  B10.6
+[SERIALA:DB0003_DBX00366.02] = 1;   // (19) P11.4
+[SERIALA:DB0013_DBX00001.06] = 1;   // summary alarm -> red alarm bar
+// --- worst sensor name "LB12 B7.4" as the S7 stores it (1st char = high byte)
+[SERIALA:DB0003_DBW00370] = 19522;  // 'L' 'B'
+[SERIALA:DB0003_DBW00372] = 12594;  // '1' '2'
+[SERIALA:DB0003_DBW00374] = 8258;   // ' ' 'B'
+[SERIALA:DB0003_DBW00376] = 14126;  // '7' '.'
+[SERIALA:DB0003_DBW00378] = 13312;  // '4'  end (0)
+[SERIALA:DB0003_DBW00380] = 0;
+// --- worst flag bit (optional row highlight): B7.4 = n 14
+[SERIALA:DB0003_DBX02769.06] = 1;
+
+
+// ===== second button "TEST OFF" -> same place, paste this =====
+[SERIALA:DB0003_DBW00004] = 0;
+[SERIALA:DB0003_DBW00082] = 0;
+[SERIALA:DB0003_DBW00124] = 0;
+[SERIALA:DB0003_DBW00202] = 0;
+[SERIALA:DB0003_DBW00332] = 0;
+[SERIALA:DB0003_DBW00362] = 0;
+[SERIALA:DB0003_DBW00206] = 0;
+[SERIALA:DB0003_DBW00208] = 0;
+[SERIALA:DB0003_DBX00215.05] = 0;
+[SERIALA:DB0003_DBX00216.04] = 0;
+[SERIALA:DB0003_DBX00366.02] = 0;
+[SERIALA:DB0013_DBX00001.06] = 0;
+[SERIALA:DB0003_DBW00370] = 11520;  // '-'  end
+[SERIALA:DB0003_DBW00372] = 0;
+[SERIALA:DB0003_DBW00374] = 0;
+[SERIALA:DB0003_DBW00376] = 0;
+[SERIALA:DB0003_DBW00378] = 0;
+[SERIALA:DB0003_DBX02769.06] = 0;
