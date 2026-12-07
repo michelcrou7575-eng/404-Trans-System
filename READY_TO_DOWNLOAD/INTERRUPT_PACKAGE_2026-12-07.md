@@ -8,12 +8,14 @@
 
 **The machine keeps running exactly as now until you switch it on** (DB40 `Enable_...` = 0).
 
+**Allocation changed 2026-12-07 (your symbol table): C4 = I16.0, C9 = I16.3. Wiring list and steps: `REWIRING_JOB_2026-12-07.md`.**
+
 ## 1. Wiring (electrician) - nothing removed, only 2 parallel wires
 
 | New input | Signal | From | Card |
 |---|---|---|---|
-| **I 17.0** (channel 8) | **B9.7** C9 packet edge light barrier | same sensor output that goes to I 9.7 | RACK 0 SLOT 8, **6ES7 321-7BH01** DI16 Interrupt |
-| **I 17.1** (channel 9) | **B6.7** C4 infeed light barrier | same sensor output that goes to I 6.7 | same card |
+| **I 16.3** (channel 3) | **B9.7** C9 packet edge light barrier | same sensor output that goes to I 9.7 | RACK 0 SLOT 8, **6ES7 321-7BH01** DI16 Interrupt |
+| **I 16.0** (channel 0) | **B6.7** C4 infeed light barrier | same sensor output that goes to I 6.7 | same card |
 
 - I 9.7 and I 6.7 stay connected; all existing logic keeps using them.
 - A 24 V PNP sensor output can drive 2 PLC inputs. Check both LEDs follow the sensor.
@@ -26,8 +28,8 @@
 | `INTERRUPT DB` | DB 40 | Interrupt card data - C9 stop + C4 length |
 | `PROCESS INTERRUPT` | OB 40 | Process interrupt card I16/I17 |
 | `STOP DELAY` | OB 20 | Time-delay interrupt - C9 rollers stop |
-| `B 9.7 INT` | I 17.0 | B9.7 in parallel - interrupt |
-| `B 6.7 INT` | I 17.1 | B6.7 in parallel - interrupt |
+| `E 16.3` | I 16.3 | INTERRUPT - B 9.7 (your table) |
+| `E 16.0` | I 16.0 | INTERRUPT - B 6.7 (your table) |
 
 Optional: `SRT_DINT` SFC 32, `DIS_AIRT` SFC 41, `EN_AIRT` SFC 42.
 
@@ -52,12 +54,12 @@ the CPU to STOP.
    Double-click RACK 0 SLOT 8 (DI16xDC24V, Interrupt), Parameters tab:
    - **Hardware interrupt: enabled.** Diagnostic interrupt: leave as it is.
    - **Input delay: 0.5 mS** (applies to the WHOLE card). OK because **all of IB16 is
-     moved off this card** (FC300 v0.2). Only I17.0 / I17.1 (interrupts) are used on it. 3 mS
+     moved off this card** (FC300 v0.2). Only interrupt signals are on it (I16.0...16.7, your table). 3 mS
      would also work: it is a fixed delay, it cancels in the C4 length and is covered by the
      C9 offset.
    - **Trigger for hardware interrupt:** set per channel PAIR on this card.
-     - **pair 8-9: rising AND falling.** Channel 8 (I17.0) then also fires on the B9.7 falling
-       edge; OB40 ignores it (it only acts when I17.0 reads 1).
+     - **pair 0-1: rising AND falling** (I16.0 = B6.7, C4 length needs both edges).
+     - **pair 2-3: rising AND falling** (I16.3 = B9.7; OB40 acts only when I16.3 reads 1).
      - all other pairs: none.
    - Save and compile, **download to the CPU (STOP)**, then RUN.
 
@@ -76,7 +78,7 @@ the CPU to STOP.
 
 **Test:**
 1. **Wires:** with Enable = 0, pass a packet. DBW8 and DBW12 stay 0, because OB40 only counts
-   when enabled. Instead, watch the I17.0 / I17.1 LEDs; they must follow B9.7 / B6.7.
+   when enabled. Instead, watch the I16.0 / I16.3 LEDs; they must follow B9.7 / B6.7.
 2. **C4:** Enable_C4_Len = 1. DBW12 goes +2 per packet. "HOUSE_KEEPING DB".C4_Packet_Length_mm
    should be close to the old values but steadier: compare 10 identical packets.
 3. **C9:** NS12 in control (Tst ON). Set Enable_C9 = 1. Per packet: DBW8 +1, DBW10 +1, DBW16 = 0.
@@ -86,10 +88,10 @@ the CPU to STOP.
 
 ## 5. How it works
 - **OB40** runs within ~1 mS of an enabled edge on the card. It reads the card inputs directly
-  (PIB 17) to see which channel fired and which way.
-  - **I17.0 rising**, C9 waiting (step 10N5 done, not stopped, NS12 in control): starts
+  (PIB 16) to see which channel fired and which way.
+  - **I16.3 rising**, C9 waiting (step 10N5 done, not stopped, NS12 in control): starts
     **OB20** with SFC32, delay = C9 class time + offset (1 mS resolution). Sets `C9_Armed`.
-  - **I17.1 edge:** stores PIW 330 (C4 encoder) in DB40 (front or tail).
+  - **I16.0 edge:** stores PIW 330 (C4 encoder) in DB40 (front or tail).
 - **OB20:** sets steps 10N6 / 10N7 (M51.5 / M51.6), switches K47.5 OFF in the image and writes
   **PQB 47 directly** to the output card (rack 1 slot 7), so the drive gets the stop at once.
 - **FC950 v1.4:** Timer 62 (NS12 time) does not stop C9 while OB20 is pending (`C9_Armed`). It
@@ -108,11 +110,11 @@ the CPU to STOP.
 
 | Input | Signal | Use |
 |---|---|---|
-| I 17.2 | B8.2 | C8 turntable belt positioning |
-| I 17.3 | B7.4 | C7 flipper stop |
-| I 17.4 / 17.5 | B10.5 / B10.6 | C10 width measure - **decided 2026-12-07: together with the blanking going live** (pair 12-13, both edges; OB40 stores encoder ch5 + time per edge, "WIDTH SENSOR" uses them) |
-| I 17.6 / 17.7 | P11.4 / P13.2 | loader lift level stop |
-| I 16.3 / 16.5 / 16.7 | | spare |
+| I 16.1 | B7.4 | C7 flipper stop (timed stop -> OB35 scheduler) |
+| I 16.2 | B8.2 | C8 turntable belt positioning (timed stop -> OB35 scheduler) |
+| I 16.4 / 16.5 | B10.4 / B10.6 | C10 width - **with the blanking**. Today FC1210 measures on **B10.5** / B10.6: B10.4 needs a check before use |
+| I 16.6 / 16.7 | P11.5 / P13.1 | loader lift slow proxes |
+| I 17.0...17.7 | | free |
 
 ## 7. Still needed from you
 The **C9 drive deceleration time** and **stop mode**. After this package the drive's own stop

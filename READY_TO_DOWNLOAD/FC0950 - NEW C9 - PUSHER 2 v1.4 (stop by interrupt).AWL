@@ -15,7 +15,7 @@ TITLE =NEW FC950 (was FC1050) - Conveyor 9 / Pusher 2 Pos.11
 NAME : POS_11
 //v1.4 2026-12-07: C9 STOP BY INTERRUPT (with "INTERRUPT DB".Enable_C9 = 1, OB40 / OB20):
 // - step 10N7: the NS12 Timer 62 waits while OB20 is pending (C9_Armed): OB20 stops
-//   the rollers C9_Time + C9_Offset after the real B9.7 edge (I17.0). Timer 62 is
+//   the rollers C9_Time + C9_Offset after the real B9.7 edge (I16.3). Timer 62 is
 //   still the backup if no interrupt came (wire off, Enable_C9 = 0: as before).
 // - rollers K47.5 network between SFC41 / SFC42 (interrupts delayed a few uS), so
 //   OB20 can never land between reading M51.6 and writing K47.5.
