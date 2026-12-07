@@ -1,4 +1,4 @@
-ORGANIZATION_BLOCK "C9 STOP DELAY"
+ORGANIZATION_BLOCK "STOP DELAY"
 TITLE =Time-Delay Interrupt - C9 Rollers Stop (Started by OB40)
 //v0.1 2026-12-07: called exactly C9_Delay_ms after the C9 packet edge (I17.0). If C9 is
 //still waiting (step M51.4, not stopped M51.6): step 10N7 set (M51.5 + M51.6),
