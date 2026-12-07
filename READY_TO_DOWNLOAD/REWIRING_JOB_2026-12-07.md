@@ -1,3 +1,28 @@
+# JOB 1 - FREE IB16 (short production stop, ~15 min) - do this FIRST
+
+Only wires 1-5 below + **FC300 v0.2**. **No HW Config change, no CPU STOP needed.**
+
+| Step | Who | What |
+|---|---|---|
+| 0 | Before | Symbol table already done (`L508_Symboles_2026-12-07.ASC`). Compile **FC300 LIGHT CURTAIN - SAFETY v0.2** (do not download yet) |
+| 1 | Operator | Production stop, line idle (C1-C4 stopped) |
+| 2 | Electrician | Move wires 1-5: I16.0 -> I1.0, I16.1 -> I1.1, I16.4 -> I1.2, I16.2 -> I1.3, I16.6 -> I1.5 |
+| 3 | PLC | **Download FC300 v0.2** (CPU can stay in RUN) |
+| 4 | Test | LEDs I1.0...1.3 / I1.5 follow the buttons / curtains; **no LED on I16.x**; cross each catwalk curtain: C1-C4 freeze, resume with the catwalk / floor buttons as before |
+| 5 | Operator | Production restart |
+
+Between steps 2 and 3, FC300 v0.1 still reads I16.x: the curtains look "crossed", so C1-C4 stay
+frozen. That is safe; it ends with the download in step 3.
+
+---
+
+# JOB 2 - INTERRUPTS (later, needs a CPU STOP for HW Config)
+
+Wires 6 and 7 + DB40 / OB20 / OB40 / FC950 / FC932 + HW Config (sections B to E below).
+Wires 1-5 are already done in Job 1.
+
+---
+
 # REWIRING JOB - interrupt card (one job, one stop) - 2026-12-07
 
 **7 wires.** The interrupt card's byte IB16 is **freed completely** (5 wires moved to
