@@ -35,7 +35,7 @@ stay frozen. That is safe; it ends with the download.
 
 # JOB 2 - INTERRUPTS (later, one stop with CPU STOP for HW Config)
 
-## A. Wiring: 8 parallel wires (each sensor KEEPS its present input)
+## A. Wiring: 9 parallel wires (each sensor KEEPS its present input)
 
 | # | Sensor | Stays on | **+ parallel to** | Used by the PLC |
 |---|---|---|---|---|
@@ -43,8 +43,9 @@ stay frozen. That is safe; it ends with the download.
 | 7 | B7.4 C7 / flipper infeed | I 7.4 | **I 16.1** | later |
 | 8 | B8.2 C8 / turntable infeed | I 8.2 | **I 16.2** | later |
 | 9 | **B9.7** C9 edge | I 9.7 (slot 6, t. 19) | **I 16.3** | **now:** C9 stop (rising edge) |
-| 10 | B10.4 C10 infeed | I 10.4 | **I 16.4** | later (width, with the blanking) |
-| 11 | B10.6 C10 exit | I 10.6 | **I 16.5** | later (width, with the blanking) |
+| 10 | B10.5 C10 full | I 10.5 | **I 16.4** | later (width during transfer, with the blanking) |
+| 11 | B10.6 C10 exit | I 10.6 | **I 16.5** | later (width during transfer, with the blanking) |
+| 14 | **B10.4** C10 infeed | I 10.4 | **I 17.0** | next phase: C10 collating stop + exact width at B10.4 (C10 full decision) |
 | 12 | P11.5 loader lift 1L slow (NOT) | I 11.5 | **I 16.6** | later |
 | 13 | P13.1 loader lift 2L slow (NOT) | I 13.1 | **I 16.7** | later |
 
@@ -53,7 +54,8 @@ stay frozen. That is safe; it ends with the download.
 - Label the new wires "INT".
 
 ## B. Before the stop (production running, no effect)
-1. **Symbol table: put these back.** They are missing in the table of 2026-12-07; the new blocks need them:
+1. **Symbol table:** E 16.4 comment = "INTERRUPT - B 10.5 CONVEYOR 10 - FULL SENS", E 17.0 comment =
+   "INTERRUPT - B 10.4 CONVEYOR 10 - INFEED SENS". **And put these back:** They are missing in the table of 2026-12-07; the new blocks need them:
 
 | Symbol | Address |
 |---|---|
@@ -73,7 +75,11 @@ stay frozen. That is safe; it ends with the download.
    - input delay 0.5 mS;
    - **pair 0-1: rising + falling** (I16.0 B6.7 needs both edges);
    - **pair 2-3: rising + falling** (I16.3 B9.7; OB40 uses only rising; B8.2 later needs falling);
-   - pairs 4-5, 6-7 and I17: **none for now** (enable them when their code exists).
+   - **pair 4-5: rising + falling** (I16.4 B10.5 / I16.5 B10.6, width);
+   - **pair 6-7: falling** (I16.6 P11.5 / I16.7 P13.1: NOT proxes, falling = slow prox reached);
+   - **pair 8-9: rising + falling** (I17.0 B10.4: width needs both edges, C10 stop = falling);
+   - pairs 10-11 ... 14-15: none.
+   Pairs whose code does not exist yet only start OB40, which ignores them (harmless).
 
    Save and compile.
 
@@ -82,12 +88,12 @@ stay frozen. That is safe; it ends with the download.
 | Step | Who | What |
 |---|---|---|
 | 1 | Operator | Line empty, **CPU STOP** |
-| 2 | Electrician | Wires 6-13 (parallel) |
+| 2 | Electrician | Wires 6-14 (parallel) |
 | 3 | PLC | Download **HW Config** (OB40 / OB20 must already be in the CPU) |
 | 4 | PLC | CPU **RUN** |
 
 ## D. Tests
-- A hand at each of the 8 sensors: **both LEDs** light (present input + I16.x).
+- A hand at each of the 9 sensors: **both LEDs** light (present input + I16.x / I17.0).
 - CPU stays in RUN. No OB85 / OB40 error in the diagnostic buffer.
 
 ## E. Switch on (production, VAT on DB40)

@@ -118,6 +118,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-07 | Allocation | B10.4 -> I17.0 (pair 8-9 both edges: C10 collating stop + width at B10.4 via PIW 334), B10.5 -> I16.4 (with B10.6 I16.5: width during transfer). Job sheet JOB 2 = 9 parallel wires, HW Config pairs 0-1, 2-3, 4-5 both, 6-7 falling, 8-9 both |
 | 2026-12-07 | Interrupt card re-allocated | Your symbol table: B6.7 I16.0, B7.4 I16.1, B8.2 I16.2, B9.7 I16.3, B10.4 I16.4, B10.6 I16.5, P11.5 I16.6, P13.1 I16.7. OB40 now C4 = channel 0, C9 = channel 3 (PIB 16). DB40 / OB20 / FC950 / FC932 comments only. Job sheet: JOB 1 free IB16, JOB 2 = 8 parallel wires. Symbols INTERRUPT DB / PROCESS INTERRUPT / STOP DELAY / DIS_AIRT / EN_AIRT to put back |
 | 2026-12-07 | IB16 freed | New symbol table L508_Symboles_2026-12-07.ASC: all I16.x -> I1.0...1.5, FC300 v0.2 rebuilt to it (replaces the I1.5 / I1.6 version, never loaded). OB20 named "STOP DELAY" as in the table. Job sheet: 5 moves + 2 parallel wires |
 | 2026-12-07 | FC300 v0.2 | Catwalk light curtains moved off the interrupt card: I16.2 -> I1.5, I16.6 -> I1.6 (logic unchanged). Interrupt card input delay can be 0.5 mS |
