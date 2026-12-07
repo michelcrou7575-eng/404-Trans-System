@@ -10,14 +10,11 @@ TITLE =Conveyors Catways - Access Safety
 //resume automatic after 1 sec of free Light Curtain.
 //
 //Big Red Light will Blink to confirm the Conveyors are disabled / Safe .
-//v0.2 2026-12-07: ALL of IB16 freed (interrupt card kept for C9 / C4 only). Same
-//signals moved to the plain DI32 (rack 0 slot 4), as in the symbol table:
-// PB lower floor - elevator           I16.0 -> I1.0
-// PB upper catwalk - conveyor 1       I16.1 -> I1.1
-// PB catwalk - slat out / C4          I16.4 -> I1.2
-// Light curtain 1 - catwalk C3 in     I16.2 -> I1.3
-// Light curtain 2 - catwalk C3 out/C4 I16.6 -> I1.5
-//Logic unchanged.
+//v0.2 2026-12-07: catwalk light curtains MOVED to the plain input card (rack 0
+//slot 4): Light Curtain 1 (slat in) I16.2 -> I1.5, Light Curtain 2 (slat out /
+//C4) I16.6 -> I1.6. The interrupt card (I16 / I17) gets a short input delay for
+//the C9 / C4 interrupts; the curtains keep the standard 3 mS filter. Logic 
+//unchanged.
 VERSION : 0.2
 
 BEGIN
@@ -59,7 +56,7 @@ TITLE =Big Red Light - Self Blinking
       O     "M 300.2"; // Light Curtain 2 - Triggered - Latch
       O     "M 300.6"; // Light Curtain 2 - Triggered - Momentary
       )     ; 
-      =     "H 55.2"; // Big Red Light (Top Catway)
+      =     "H 58.7"; // Big Red Light (Top Catway)
 NETWORK
 TITLE =Freeze Sequences
 
@@ -144,9 +141,9 @@ TITLE =PB Led - Out
 
       A     "M 300.3"; 
       O     "M 300.5"; // Safety Reset Flag - Set
-      =     "H 55.1"; 
+      =     "H 58.6"; 
 //;
       A     "M 300.4"; 
       O     "M 300.5"; // Safety Reset Flag - Set
-      =     "H 55.0"; 
+      =     "H 58.5"; // PB Lamp Low Conveyor 1
 END_FUNCTION

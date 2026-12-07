@@ -120,6 +120,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-07 | Catwalk lamps | Moved to Q58.7 big red light / Q58.6 PB upper catwalk C1 / Q58.5 PB lower floor elevator (symbols H 58.x); Q55.0...55.2 now RESERVE. FC300 v0.2 source = PLC (ALL10) with the new symbol names |
 | 2026-12-07 | Version numbers | STEP 7 VERSION = 2 digits 0...15 each: "0.16" is refused, FC932 is **v1.6** (file renamed), next FC932 = v1.7. OB1 v1.7 loaded (HMI 100 mS: NS12 blinking stopped) - it calls FC9: the PLC still has the OLD sensor check FC3 / DB3 / FC9 v0.1 -> load FC3 v0.2, DB3 v0.6, FC9 v0.6 for the NS12 screen / alarms |
 | 2026-12-07 | ALL10 checked | In the PLC: DB40, OB20 STOP DELAY, OB40 PROCESS INTERRUPT (user: DT -> DTT, SFC by symbol), FC950 v1.4, FC932 v0.16 (header says 1.6), FC1208 v1.6, FC1215 v2.5, FC300 v0.2 (user: only A58.5...58.7, H55.0...55.2 no longer written), OB1 v1.5 edited (HMI COMMS on both edges of M6.1 = 100 mS, sensor check not called), HW Config slot 8 interrupts as planned |
 | 2026-12-07 | FC932 v0.16 + FC1208 v1.6 | One packet length on the NS12: DB12.DBW168 = C4_Packet_Length_mm (as the flipper screen). Fixes: it showed the previous packet, the -3 % band was negative (shorter packets never shown), 3 % was INT x REAL. FC932 v0.16 contains v0.15 (interrupt length): load it instead of v0.15 |
