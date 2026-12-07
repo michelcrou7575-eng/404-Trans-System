@@ -1,0 +1,951 @@
+FUNCTION "PACKET POSITIONING" : VOID
+TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Lengt
+//v1.0 2026-11-23: called by FC942 v1.0. Picks the stop time of the length class
+//of the packets (C4 measurement), lights the class lamp, and lets the operator
+//change that class time with the HMI arrows (+/- Step_ms, Min_ms...Max_ms).
+//Writes only DB15 "PACKET POSITION DB". Empty table = Default_ms = 1.5 s as before.
+//v1.1 2026-11-24: HMI packet drawing: length (DBW86) + width class bits (DBX90.x).
+//v1.2 2026-11-24: renumbered FC1221 -> FC1215 (same name "FLIPPER POS ADJ", no
+//code change). FC942 calls it by name.
+//v1.3 2026-11-24: renamed "PACKET POSITIONING". + C9 Pusher 2 conveyor: same
+//length class, own table / arrows, default = "HMI_DB".CONV_9_POS_mS x 10 (as
+//before). Output C9_Stop_S5T for FC950 v1.0 Timer 62.
+//v1.4 2026-11-24: C9 HMI drawing: C9_Pos_Bits (one of 16 lateral positions).
+//v1.5 2026-11-24: DB15 symbol renamed "PACKET POSITION DB" - no code change.
+//v1.6 2026-11-25: LAUER in charge (M140.3 = 0): the NS12 times are a PREVIEW
+//(arrows + drawings work, the machine keeps the LAUER values: flipper 1.5 s,
+//C9 = LAUER time via FC950 Timer 50). When the NS12 takes over (M140.3 0 -> 1)
+//the current class starts from the LAUER actual values: flipper = Default
+//1500 mS, C9 = LAUER DB50.DBW248 (x 10 mS, also copied to CONV_9_POS_mS).
+//v1.7 2026-11-25: C9 default = "PACKET POSITION DB".C9_Default_ms (250 mS, center)
+//instead of CONV_9_POS_mS x 10. C9 limited to 1...C9_Max_ms (500 mS). The LAUER
+//time copied at takeover is limited the same way.
+//v1.8 2026-11-26: DB15 flipper fields renamed C7_... (no code change). C9 defaults
+//now in DB15 v1.7: 90 / 200 mS.
+//v1.9 2026-11-26: C7 HMI drawing: C7_Pos_Bits (one of 16 positions) from the C7
+//time shown (C7_Time_Used_ms), same as C9.
+//v2.0 2026-11-26: arrows AUTO REPEAT. Press = 1 step. Hold > 0.5 s = 1 step every
+//100 mS (M13.0). Hold > 3 s = 5 steps (x Step_ms) every 100 mS. The HMI arrow bits
+//are NOT reset by the PLC any more (NS12 Momentary resets them at release).
+//Timers T142 (0.5 s) / T143 (3 s), free.
+//v2.1 2026-11-26: no FAST step any more: held = 10 mS every 100 mS only (T143 not
+//used). DB15 unchanged (v1.9).
+//v2.2 2026-11-26: C7 drawing with 2 Level Meters (C7_Left_mm / C7_Right_mm): the
+//packet moves LEFT (downstream) with more time, keeping its length.
+//v2.3 2026-11-30: + C8 turntable shadow measurement (3 networks at the end, DB15 v2.1).
+//Reads only, no change to the turntable.
+//v2.4 2026-12-01: + C7 speed measure (B7.4) and C7 drawing from the tail (overwrites
+//C7_Left_mm / C7_Right_mm when C7_Use_Tail and a speed is measured).
+//v2.5 2026-12-07: FIX Tst ON did not give C9 the LAUER position. FC1100 (OB35)
+//sets M140.3 AND in the same call copies the NS12 C9 time into "DB LAUER".D_124,
+//so at the takeover edge this block read the NS12 time back. Now the takeover
+//reads the time the LAUER really used: MW124 = FC950 Timer 50 preset (S5TIME,
+//10 mS base from "LAUER TIME"), not touched at the takeover. CONV_9_POS_mS =
+//that time / 10 as before. Still only the CURRENT length class (as v1.6).
+VERSION : 2.5
+
+
+VAR_TEMP
+  CLASS : INT ;	
+  T_TAB : INT ;	
+  T_NEW : INT ;	
+  T_DEF : INT ;	
+  TST_ON : BOOL ;	
+  DO_PLUS : BOOL ;	//Arrow -> Step This Scan
+  DO_MINUS : BOOL ;	//Arrow <- Step This Scan
+  STEP : INT ;	
+  OFF : DINT ;	//C7 Drawing Offset [mm] (+ = Left / Downstream)
+  HALF : DINT ;	//Half Packet Length [mm]
+  VAL : DINT ;	//Step This Scan [mS] (= Step_ms)//M140.3 0 -> 1 (NS12 Takes Over) - One Scan
+  T_TIME : TIME ;	
+  S5 : S5TIME ;	
+  C8_ON : BOOL ;	//C8: B8.2 ON While the Packet Runs IN
+  C8_T : DINT ;	//C8: CW Time Calculation [mS]
+  C7_ON : BOOL ;	//C7: B7.4 ON While the Packet Runs IN
+  C7_TL : DINT ;	//C7: Tail From Finger 4 [mm]
+  C7_V : DINT ;	//C7: Value [mm]
+  LAUER_MS : INT ;	//v2.5: LAUER C9 Time (MW124 BCD Value)
+  LAUER_BASE : INT ;	//v2.5: MW124 S5TIME Time Base (0 = 10 mS, 1 = 100 mS)
+END_VAR
+BEGIN
+NETWORK
+TITLE =NS12 Takes Over (M140.3 0 -> 1) - Start From the LAUER Actual Value
+
+      A     "M 140.3"; // NS12 in Control (FC1100, Tst)
+      FP    "PACKET POSITION DB".FP_Tst_On; 
+      =     #TST_ON; 
+NETWORK
+TITLE =HMI Arrows Held - Auto Repeat (After 0.5 s: 1 Step Every 100 mS)
+
+      A(    ; 
+      O     "PACKET POSITION DB".C7_Plus_PB; 
+      O     "PACKET POSITION DB".C7_Minus_PB; 
+      O     "PACKET POSITION DB".C9_Plus_PB; 
+      O     "PACKET POSITION DB".C9_Minus_PB; 
+      )     ; 
+      L     S5T#500MS; 
+      SD    "Timer 142"; // Held 0.5 s -> Repeat (Free)
+//;
+      L     "PACKET POSITION DB".Step_ms; // 10 mS per Step
+      T     #STEP; 
+NETWORK
+TITLE =Packet Length -> Class (15 mm Steps from 510 mm, 0...31)
+
+      L     "HOUSE_KEEPING DB".C4_Packet_Length_mm; 
+      T     "PACKET POSITION DB".Length_mm; 
+      L     510; 
+      -I    ; 
+      L     15; 
+      /I    ; 
+      T     #CLASS; 
+      L     0; 
+      >=I   ; 
+      JC    K001; 
+
+      L     0; 
+      T     #CLASS; 
+
+K001: L     #CLASS; 
+      L     31; 
+      <=I   ; 
+      JC    K002; 
+
+      L     31; 
+      T     #CLASS; 
+
+K002: L     #CLASS; 
+      T     "PACKET POSITION DB".Class; 
+//;
+      L     #CLASS; // Class Lamp: Bit = Class
+      L     L#1; 
+      SLD   ; 
+      T     "PACKET POSITION DB".Class_Lamps; 
+NETWORK
+TITLE =C7 Flipper - Read the Class Time (Time_ms[Class], DB15.DBW22 + 2 x 
+
+      L     #CLASS; 
+      SLW   1; 
+      L     22; 
+      +I    ; 
+      SLD   3; 
+      LAR1  ; 
+      OPN   "PACKET POSITION DB"; 
+      L     DBW [AR1,P#0.0]; 
+      T     #T_TAB; 
+NETWORK
+TITLE =C7 Flipper - HMI Arrows / Reset - Change This Class Time
+//Arrows: press = 1 step, hold = auto repeat (network "HMI Arrows Held").
+//DEFAULT (Reset_PB) is reset by the PLC.
+      L     #T_TAB; // Start From the Time Used (0 = Default)
+      L     0; 
+      <>I   ; 
+      JC    K010; 
+
+      L     "PACKET POSITION DB".C7_Default_ms; 
+      JU    K011; 
+
+K010: L     #T_TAB; 
+K011: T     #T_NEW; 
+//;
+      A     "PACKET POSITION DB".C7_Plus_PB; // Arrow -> : Press = 1 Step
+      FP    "PACKET POSITION DB".C7_FP_Plus; 
+      =     #DO_PLUS; 
+      A     "PACKET POSITION DB".C7_Plus_PB; // Held: 1 Step Every 100 mS
+      A     "Timer 142"; 
+      A     "M 13.0"; 
+      O     #DO_PLUS; 
+      =     #DO_PLUS; 
+//;
+      A     "PACKET POSITION DB".C7_Minus_PB; // Arrow <- : Press = 1 Step
+      FP    "PACKET POSITION DB".C7_FP_Minus; 
+      =     #DO_MINUS; 
+      A     "PACKET POSITION DB".C7_Minus_PB; // Held: 1 Step Every 100 mS
+      A     "Timer 142"; 
+      A     "M 13.0"; 
+      O     #DO_MINUS; 
+      =     #DO_MINUS; 
+//;
+      A     #DO_PLUS; 
+      JCN   K012; 
+
+      L     #T_NEW; 
+      L     #STEP; 
+      +I    ; 
+      T     #T_NEW; 
+
+K012: A     #DO_MINUS; 
+      JCN   K013; 
+
+      L     #T_NEW; 
+      L     #STEP; 
+      -I    ; 
+      T     #T_NEW; 
+
+K013: L     #T_NEW; // Clamp Min...Max
+      L     "PACKET POSITION DB".C7_Min_ms; 
+      >=I   ; 
+      JC    K014; 
+
+      L     "PACKET POSITION DB".C7_Min_ms; 
+      T     #T_NEW; 
+
+K014: L     #T_NEW; 
+      L     "PACKET POSITION DB".C7_Max_ms; 
+      <=I   ; 
+      JC    K015; 
+
+      L     "PACKET POSITION DB".C7_Max_ms; 
+      T     #T_NEW; 
+
+K015: NOP   0; 
+NETWORK
+TITLE =C7 Flipper - Write Back After an Arrow / Reset
+
+      A     "PACKET POSITION DB".C7_Reset_PB; 
+      O     #TST_ON; // NS12 Takes Over: LAUER Actual = 1.5 s = Default
+      JCN   K020; 
+
+      L     0; // Class Back to Default
+      T     #T_TAB; 
+      JU    K021; 
+
+K020: A(    ; 
+      O     #DO_PLUS; 
+      O     #DO_MINUS; 
+      )     ; 
+      JCN   K022; 
+
+      L     #T_NEW; 
+      T     #T_TAB; 
+
+K021: L     #CLASS; 
+      SLW   1; 
+      L     22; 
+      +I    ; 
+      SLD   3; 
+      LAR1  ; 
+      OPN   "PACKET POSITION DB"; 
+      L     #T_TAB; 
+      T     DBW [AR1,P#0.0]; 
+
+K022: SET   ; // Momentary: Reset by the PLC
+      R     "PACKET POSITION DB".C7_Reset_PB; 
+NETWORK
+TITLE =HMI Packet Drawing - Length + Width Class (4 Pairs of Level Meters)
+//Width = C10 measured width (DB30 Width_mm_Cal, last verified, same order).
+//0 (not measured yet) = smallest class.
+      L     "PACKET POSITION DB".Length_mm; 
+      T     "PACKET POSITION DB".C7_Disp_Length_mm; 
+//;
+      L     "PACKET WIDTH DB".Width_mm_Cal; 
+      T     "PACKET POSITION DB".C7_Width_mm; 
+//;
+      L     "PACKET POSITION DB".C7_Width_mm; 
+      L     "PACKET POSITION DB".C7_Width_Lim_1; 
+      <I    ; 
+      =     "PACKET POSITION DB".C7_Width_Class_1; 
+//;
+      A(    ; 
+      L     "PACKET POSITION DB".C7_Width_mm; 
+      L     "PACKET POSITION DB".C7_Width_Lim_1; 
+      >=I   ; 
+      )     ; 
+      A(    ; 
+      L     "PACKET POSITION DB".C7_Width_mm; 
+      L     "PACKET POSITION DB".C7_Width_Lim_2; 
+      <I    ; 
+      )     ; 
+      =     "PACKET POSITION DB".C7_Width_Class_2; 
+//;
+      A(    ; 
+      L     "PACKET POSITION DB".C7_Width_mm; 
+      L     "PACKET POSITION DB".C7_Width_Lim_2; 
+      >=I   ; 
+      )     ; 
+      A(    ; 
+      L     "PACKET POSITION DB".C7_Width_mm; 
+      L     "PACKET POSITION DB".C7_Width_Lim_3; 
+      <I    ; 
+      )     ; 
+      =     "PACKET POSITION DB".C7_Width_Class_3; 
+//;
+      L     "PACKET POSITION DB".C7_Width_mm; 
+      L     "PACKET POSITION DB".C7_Width_Lim_3; 
+      >=I   ; 
+      =     "PACKET POSITION DB".C7_Width_Class_4; 
+NETWORK
+TITLE =C7 Flipper - Stop Time Used -> S5TIME for FC942 Timer 42
+
+      L     #T_TAB; 
+      L     0; 
+      <>I   ; 
+      A     "PACKET POSITION DB".C7_Use_Table; 
+      JC    K030; 
+
+      L     "PACKET POSITION DB".C7_Default_ms; 
+      JU    K031; 
+
+K030: L     #T_TAB; 
+K031: T     "PACKET POSITION DB".C7_Time_Used_ms; // HMI (Preview When LAUER)
+      A     "M 140.3"; // Machine: Table Only When NS12 in Control
+      JC    K032; 
+
+      L     "PACKET POSITION DB".C7_Default_ms; // LAUER in Control: Fixed 1.5 s
+K032: ITD   ; 
+      T     #T_TIME; 
+
+      CALL "TIM_S5TI" (
+           IN                       := #T_TIME,
+           RET_VAL                  := #S5);
+
+      L     #S5; 
+      T     "PACKET POSITION DB".C7_Stop_S5T; 
+NETWORK
+TITLE =C9 Pusher 2 - Read the Class Time (C9_Time_ms[Class], DB15.DBW108 +
+
+      L     "PACKET POSITION DB".Class; 
+      T     #CLASS; 
+      SLW   1; 
+      L     108; 
+      +I    ; 
+      SLD   3; 
+      LAR1  ; 
+      OPN   "PACKET POSITION DB"; 
+      L     DBW [AR1,P#0.0]; 
+      T     #T_TAB; 
+//;
+      L     "PACKET POSITION DB".C9_Default_ms; // C9 Default (DB15, 90 mS)
+      T     #T_DEF; 
+NETWORK
+TITLE =C9 Pusher 2 - HMI Arrows / Reset - Change This Class Time
+
+      L     #T_TAB; 
+      L     0; 
+      <>I   ; 
+      JC    C010; 
+
+      L     #T_DEF; 
+      JU    C011; 
+
+C010: L     #T_TAB; 
+C011: T     #T_NEW; 
+//;
+      A     "PACKET POSITION DB".C9_Plus_PB; // Arrow -> : Press = 1 Step
+      FP    "PACKET POSITION DB".C9_FP_Plus; 
+      =     #DO_PLUS; 
+      A     "PACKET POSITION DB".C9_Plus_PB; // Held: 1 Step Every 100 mS
+      A     "Timer 142"; 
+      A     "M 13.0"; 
+      O     #DO_PLUS; 
+      =     #DO_PLUS; 
+//;
+      A     "PACKET POSITION DB".C9_Minus_PB; // Arrow <- : Press = 1 Step
+      FP    "PACKET POSITION DB".C9_FP_Minus; 
+      =     #DO_MINUS; 
+      A     "PACKET POSITION DB".C9_Minus_PB; // Held: 1 Step Every 100 mS
+      A     "Timer 142"; 
+      A     "M 13.0"; 
+      O     #DO_MINUS; 
+      =     #DO_MINUS; 
+//;
+      A     #DO_PLUS; 
+      JCN   C012; 
+
+      L     #T_NEW; 
+      L     #STEP; 
+      +I    ; 
+      T     #T_NEW; 
+
+C012: A     #DO_MINUS; 
+      JCN   C013; 
+
+      L     #T_NEW; 
+      L     #STEP; 
+      -I    ; 
+      T     #T_NEW; 
+
+C013: L     #T_NEW; // Clamp 1...Max (0 Means Default)
+      L     1; 
+      >=I   ; 
+      JC    C014; 
+
+      L     1; 
+      T     #T_NEW; 
+
+C014: L     #T_NEW; 
+      L     "PACKET POSITION DB".C9_Max_ms; 
+      <=I   ; 
+      JC    C015; 
+
+      L     "PACKET POSITION DB".C9_Max_ms; 
+      T     #T_NEW; 
+
+C015: NOP   0; 
+NETWORK
+TITLE =C9 Pusher 2 - Write Back After an Arrow / Reset
+
+      A     #TST_ON; // NS12 Takes Over: Start From the LAUER C9 Time
+      JCN   C018; 
+
+      L     MW   124; // v2.5: LAUER C9 Time Really Used (FC950 Timer 50, S5TIME)
+      L     W#16#FFF; // Value (3 BCD Digits)
+      AW    ; 
+      BTI   ; 
+      T     #LAUER_MS; 
+      L     MW   124; 
+      SRW   12; 
+      L     W#16#3; // Time Base
+      AW    ; 
+      T     #LAUER_BASE; 
+      L     #LAUER_BASE; 
+      L     1; 
+      >I    ; 
+      JC    C024; // 1 s / 10 s Base: Above Any C9 Time -> Max
+      L     #LAUER_BASE; 
+      L     0; 
+      ==I   ; 
+      JCN   C023; 
+      L     #LAUER_MS; // Base 10 mS
+      L     10; 
+      *I    ; 
+      JU    C025; 
+C023: L     #LAUER_MS; // Base 100 mS
+      L     100; 
+      *I    ; 
+C025: T     #T_TAB; 
+      L     "PACKET POSITION DB".C9_Max_ms; // Not Above the Physical Limit
+      <=I   ; 
+      JC    C026; 
+C024: L     "PACKET POSITION DB".C9_Max_ms; 
+      T     #T_TAB; 
+C026: L     #T_TAB; // NS12 "x 10 mS" Field (as Before)
+      L     10; 
+      /I    ; 
+      T     "HMI_DB".CONV_9_POS_mS; 
+      JU    C021; 
+
+C018: A     "PACKET POSITION DB".C9_Reset_PB; 
+      JCN   C020; 
+
+      L     0; // Class Back to Default
+      T     #T_TAB; 
+      JU    C021; 
+
+C020: A(    ; 
+      O     #DO_PLUS; 
+      O     #DO_MINUS; 
+      )     ; 
+      JCN   C022; 
+
+      L     #T_NEW; 
+      T     #T_TAB; 
+
+C021: L     #CLASS; 
+      SLW   1; 
+      L     108; 
+      +I    ; 
+      SLD   3; 
+      LAR1  ; 
+      OPN   "PACKET POSITION DB"; 
+      L     #T_TAB; 
+      T     DBW [AR1,P#0.0]; 
+
+C022: SET   ; // Momentary: Reset by the PLC
+      R     "PACKET POSITION DB".C9_Reset_PB; 
+NETWORK
+TITLE =C9 Pusher 2 - Stop Time Used -> S5TIME for FC950 Timer 62
+
+      L     #T_TAB; 
+      L     0; 
+      <>I   ; 
+      A     "PACKET POSITION DB".C9_Use_Table; 
+      JC    C030; 
+
+      L     #T_DEF; 
+      JU    C031; 
+
+C030: L     #T_TAB; 
+C031: T     "PACKET POSITION DB".C9_Time_Used_ms; 
+      ITD   ; 
+      T     #T_TIME; 
+
+      CALL "TIM_S5TI" (
+           IN                       := #T_TIME,
+           RET_VAL                  := #S5);
+
+      L     #S5; 
+      T     "PACKET POSITION DB".C9_Stop_S5T; 
+NETWORK
+TITLE =C9 Pusher 2 - HMI Drawing: 1 of 16 Lateral Positions (Longer Time =
+
+      L     "PACKET POSITION DB".C9_View_Step_ms; // Step 0 -> Copy 0
+      L     0; 
+      >I    ; 
+      JC    C040; 
+
+      L     0; 
+      JU    C042; 
+
+C040: L     "PACKET POSITION DB".C9_Time_Used_ms; 
+      L     "PACKET POSITION DB".C9_View_Min_ms; 
+      -I    ; 
+      L     "PACKET POSITION DB".C9_View_Step_ms; 
+      /I    ; 
+      T     #T_NEW; 
+      L     0; 
+      >=I   ; 
+      JC    C041; 
+
+      L     0; 
+      T     #T_NEW; 
+
+C041: L     #T_NEW; 
+      L     15; 
+      <=I   ; 
+      L     #T_NEW; 
+      JC    C042; 
+
+      L     15; 
+C042: T     "PACKET POSITION DB".C9_Pos_Step; 
+//;
+      L     "PACKET POSITION DB".C9_Pos_Step; // One Bit = Step
+      L     L#1; 
+      SLD   ; 
+      T     "PACKET POSITION DB".C9_Pos_Bits; 
+NETWORK
+TITLE =C7 Flipper - HMI Drawing: 1 of 16 Lateral Positions (Longer Time = 
+
+      L     "PACKET POSITION DB".C7_View_Step_ms; // Step 0 -> Copy 0
+      L     0; 
+      >I    ; 
+      JC    K040; 
+
+      L     0; 
+      JU    K042; 
+
+K040: L     "PACKET POSITION DB".C7_Time_Used_ms; 
+      L     "PACKET POSITION DB".C7_View_Min_ms; 
+      -I    ; 
+      L     "PACKET POSITION DB".C7_View_Step_ms; 
+      /I    ; 
+      T     #T_NEW; 
+      L     0; 
+      >=I   ; 
+      JC    K041; 
+
+      L     0; 
+      T     #T_NEW; 
+
+K041: L     #T_NEW; 
+      L     15; 
+      <=I   ; 
+      L     #T_NEW; 
+      JC    K042; 
+
+      L     15; 
+K042: T     "PACKET POSITION DB".C7_Pos_Step; 
+//;
+      L     "PACKET POSITION DB".C7_Pos_Step; // One Bit = Step
+      L     L#1; 
+      SLD   ; 
+      T     "PACKET POSITION DB".C7_Pos_Bits; 
+NETWORK
+TITLE =C7 Flipper - HMI Drawing: 2 Level Meters From the Fork Centre (More
+//Left = L/2 + Offset, Right = L/2 - Offset, each limited to 0...C7_Half_mm.
+//Offset = (C7 time shown - C7_Center_ms) x C7_Speed_mm_s / 1000.
+      L     "PACKET POSITION DB".C7_Time_Used_ms; 
+      L     "PACKET POSITION DB".C7_Center_ms; 
+      -I    ; 
+      ITD   ; 
+      L     "PACKET POSITION DB".C7_Speed_mm_s; 
+      ITD   ; 
+      *D    ; 
+      L     L#1000; 
+      /D    ; 
+      T     #OFF; 
+//;
+      L     "PACKET POSITION DB".Length_mm; 
+      ITD   ; 
+      L     L#2; 
+      /D    ; 
+      T     #HALF; 
+//;
+      L     #HALF; // Left Part
+      L     #OFF; 
+      +D    ; 
+      T     #VAL; 
+      L     L#0; 
+      >=D   ; 
+      JC    D001; 
+
+      L     L#0; 
+      T     #VAL; 
+
+D001: L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      L     #VAL; 
+      >=D   ; 
+      JC    D002; 
+
+      L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      T     #VAL; 
+
+D002: L     #VAL; 
+      T     "PACKET POSITION DB".C7_Left_mm; 
+//;
+      L     #HALF; // Right Part
+      L     #OFF; 
+      -D    ; 
+      T     #VAL; 
+      L     L#0; 
+      >=D   ; 
+      JC    D003; 
+
+      L     L#0; 
+      T     #VAL; 
+
+D003: L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      L     #VAL; 
+      >=D   ; 
+      JC    D004; 
+
+      L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      T     #VAL; 
+
+D004: L     #VAL; 
+      T     "PACKET POSITION DB".C7_Right_mm; 
+NETWORK
+TITLE =C8 Turntable - B8.2 ON Time While the Packet Runs IN (Step 9N4, C8 
+
+      A     "B 8.2"; // C8 Infeed (Flipper Exit) Sens
+      A     "M 47.3"; // Step 9N4 - Packet Runs IN
+      AN    "M 47.4"; // Not Yet Packet IN
+      A     "A 46.4"; // C8 Belt Forward
+      =     #C8_ON; 
+//;
+      A     #C8_ON; 
+      FP    "PACKET POSITION DB".C8_FP_On; 
+      JCN   E801; 
+
+      L     0; 
+      T     "PACKET POSITION DB".C8_On_Run_ms; // New Packet - Start
+
+E801: A     #C8_ON; 
+      JCN   E802; 
+
+      L     "PACKET POSITION DB".C8_On_Run_ms; 
+      L     30000; 
+      >=I   ; // Max 30 s
+      JC    E802; 
+
+      L     "PACKET POSITION DB".C8_On_Run_ms; 
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      +I    ; 
+      T     "PACKET POSITION DB".C8_On_Run_ms; 
+
+E802: NOP   0; 
+NETWORK
+TITLE =C8 Turntable - Packet IN (B8.2 Clear) - Speed = C4 Length / ON Time
+
+      A     "M 47.4"; // Step 9N5 - Packet IN (B8.2 Clear)
+      FP    "PACKET POSITION DB".C8_FP_In; 
+      JCN   E809; 
+
+      L     "PACKET POSITION DB".C8_On_Run_ms; 
+      T     "PACKET POSITION DB".C8_On_ms; 
+      L     "HOUSE_KEEPING DB".C4_Packet_Length_mm; 
+      T     "PACKET POSITION DB".C8_Length_mm; 
+//;
+      L     "PACKET POSITION DB".C8_On_ms; 
+      L     200; 
+      <I    ; // Too Short - Not Valid
+      JC    E809; 
+
+      L     "PACKET POSITION DB".C8_Length_mm; 
+      L     100; 
+      <I    ; // No C4 Length - Not Valid
+      JC    E809; 
+
+      L     "PACKET POSITION DB".C8_Length_mm; 
+      ITD   ; 
+      L     L#1000; 
+      *D    ; 
+      L     "PACKET POSITION DB".C8_On_ms; 
+      ITD   ; 
+      /D    ; 
+      T     "PACKET POSITION DB".C8_Speed_mm_s; // This Packet [mm/s]
+//;
+      L     "PACKET POSITION DB".C8_Count; 
+      L     0; 
+      >I    ; 
+      JC    E803; 
+
+      L     "PACKET POSITION DB".C8_Speed_mm_s; 
+      T     "PACKET POSITION DB".C8_Speed_Avg; // First Packet
+      JU    E804; 
+
+E803: L     "PACKET POSITION DB".C8_Speed_mm_s; 
+      L     "PACKET POSITION DB".C8_Speed_Avg; 
+      -I    ; 
+      L     8; 
+      /I    ; 
+      L     "PACKET POSITION DB".C8_Speed_Avg; 
+      +I    ; 
+      T     "PACKET POSITION DB".C8_Speed_Avg; // Avg + (New - Avg) / 8
+
+E804: L     "PACKET POSITION DB".C8_Count; 
+      L     30000; 
+      >=I   ; 
+      JC    E805; 
+
+      L     "PACKET POSITION DB".C8_Count; 
+      L     1; 
+      +I    ; 
+      T     "PACKET POSITION DB".C8_Count; 
+
+E805: L     "PACKET POSITION DB".C8_Speed_Avg; 
+      L     6; 
+      *I    ; 
+      L     10; 
+      /I    ; 
+      T     "PACKET POSITION DB".C8_Speed_mpm_x10; // mm/s x 0.6 = m/min x 10
+//;
+      L     "PACKET POSITION DB".C8_Speed_Avg; 
+      ITD   ; 
+      L     "PACKET POSITION DB".C8_On_ms; 
+      ITD   ; 
+      *D    ; 
+      L     L#1000; 
+      /D    ; 
+      T     "PACKET POSITION DB".C8_Len_C8_mm; // C8 Own Length [mm]
+//;
+      L     "PACKET POSITION DB".C8_Len_C8_mm; 
+      L     "PACKET POSITION DB".C8_Length_mm; 
+      -I    ; 
+      L     100; 
+      *I    ; 
+      L     "PACKET POSITION DB".C8_Length_mm; 
+      /I    ; 
+      T     "PACKET POSITION DB".C8_Len_Diff_pct; // C8 vs C4 [%]
+
+E809: NOP   0; 
+NETWORK
+TITLE =C8 Turntable - CW - Belt Time After B8.2 Clear That WOULD Put the F
+//Time = (D_Exit_mm - Gap_mm - Length_mm) x 1000 / Speed_Avg, 0 ... 5000 mS.
+//0 while D_Exit_mm is not set. Not used by the machine (shadow).
+      L     "PACKET POSITION DB".C8_D_Exit_mm; 
+      L     0; 
+      <=I   ; 
+      JC    E811; 
+
+      L     "PACKET POSITION DB".C8_Speed_Avg; 
+      L     100; 
+      <I    ; // No Valid Speed Yet
+      JC    E811; 
+
+      L     "PACKET POSITION DB".C8_D_Exit_mm; 
+      L     "PACKET POSITION DB".C8_Gap_mm; 
+      -I    ; 
+      L     "PACKET POSITION DB".C8_Length_mm; 
+      -I    ; 
+      ITD   ; 
+      L     L#1000; 
+      *D    ; 
+      L     "PACKET POSITION DB".C8_Speed_Avg; 
+      ITD   ; 
+      /D    ; 
+      T     #C8_T; 
+//;
+      L     #C8_T; 
+      L     L#0; 
+      <D    ; 
+      JC    E811; 
+
+      L     #C8_T; 
+      L     L#5000; 
+      >D    ; 
+      JCN   E810; 
+
+      L     L#5000; 
+      T     #C8_T; 
+
+E810: L     #C8_T; 
+      T     "PACKET POSITION DB".C8_CW_Time_ms; 
+      JU    E812; 
+
+E811: L     0; 
+      T     "PACKET POSITION DB".C8_CW_Time_ms; 
+
+E812: NOP   0; 
+NETWORK
+TITLE =C7 Flipper - B7.4 ON Time While the Packet Runs IN (Step 8N4, C7 Ru
+
+      A     "B 7.4"; // Flipper Infeed Sens
+      A     "M 43.3"; // Step 8N4 - Packet Runs IN
+      AN    "M 43.4"; // Not Yet Positioning
+      A     "A 45.6"; // C7 VFD Release
+      =     #C7_ON; 
+//;
+      A     #C7_ON; 
+      FP    "PACKET POSITION DB".C7_FP_On; 
+      JCN   G701; 
+
+      L     0; 
+      T     "PACKET POSITION DB".C7_On_Run_ms; // New Packet - Start
+
+G701: A     #C7_ON; 
+      JCN   G702; 
+
+      L     "PACKET POSITION DB".C7_On_Run_ms; 
+      L     30000; 
+      >=I   ; // Max 30 s
+      JC    G702; 
+
+      L     "PACKET POSITION DB".C7_On_Run_ms; 
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      +I    ; 
+      T     "PACKET POSITION DB".C7_On_Run_ms; 
+
+G702: NOP   0; 
+NETWORK
+TITLE =C7 Flipper - Tail Left B7.4 (Step 8N5) - Speed = C4 Length / ON Tim
+
+      A     "M 43.4"; // Step 8N5 - Positioning Starts (Tail Left B7.4)
+      FP    "PACKET POSITION DB".C7_FP_In; 
+      JCN   G709; 
+
+      L     "PACKET POSITION DB".C7_On_Run_ms; 
+      T     "PACKET POSITION DB".C7_On_ms; 
+//;
+      L     "PACKET POSITION DB".C7_On_ms; 
+      L     200; 
+      <I    ; // Too Short - Not Valid
+      JC    G709; 
+
+      L     "PACKET POSITION DB".Length_mm; 
+      L     100; 
+      <I    ; // No C4 Length - Not Valid
+      JC    G709; 
+
+      L     "PACKET POSITION DB".Length_mm; 
+      ITD   ; 
+      L     L#1000; 
+      *D    ; 
+      L     "PACKET POSITION DB".C7_On_ms; 
+      ITD   ; 
+      /D    ; 
+      T     "PACKET POSITION DB".C7_Speed_Meas; // This Packet [mm/s]
+//;
+      L     "PACKET POSITION DB".C7_Speed_Count; 
+      L     0; 
+      >I    ; 
+      JC    G703; 
+
+      L     "PACKET POSITION DB".C7_Speed_Meas; 
+      T     "PACKET POSITION DB".C7_Speed_Avg; // First Packet
+      JU    G704; 
+
+G703: L     "PACKET POSITION DB".C7_Speed_Meas; 
+      L     "PACKET POSITION DB".C7_Speed_Avg; 
+      -I    ; 
+      L     8; 
+      /I    ; 
+      L     "PACKET POSITION DB".C7_Speed_Avg; 
+      +I    ; 
+      T     "PACKET POSITION DB".C7_Speed_Avg; // Avg + (New - Avg) / 8
+
+G704: L     "PACKET POSITION DB".C7_Speed_Count; 
+      L     30000; 
+      >=I   ; 
+      JC    G709; 
+
+      L     "PACKET POSITION DB".C7_Speed_Count; 
+      L     1; 
+      +I    ; 
+      T     "PACKET POSITION DB".C7_Speed_Count; 
+
+G709: NOP   0; 
+NETWORK
+TITLE =C7 Flipper - HMI Drawing From the TAIL (Overwrites the Centred Draw
+//Tail = Speed_Avg x C7 Time / 1000 + Coast - B7.4->Finger 4 (+ = Left/Downstream).
+//Front = Tail + Length. Right bar = finger 4 -> tail (tail right of finger 4),
+//Left bar = finger 4 -> front. Each 0 ... C7_Half_mm. Old centred drawing kept
+//while C7_Use_Tail = 0 or no speed measured yet.
+      A     "PACKET POSITION DB".C7_Use_Tail; 
+      JCN   G719; 
+
+      L     "PACKET POSITION DB".C7_Speed_Avg; 
+      L     100; 
+      <I    ; // No Valid Speed Yet
+      JC    G719; 
+
+      L     "PACKET POSITION DB".C7_Speed_Avg; 
+      ITD   ; 
+      L     "PACKET POSITION DB".C7_Time_Used_ms; 
+      ITD   ; 
+      *D    ; 
+      L     L#1000; 
+      /D    ; 
+      L     "PACKET POSITION DB".C7_Coast_mm; 
+      ITD   ; 
+      +D    ; 
+      L     "PACKET POSITION DB".C7_B74_F4_mm; 
+      ITD   ; 
+      -D    ; 
+      T     #C7_TL; // Tail From Finger 4 [mm]
+      T     "PACKET POSITION DB".C7_Tail_Pos_mm; 
+//;
+      L     #C7_TL; // Left Bar = Front
+      L     "PACKET POSITION DB".Length_mm; 
+      ITD   ; 
+      +D    ; 
+      T     #C7_V; 
+      L     L#0; 
+      >=D   ; 
+      JC    G711; 
+
+      L     L#0; 
+      T     #C7_V; 
+
+G711: L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      L     #C7_V; 
+      >=D   ; 
+      JC    G712; 
+
+      L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      T     #C7_V; 
+
+G712: L     #C7_V; 
+      T     "PACKET POSITION DB".C7_Left_mm; 
+//;
+      L     L#0; // Right Bar = Minus Tail
+      L     #C7_TL; 
+      -D    ; 
+      T     #C7_V; 
+      L     L#0; 
+      >=D   ; 
+      JC    G713; 
+
+      L     L#0; 
+      T     #C7_V; 
+
+G713: L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      L     #C7_V; 
+      >=D   ; 
+      JC    G714; 
+
+      L     "PACKET POSITION DB".C7_Half_mm; 
+      ITD   ; 
+      T     #C7_V; 
+
+G714: L     #C7_V; 
+      T     "PACKET POSITION DB".C7_Right_mm; 
+
+G719: NOP   0; 
+END_FUNCTION
