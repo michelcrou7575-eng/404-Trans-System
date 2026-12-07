@@ -113,7 +113,7 @@ the CPU to STOP.
 | I 16.1 | B7.4 | C7 flipper stop (timed stop -> OB35 scheduler) |
 | I 16.2 | B8.2 | C8 turntable belt positioning (timed stop -> OB35 scheduler) |
 | I 16.4 / 16.5 | B10.4 / B10.6 | C10 width - **with the blanking**. Today FC1210 measures on **B10.5** / B10.6: B10.4 needs a check before use |
-| I 16.6 / 16.7 | P11.5 / P13.1 | loader lift slow proxes |
+| I 16.6 / 16.7 | P11.5 / P13.1 | loader lift SLOW proxes: purpose = the lift is surely at SLOW speed before it reaches the stop prox P11.4 / P13.2 (never again fast onto the stop). Plan: OB40 on the falling edge (NOT prox = reached), lift moving up to that level -> step 16N4 (M75.3) set + fast A50.2 OFF / slow A50.3 ON written directly (PQB 50); FC974 fast / slow networks between SFC41 / SFC42. + alarm "LOADER FAST AT STOP PROX" (no wire needed) |
 | I 17.0...17.7 | | free |
 
 ## 7. Still needed from you
