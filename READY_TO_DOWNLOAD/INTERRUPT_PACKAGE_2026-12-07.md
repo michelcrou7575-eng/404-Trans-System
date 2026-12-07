@@ -48,13 +48,16 @@ the CPU to STOP.
 6. **HW Config** (CPU must be in **STOP** to load module parameters: plan it at a break).
    Double-click RACK 0 SLOT 8 (DI16xDC24V, Interrupt), Parameters tab:
    - **Hardware interrupt: enabled.** Diagnostic interrupt: leave as it is.
-   - **Input delay:** **0.5 mS** for the group containing I17.0 / I17.1. Fast and still
-     immune to contact bounce. The I16.x buttons in the same group also get 0.5 mS; that is
-     harmless for buttons.
-   - **Trigger for hardware interrupt:**
-     - **channel 8 (I17.0): rising edge**;
-     - **channel 9 (I17.1): rising AND falling edge**;
-     - all other channels: none.
+   - **Input delay: 3 mS** (recommended; it applies to the WHOLE card).
+     - 3 mS is a fixed delay on every edge. It cancels in the C4 length (both edges get the
+       same delay) and is a constant for C9 (covered by the offset / NS12 time). So no loss
+       of precision: the gain comes from removing the scan scatter, not from 0.5 mS.
+     - With 0.5 mS, the catwalk light curtains I16.2 / I16.6 on the same card see even very
+       short dropouts (noise, dust): risk of unwanted catwalk stops.
+   - **Trigger for hardware interrupt:** set per channel PAIR on this card.
+     - **pair 8-9: rising AND falling.** Channel 8 (I17.0) then also fires on the B9.7 falling
+       edge; OB40 ignores it (it only acts when I17.0 reads 1).
+     - all other pairs: none.
    - Save and compile, **download to the CPU (STOP)**, then RUN.
 
 ## 4. Switch on and commission (VAT on DB40)
