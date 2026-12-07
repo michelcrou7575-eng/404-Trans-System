@@ -58,7 +58,7 @@ stay frozen. That is safe; it ends with the download.
    INTERRUPT DB (DB40), PROCESS INTERRUPT (OB40), STOP DELAY (OB20), SRT_DINT (SFC32),
    DIS_AIRT (SFC41), EN_AIRT (SFC42) all present.
 
-2. **Compile:** DB40, OB20, OB40, FC950 v1.4, FC932 v0.16. If SFC 32 / 41 / 42 are not found,
+2. **Compile:** DB40, OB20, OB40, FC950 v1.4, FC932 v1.6. If SFC 32 / 41 / 42 are not found,
    copy them from Standard Library > System Function Blocks.
 3. **Load online, one by one:** DB40 -> OB20 -> OB40 -> FC950 -> FC932. While the DB40 Enable
    bits are 0, the machine runs as before.

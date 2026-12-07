@@ -97,7 +97,7 @@ the CPU to STOP.
 - **FC950 v1.4:** Timer 62 (NS12 time) does not stop C9 while OB20 is pending (`C9_Armed`). It
   stays the backup when no interrupt came. The K47.5 network is wrapped in SFC41 / SFC42, so
   OB20 can never land between reading M51.6 and writing K47.5.
-- **FC932 v0.16:** at the B6.7 front / tail, it uses the OB40 counts (each used once). Without
+- **FC932 v1.6:** at the B6.7 front / tail, it uses the OB40 counts (each used once). Without
   them it reads PIW 330 as before.
 - The other bits of output byte 47 (pusher 2 ...) go out in the same direct write with their
   current image values. They would go out at the end of the scan anyway.

@@ -49,12 +49,12 @@ NAME : POS_6
 //parallel), latched at the exact edge, instead of the OB1 read (up to 1 scan late,
 //about +/-13 mm). Each latched value is used once (Valid bits), otherwise the
 //OB1 read as before. Formula and offset unchanged.
-//v0.16 2026-12-07: NS12 "Actual Packet Length mm" (DB12.DBW168) = the length the
+//v1.6 (= "0.16": STEP 7 allows 0...15 per digit) 2026-12-07: NS12 "Actual Packet Length mm" (DB12.DBW168) = the length the
 //machine uses (HOUSE_KEEPING DB.C4_Packet_Length_mm), same as the flipper screen.
 //3 fixes: it showed the PREVIOUS packet (MW202 from FC1208, computed before FC932
 //in OB1, other count + old factor); the -3 % band was 3 % - length (< 0: shorter
 //packets never shown); the 3 % was INT x REAL (garbage). FC1208 v1.6: MW202 = same.
-VERSION : 0.16
+VERSION : 1.6
 
 
 VAR_TEMP
