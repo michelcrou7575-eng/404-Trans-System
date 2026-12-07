@@ -1,0 +1,133 @@
+ORGANIZATION_BLOCK "PROCESS INTERRUPT"
+TITLE =Process Interrupt - Card I16 / I17 (6ES7 321-7BH01, Rack 0 Slot 8)
+//v0.1 2026-12-07: runs within ~1 mS of an enabled edge on the interrupt card.
+// Channel 8 = I17.0 (B9.7 parallel), RISING: C9 packet edge -> starts OB20 with
+//   the C9 class time ("PACKET POSITION DB".C9_Time_Used_ms) + C9_Offset_ms.
+//   Only NS12 in control (M140.3), step 10N5 done (M51.4), not stopped (M51.6).
+// Channel 9 = I17.1 (B6.7 parallel), BOTH edges: C4 encoder PIW 330 latched at
+//   the exact edge (direction from the card input itself, PIB 17).
+//Nothing happens while "INTERRUPT DB".Enable_C9 / Enable_C4_Len = 0.
+VERSION : 0.1
+
+
+VAR_TEMP
+  OB40_EV_CLASS : BYTE ;	//Bits 0-3 = 1 (Coming Event), Bits 4-7 = 1 (Event Class 1)
+  OB40_STRT_INF : BYTE ;	//16#41 (OB 40 Has Started)
+  OB40_PRIORITY : BYTE ;	//Priority of OB Execution
+  OB40_OB_NUMBR : BYTE ;	//40 (Organization Block 40, OB40)
+  OB40_RESERVED_1 : BYTE ;	//Reserved for System
+  OB40_IO_FLAG : BYTE ;	//Input (01010100), Output (01010101)
+  OB40_MDL_ADDR : WORD ;	//Base Address of Module Initiating Interrupt
+  OB40_POINT_ADDR : DWORD ;	//Interrupting Channels (Bit n = Channel n)
+  OB40_DATE_TIME : DATE_AND_TIME ;	//Date and Time OB40 Started
+  IN17 : BYTE ;	//Card Inputs I17.0...I17.7 Read Directly (PIB 17)
+  CH8 : BOOL ;	//Channel 8 (I17.0) Interrupted
+  CH9 : BOOL ;	//Channel 9 (I17.1) Interrupted
+  IN170 : BOOL ;	//I17.0 State Now
+  IN171 : BOOL ;	//I17.1 State Now
+  DT : TIME ;	//C9 Delay
+  RET : INT ;	
+END_VAR
+BEGIN
+NETWORK
+TITLE =Interrupt Card (Base Address 16): C9 Edge -> OB20, C4 Edges -> PIW 330
+
+      L     #OB40_MDL_ADDR; 
+      L     16; 
+      ==I   ; 
+      JCN   X40; 
+      L     #OB40_POINT_ADDR; 
+      T     "INTERRUPT DB".OB40_Point; 
+//;
+      L     PIB   17; // Inputs I17.x Directly From the Card
+      T     #IN17; 
+      L     #IN17; 
+      L     W#16#1; 
+      AW    ; 
+      L     0; 
+      <>I   ; 
+      =     #IN170; 
+      L     #IN17; 
+      L     W#16#2; 
+      AW    ; 
+      L     0; 
+      <>I   ; 
+      =     #IN171; 
+//;
+      L     #OB40_POINT_ADDR; 
+      L     DW#16#100; // Bit 8 = Channel 8 = I17.0
+      AD    ; 
+      L     L#0; 
+      <>D   ; 
+      =     #CH8; 
+      L     #OB40_POINT_ADDR; 
+      L     DW#16#200; // Bit 9 = Channel 9 = I17.1
+      AD    ; 
+      L     L#0; 
+      <>D   ; 
+      =     #CH9; 
+//;
+// ===== C9 Packet Edge (I17.0 = B9.7 Rising) -> Start OB20 With the C9 Time
+      A     #CH8; 
+      A     #IN170; // Rising Edge (Input Now ON)
+      A     "INTERRUPT DB".Enable_C9; 
+      JCN   C9X; 
+      L     "INTERRUPT DB".C9_Edge_Count; 
+      L     1; 
+      +I    ; 
+      T     "INTERRUPT DB".C9_Edge_Count; 
+//;
+      A     "M 140.3"; // NS12 in Control (LAUER: Timer 50 as Before)
+      A     "M 0.3"; 
+      A     "M 51.4"; // Step 10N5 - Packet IN Done
+      AN    "M 51.6"; // Not Stopped Yet
+      AN    "INTERRUPT DB".C9_Armed; // Not Already Started
+      JCN   C9X; 
+      L     "PACKET POSITION DB".C9_Time_Used_ms; 
+      L     "INTERRUPT DB".C9_Offset_ms; 
+      +I    ; 
+      L     1; // SFC32: Min 1 mS
+      >=I   ; 
+      JC    C901; 
+      L     1; 
+      T     "INTERRUPT DB".C9_Delay_ms; 
+      JU    C902; 
+C901: TAK   ; 
+      T     "INTERRUPT DB".C9_Delay_ms; 
+C902: L     "INTERRUPT DB".C9_Delay_ms; 
+      ITD   ; 
+      T     #DT; 
+      CALL SFC   32 (// SRT_DINT
+           OB_NR                    := 20,
+           DTIME                    := #DT,
+           SIGN                     := W#16#C9,
+           RET_VAL                  := #RET);
+      L     #RET; 
+      T     "INTERRUPT DB".SRT_DINT_Ret; 
+      L     0; 
+      ==I   ; 
+      S     "INTERRUPT DB".C9_Armed; // OB20 Pending - FC950 Timer 62 Waits
+C9X:  NOP   0; 
+//;
+// ===== C4 Infeed (I17.1 = B6.7, Both Edges) -> Encoder PIW 330 Latched
+      A     #CH9; 
+      A     "INTERRUPT DB".Enable_C4_Len; 
+      JCN   X40; 
+      L     "INTERRUPT DB".C4_Edge_Count; 
+      L     1; 
+      +I    ; 
+      T     "INTERRUPT DB".C4_Edge_Count; 
+//;
+      A     #IN171; // Input Now ON = Front Edge
+      JCN   C4F; 
+      L     PIW  330; // C4 Encoder Ch3 - Directly
+      T     "INTERRUPT DB".C4_Cnt_On; 
+      SET   ; 
+      S     "INTERRUPT DB".C4_On_Valid; 
+      JU    X40; 
+C4F:  L     PIW  330; // Input Now OFF = Tail Edge
+      T     "INTERRUPT DB".C4_Cnt_Off; 
+      SET   ; 
+      S     "INTERRUPT DB".C4_Off_Valid; 
+X40:  NOP   0; 
+END_ORGANIZATION_BLOCK

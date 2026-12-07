@@ -1,0 +1,40 @@
+ORGANIZATION_BLOCK "C9 STOP DELAY"
+TITLE =Time-Delay Interrupt - C9 Rollers Stop (Started by OB40)
+//v0.1 2026-12-07: called exactly C9_Delay_ms after the C9 packet edge (I17.0). If C9 is
+//still waiting (step M51.4, not stopped M51.6): step 10N7 set (M51.5 + M51.6),
+//rollers K47.5 OFF in the image AND written at once to the output card (PQB 47,
+//rack 1 slot 7). FC950 keeps K47.5 OFF from M51.6 (same as after Timer 62).
+VERSION : 0.1
+
+
+VAR_TEMP
+  OB20_EV_CLASS : BYTE ;	//Bits 0-3 = 1 (Coming Event), Bits 4-7 = 1 (Event Class 1)
+  OB20_STRT_INF : BYTE ;	//16#21 (OB 20 Has Started)
+  OB20_PRIORITY : BYTE ;	//Priority of OB Execution
+  OB20_OB_NUMBR : BYTE ;	//20 (Organization Block 20, OB20)
+  OB20_RESERVED_1 : BYTE ;	//Reserved for System
+  OB20_RESERVED_2 : BYTE ;	//Reserved for System
+  OB20_SIGN : WORD ;	//Identifier Input (SIGN) From SFC32 (SRT_DINT)
+  OB20_DTIME : TIME ;	//Delay Time (DTIME) Input From SFC32 (SRT_DINT)
+  OB20_DATE_TIME : DATE_AND_TIME ;	//Date and Time OB20 Started
+END_VAR
+BEGIN
+NETWORK
+TITLE =C9 Packet in Position - Rollers Stop Now
+
+      A     "M 0.3"; 
+      A     "M 51.4"; // Step 10N5 - Packet IN
+      AN    "M 51.6"; // Not Stopped Yet
+      JCN   X001; 
+      S     "M 51.5"; // Step 10N6 (if OB1 Has Not Seen B9.7 Yet)
+      S     "M 51.6"; // Step 10N7 - Packet in Position - Stop
+      R     "K 47.5"; // C9 Rollers Run - Image
+      L     QB    47; 
+      T     PQB   47; // Output Card NOW (Rack 1 Slot 7)
+      L     "INTERRUPT DB".C9_Stop_Count; 
+      L     1; 
+      +I    ; 
+      T     "INTERRUPT DB".C9_Stop_Count; 
+X001: SET   ; 
+      R     "INTERRUPT DB".C9_Armed; 
+END_ORGANIZATION_BLOCK

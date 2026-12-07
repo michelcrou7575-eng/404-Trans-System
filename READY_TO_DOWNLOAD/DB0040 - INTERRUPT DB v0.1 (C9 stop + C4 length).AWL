@@ -1,0 +1,48 @@
+DATA_BLOCK "INTERRUPT DB"
+TITLE =Interrupt Card I16 / I17 - C9 Stop + C4 Length (OB40 / OB20)
+//v0.1 2026-12-07: data for the process interrupt package (OB40, OB20, FC950 v1.4,
+//FC932 v0.15). Card RACK 0 SLOT 8 6ES7 321-7BH01 (I16.0...I17.7, OB40).
+// I17.0 = B9.7 in parallel (C9 packet edge), rising edge -> OB20 stop.
+// I17.1 = B6.7 in parallel (C4 infeed), both edges -> PIW 330 latched.
+//Both functions OFF until the wires are in and HW Config is set (Enable_...).
+VERSION : 0.1
+
+
+  STRUCT 	
+   Enable_C9 : BOOL ;	//DBX0.0 1 = C9 Stop by Interrupt (I17.0 Wired + HW Config Set)
+   Enable_C4_Len : BOOL ;	//DBX0.1 1 = C4 Length by Interrupt (I17.1 Wired + HW Config Set)
+   C4_On_Valid : BOOL ;	//DBX0.2 OB40: Count at B6.7 ON Latched (Cleared by FC932)
+   C4_Off_Valid : BOOL ;	//DBX0.3 OB40: Count at B6.7 OFF Latched (Cleared by FC932)
+   C9_Armed : BOOL ;	//DBX0.4 OB40 Started OB20 (Stop Pending) - Timer 62 Waits
+   Spare_0_5 : BOOL ;	//DBX0.5
+   Spare_0_6 : BOOL ;	//DBX0.6
+   Spare_0_7 : BOOL ;	//DBX0.7
+   C9_Offset_ms : INT  := 25;	//DBW2 Added to the C9 Class Time [mS]: 25 = Same Average Stop as Before (1 Scan)
+   C4_Cnt_On : INT ;	//DBW4 PIW 330 at B6.7 ON (Interrupt)
+   C4_Cnt_Off : INT ;	//DBW6 PIW 330 at B6.7 OFF (Interrupt)
+   C9_Edge_Count : INT ;	//DBW8 OB40: C9 Edges (I17.0) - Diagnosis
+   C9_Stop_Count : INT ;	//DBW10 OB20: C9 Stops Done - Diagnosis
+   C4_Edge_Count : INT ;	//DBW12 OB40: C4 Edges (I17.1) - Diagnosis
+   C9_Delay_ms : INT ;	//DBW14 Last C9 Delay Started [mS] (Class Time + Offset)
+   SRT_DINT_Ret : INT ;	//DBW16 Last SFC32 RET_VAL (0 = OK)
+   OB40_Point : DWORD ;	//DBD18 Last OB40 Start Info (Channel Bits)
+  END_STRUCT ;	
+BEGIN
+   Enable_C9 := FALSE; 
+   Enable_C4_Len := FALSE; 
+   C4_On_Valid := FALSE; 
+   C4_Off_Valid := FALSE; 
+   C9_Armed := FALSE; 
+   Spare_0_5 := FALSE; 
+   Spare_0_6 := FALSE; 
+   Spare_0_7 := FALSE; 
+   C9_Offset_ms := 25; 
+   C4_Cnt_On := 0; 
+   C4_Cnt_Off := 0; 
+   C9_Edge_Count := 0; 
+   C9_Stop_Count := 0; 
+   C4_Edge_Count := 0; 
+   C9_Delay_ms := 0; 
+   SRT_DINT_Ret := 0; 
+   OB40_Point := DW#16#0; 
+END_DATA_BLOCK
