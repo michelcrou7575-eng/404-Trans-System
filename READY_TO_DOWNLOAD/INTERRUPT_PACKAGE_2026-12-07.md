@@ -36,6 +36,15 @@ into the Blocks folder: Libraries > Standard Library > System Function Blocks.
 
 ## 3. Load order - each step is safe on its own
 
+0. **Catwalk light curtains (before the HW Config change):**
+   - Electrician: move Light Curtain 1 (slat in) from **I16.2 to I1.5** and Light Curtain 2
+     (slat out / C4) from **I16.6 to I1.6** (rack 0 slot 4, plain DI32, both free "RESERVE").
+   - Load **FC300 LIGHT CURTAIN - SAFETY v0.2** at the same time: it reads I1.5 / I1.6.
+   - Symbol table: E 1.5 = "SENS CURTAIN CATWAY SLAT IN", E 1.6 = "SENS CURTAIN CATWAY SLAT OUT /
+     COLLATOR CONV 4", E 16.2 / E 16.6 = FREE.
+   - Test: cross each curtain, C1-C4 must freeze as before.
+
+
 1. **DB40** INTERRUPT DB v0.1 (Enable bits = 0).
 2. **OB20** C9 STOP DELAY v0.1.
 3. **OB40** PROCESS INTERRUPT v0.1.
@@ -48,12 +57,11 @@ the CPU to STOP.
 6. **HW Config** (CPU must be in **STOP** to load module parameters: plan it at a break).
    Double-click RACK 0 SLOT 8 (DI16xDC24V, Interrupt), Parameters tab:
    - **Hardware interrupt: enabled.** Diagnostic interrupt: leave as it is.
-   - **Input delay: 3 mS** (recommended; it applies to the WHOLE card).
-     - 3 mS is a fixed delay on every edge. It cancels in the C4 length (both edges get the
-       same delay) and is a constant for C9 (covered by the offset / NS12 time). So no loss
-       of precision: the gain comes from removing the scan scatter, not from 0.5 mS.
-     - With 0.5 mS, the catwalk light curtains I16.2 / I16.6 on the same card see even very
-       short dropouts (noise, dust): risk of unwanted catwalk stops.
+   - **Input delay: 0.5 mS** (applies to the WHOLE card). OK because the catwalk light
+     curtains are MOVED off this card (I16.2 -> I1.5, I16.6 -> I1.6, FC300 v0.2), so only the
+     catwalk push buttons I16.0 / I16.1 / I16.4 remain (0.5 mS is fine for buttons). 3 mS
+     would also work: it is a fixed delay, it cancels in the C4 length and is covered by the
+     C9 offset.
    - **Trigger for hardware interrupt:** set per channel PAIR on this card.
      - **pair 8-9: rising AND falling.** Channel 8 (I17.0) then also fires on the B9.7 falling
        edge; OB40 ignores it (it only acts when I17.0 reads 1).
