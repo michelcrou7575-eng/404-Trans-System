@@ -102,11 +102,14 @@ the CPU to STOP.
 
 ## 6. Later on the same card (prepared, not coded)
 
+**Plan (decided 2026-12-07):** phase 1 = C9 + C4 (this package). C10 width only when the blanking (DB31 / FC1208) goes live.
+
+
 | Input | Signal | Use |
 |---|---|---|
 | I 17.2 | B8.2 | C8 turntable belt positioning |
 | I 17.3 | B7.4 | C7 flipper stop |
-| I 17.4 / 17.5 | B10.5 / B10.6 | C10 width measure |
+| I 17.4 / 17.5 | B10.5 / B10.6 | C10 width measure - **decided 2026-12-07: together with the blanking going live** (pair 12-13, both edges; OB40 stores encoder ch5 + time per edge, "WIDTH SENSOR" uses them) |
 | I 17.6 / 17.7 | P11.4 / P13.2 | loader lift level stop |
 | I 16.3 / 16.5 / 16.7 | | spare |
 

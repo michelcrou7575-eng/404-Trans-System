@@ -118,6 +118,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-07 | Plan | Interrupt card: phase 1 = C9 stop + C4 length (package 7c). C10 width (B10.5 / B10.6 on I17.4 / I17.5) later, together with the blanking going live |
 | 2026-12-07 | Interrupt package | DB40, OB40, OB20, FC950 v1.4, FC932 v0.15 + wiring / HW Config doc: C9 stop and C4 length on the interrupt card (I17.0 = B9.7, I17.1 = B6.7 in parallel), off until enabled |
 | 2026-12-05 | DB3 / FC9 v0.6 | Worst sensor also as one bit per sensor (Worst_Flag DBX2768.0...2775.2) for NS12 Bit Lamps |
 | 2026-12-05 | DB3 / FC9 v0.5 | Worst sensor NAME written by the PLC (NS12 Word Lamp has only 10 states): String Display on DB3.DBW370, 38 chars |
