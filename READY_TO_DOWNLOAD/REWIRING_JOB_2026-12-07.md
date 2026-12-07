@@ -54,17 +54,9 @@ stay frozen. That is safe; it ends with the download.
 - Label the new wires "INT".
 
 ## B. Before the stop (production running, no effect)
-1. **Symbol table:** E 16.4 comment = "INTERRUPT - B 10.5 CONVEYOR 10 - FULL SENS", E 17.0 comment =
-   "INTERRUPT - B 10.4 CONVEYOR 10 - INFEED SENS". **And put these back:** They are missing in the table of 2026-12-07; the new blocks need them:
-
-| Symbol | Address |
-|---|---|
-| INTERRUPT DB | DB 40 |
-| PROCESS INTERRUPT | OB 40 |
-| STOP DELAY | OB 20 |
-| DIS_AIRT | SFC 41 |
-| EN_AIRT | SFC 42 |
-| SRT_DINT | SFC 32 (optional) |
+1. **Symbol table: done** (table of 2026-12-07, last version): I16.0...16.7 + I17.0 commented,
+   INTERRUPT DB (DB40), PROCESS INTERRUPT (OB40), STOP DELAY (OB20), SRT_DINT (SFC32),
+   DIS_AIRT (SFC41), EN_AIRT (SFC42) all present.
 
 2. **Compile:** DB40, OB20, OB40, FC950 v1.4, FC932 v0.15. If SFC 32 / 41 / 42 are not found,
    copy them from Standard Library > System Function Blocks.
