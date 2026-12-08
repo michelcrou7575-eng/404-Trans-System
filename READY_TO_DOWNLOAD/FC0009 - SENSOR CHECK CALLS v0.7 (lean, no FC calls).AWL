@@ -1,0 +1,2924 @@
+FUNCTION "SENSOR CHECK CALLS" : VOID
+TITLE =Sensor Check - Foul Switching Counters (DB3) - LEAN
+//v0.7 2026-12-08: REWRITTEN LEAN. v0.1 (33 calls of FC3) cost ~11 mS of OB1 scan
+//(17 -> 28 mS); v0.6 (58 calls) would cost ~20 mS. Now: no FC call, DB3 opened
+//once, absolute addresses, ONE time stamp per edge (SFC64 TIME_TCK, 1 mS):
+// rising edge  -> start time in Word_buffer (low word of TIME_TCK)
+// ON >= 10 s   -> Memory_Bit_1 = long event (bypass, never counted)
+// falling edge -> ON time = now - start; < 500 mS and no bypass -> Word_Result+1
+//Same DB3 v0.6 layout and meaning (34 LB + 24 proxes, 1 = at target inverted for
+//P15.0 / P15.1 / P12.0 / P12.1, gated B5.2 / B9.7 / B35.3 / B35.4 as before).
+//Clear, total, worst, alarms, worst name + worst bits: every 100 mS (M6.0) only.
+//FC3 no longer called. Needs DB3 v0.6 in the PLC FIRST.
+VERSION : 0.7
+
+
+VAR_TEMP
+  T_NOW : TIME ;	//SFC64 System Time [mS]
+  NOW : INT ;	//Low Word of T_NOW (Wrap-Safe INT Difference)
+  RET : INT ;	
+  IN : BOOL ;	//Sensor State (Gated / Inverted)
+  RUN100 : BOOL ;	//M6.0 Edge = Every 100 mS
+  CNT : INT ;	//Loop Counter
+  IDX : INT ;	//Sensor Number 1...58
+  VAL : INT ;	//Counter Read
+  WORST : INT ;	
+  WORST_IDX : INT ;	
+  LAST : INT ;	//Last Index of This Loop Pass
+  SUM : DINT ;	
+  BITPTR : DWORD ;	
+  ANY_ALARM : BOOL ;	
+END_VAR
+BEGIN
+NETWORK
+TITLE =Time Now (1 mS)
+
+      CALL "TIME_TCK" (
+           RET_VAL                  := #T_NOW);
+      L     #T_NOW; 
+      T     #NOW; // Low Word
+NETWORK
+TITLE =1 ELEV B5.1
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 5.1"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX    0.0; // Changed Since Last Scan?
+      JCN   C01; 
+      A     #IN; 
+      JCN   F01; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW    2; 
+      SET   ; 
+      =     DBX    0.0; 
+      R     DBX    0.2; 
+      JU    X01; 
+F01: CLR   ; // Falling: ON Time
+      =     DBX    0.0; 
+      A     DBX    0.2; // Long Event: Not Counted
+      JC    X01; 
+      L     #NOW; 
+      L     DBW    2; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X01; 
+      L     DBW    4; 
+      L     32767; 
+      <I    ; 
+      JCN   X01; 
+      L     DBW    4; 
+      L     1; 
+      +I    ; 
+      T     DBW    4; 
+      JU    X01; 
+C01: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X01; 
+      L     #NOW; 
+      L     DBW    2; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X01; 
+      SET   ; 
+      S     DBX    0.2; 
+X01: NOP   0; 
+NETWORK
+TITLE =2 ELEV B5.2
+
+      OPN   "DB SENSOR CHECK"; 
+      AN "K 42.6"; 
+      A "B 5.2"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX    6.0; // Changed Since Last Scan?
+      JCN   C02; 
+      A     #IN; 
+      JCN   F02; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW    8; 
+      SET   ; 
+      =     DBX    6.0; 
+      R     DBX    6.2; 
+      JU    X02; 
+F02: CLR   ; // Falling: ON Time
+      =     DBX    6.0; 
+      A     DBX    6.2; // Long Event: Not Counted
+      JC    X02; 
+      L     #NOW; 
+      L     DBW    8; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X02; 
+      L     DBW   10; 
+      L     32767; 
+      <I    ; 
+      JCN   X02; 
+      L     DBW   10; 
+      L     1; 
+      +I    ; 
+      T     DBW   10; 
+      JU    X02; 
+C02: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X02; 
+      L     #NOW; 
+      L     DBW    8; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X02; 
+      SET   ; 
+      S     DBX    6.2; 
+X02: NOP   0; 
+NETWORK
+TITLE =3 LB1 B5.4
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 5.4"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   12.0; // Changed Since Last Scan?
+      JCN   C03; 
+      A     #IN; 
+      JCN   F03; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   14; 
+      SET   ; 
+      =     DBX   12.0; 
+      R     DBX   12.2; 
+      JU    X03; 
+F03: CLR   ; // Falling: ON Time
+      =     DBX   12.0; 
+      A     DBX   12.2; // Long Event: Not Counted
+      JC    X03; 
+      L     #NOW; 
+      L     DBW   14; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X03; 
+      L     DBW   16; 
+      L     32767; 
+      <I    ; 
+      JCN   X03; 
+      L     DBW   16; 
+      L     1; 
+      +I    ; 
+      T     DBW   16; 
+      JU    X03; 
+C03: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X03; 
+      L     #NOW; 
+      L     DBW   14; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X03; 
+      SET   ; 
+      S     DBX   12.2; 
+X03: NOP   0; 
+NETWORK
+TITLE =4 LB2 B5.5
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 5.5"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   18.0; // Changed Since Last Scan?
+      JCN   C04; 
+      A     #IN; 
+      JCN   F04; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   20; 
+      SET   ; 
+      =     DBX   18.0; 
+      R     DBX   18.2; 
+      JU    X04; 
+F04: CLR   ; // Falling: ON Time
+      =     DBX   18.0; 
+      A     DBX   18.2; // Long Event: Not Counted
+      JC    X04; 
+      L     #NOW; 
+      L     DBW   20; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X04; 
+      L     DBW   22; 
+      L     32767; 
+      <I    ; 
+      JCN   X04; 
+      L     DBW   22; 
+      L     1; 
+      +I    ; 
+      T     DBW   22; 
+      JU    X04; 
+C04: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X04; 
+      L     #NOW; 
+      L     DBW   20; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X04; 
+      SET   ; 
+      S     DBX   18.2; 
+X04: NOP   0; 
+NETWORK
+TITLE =5 LB3 B6.0
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 6.0"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   24.0; // Changed Since Last Scan?
+      JCN   C05; 
+      A     #IN; 
+      JCN   F05; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   26; 
+      SET   ; 
+      =     DBX   24.0; 
+      R     DBX   24.2; 
+      JU    X05; 
+F05: CLR   ; // Falling: ON Time
+      =     DBX   24.0; 
+      A     DBX   24.2; // Long Event: Not Counted
+      JC    X05; 
+      L     #NOW; 
+      L     DBW   26; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X05; 
+      L     DBW   28; 
+      L     32767; 
+      <I    ; 
+      JCN   X05; 
+      L     DBW   28; 
+      L     1; 
+      +I    ; 
+      T     DBW   28; 
+      JU    X05; 
+C05: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X05; 
+      L     #NOW; 
+      L     DBW   26; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X05; 
+      SET   ; 
+      S     DBX   24.2; 
+X05: NOP   0; 
+NETWORK
+TITLE =6 LB4 B6.1
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 6.1"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   30.0; // Changed Since Last Scan?
+      JCN   C06; 
+      A     #IN; 
+      JCN   F06; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   32; 
+      SET   ; 
+      =     DBX   30.0; 
+      R     DBX   30.2; 
+      JU    X06; 
+F06: CLR   ; // Falling: ON Time
+      =     DBX   30.0; 
+      A     DBX   30.2; // Long Event: Not Counted
+      JC    X06; 
+      L     #NOW; 
+      L     DBW   32; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X06; 
+      L     DBW   34; 
+      L     32767; 
+      <I    ; 
+      JCN   X06; 
+      L     DBW   34; 
+      L     1; 
+      +I    ; 
+      T     DBW   34; 
+      JU    X06; 
+C06: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X06; 
+      L     #NOW; 
+      L     DBW   32; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X06; 
+      SET   ; 
+      S     DBX   30.2; 
+X06: NOP   0; 
+NETWORK
+TITLE =7 LB5 B6.2
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 6.2"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   36.0; // Changed Since Last Scan?
+      JCN   C07; 
+      A     #IN; 
+      JCN   F07; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   38; 
+      SET   ; 
+      =     DBX   36.0; 
+      R     DBX   36.2; 
+      JU    X07; 
+F07: CLR   ; // Falling: ON Time
+      =     DBX   36.0; 
+      A     DBX   36.2; // Long Event: Not Counted
+      JC    X07; 
+      L     #NOW; 
+      L     DBW   38; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X07; 
+      L     DBW   40; 
+      L     32767; 
+      <I    ; 
+      JCN   X07; 
+      L     DBW   40; 
+      L     1; 
+      +I    ; 
+      T     DBW   40; 
+      JU    X07; 
+C07: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X07; 
+      L     #NOW; 
+      L     DBW   38; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X07; 
+      SET   ; 
+      S     DBX   36.2; 
+X07: NOP   0; 
+NETWORK
+TITLE =8 LB6 B6.4
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 6.4"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   42.0; // Changed Since Last Scan?
+      JCN   C08; 
+      A     #IN; 
+      JCN   F08; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   44; 
+      SET   ; 
+      =     DBX   42.0; 
+      R     DBX   42.2; 
+      JU    X08; 
+F08: CLR   ; // Falling: ON Time
+      =     DBX   42.0; 
+      A     DBX   42.2; // Long Event: Not Counted
+      JC    X08; 
+      L     #NOW; 
+      L     DBW   44; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X08; 
+      L     DBW   46; 
+      L     32767; 
+      <I    ; 
+      JCN   X08; 
+      L     DBW   46; 
+      L     1; 
+      +I    ; 
+      T     DBW   46; 
+      JU    X08; 
+C08: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X08; 
+      L     #NOW; 
+      L     DBW   44; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X08; 
+      SET   ; 
+      S     DBX   42.2; 
+X08: NOP   0; 
+NETWORK
+TITLE =9 LB7 B6.7
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 6.7"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   48.0; // Changed Since Last Scan?
+      JCN   C09; 
+      A     #IN; 
+      JCN   F09; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   50; 
+      SET   ; 
+      =     DBX   48.0; 
+      R     DBX   48.2; 
+      JU    X09; 
+F09: CLR   ; // Falling: ON Time
+      =     DBX   48.0; 
+      A     DBX   48.2; // Long Event: Not Counted
+      JC    X09; 
+      L     #NOW; 
+      L     DBW   50; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X09; 
+      L     DBW   52; 
+      L     32767; 
+      <I    ; 
+      JCN   X09; 
+      L     DBW   52; 
+      L     1; 
+      +I    ; 
+      T     DBW   52; 
+      JU    X09; 
+C09: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X09; 
+      L     #NOW; 
+      L     DBW   50; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X09; 
+      SET   ; 
+      S     DBX   48.2; 
+X09: NOP   0; 
+NETWORK
+TITLE =10 LB8 B7.0
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 7.0"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   54.0; // Changed Since Last Scan?
+      JCN   C10; 
+      A     #IN; 
+      JCN   F10; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   56; 
+      SET   ; 
+      =     DBX   54.0; 
+      R     DBX   54.2; 
+      JU    X10; 
+F10: CLR   ; // Falling: ON Time
+      =     DBX   54.0; 
+      A     DBX   54.2; // Long Event: Not Counted
+      JC    X10; 
+      L     #NOW; 
+      L     DBW   56; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X10; 
+      L     DBW   58; 
+      L     32767; 
+      <I    ; 
+      JCN   X10; 
+      L     DBW   58; 
+      L     1; 
+      +I    ; 
+      T     DBW   58; 
+      JU    X10; 
+C10: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X10; 
+      L     #NOW; 
+      L     DBW   56; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X10; 
+      SET   ; 
+      S     DBX   54.2; 
+X10: NOP   0; 
+NETWORK
+TITLE =11 LB9 B7.1
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 7.1"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   60.0; // Changed Since Last Scan?
+      JCN   C11; 
+      A     #IN; 
+      JCN   F11; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   62; 
+      SET   ; 
+      =     DBX   60.0; 
+      R     DBX   60.2; 
+      JU    X11; 
+F11: CLR   ; // Falling: ON Time
+      =     DBX   60.0; 
+      A     DBX   60.2; // Long Event: Not Counted
+      JC    X11; 
+      L     #NOW; 
+      L     DBW   62; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X11; 
+      L     DBW   64; 
+      L     32767; 
+      <I    ; 
+      JCN   X11; 
+      L     DBW   64; 
+      L     1; 
+      +I    ; 
+      T     DBW   64; 
+      JU    X11; 
+C11: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X11; 
+      L     #NOW; 
+      L     DBW   62; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X11; 
+      SET   ; 
+      S     DBX   60.2; 
+X11: NOP   0; 
+NETWORK
+TITLE =12 LB10 B7.2
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 7.2"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   66.0; // Changed Since Last Scan?
+      JCN   C12; 
+      A     #IN; 
+      JCN   F12; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   68; 
+      SET   ; 
+      =     DBX   66.0; 
+      R     DBX   66.2; 
+      JU    X12; 
+F12: CLR   ; // Falling: ON Time
+      =     DBX   66.0; 
+      A     DBX   66.2; // Long Event: Not Counted
+      JC    X12; 
+      L     #NOW; 
+      L     DBW   68; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X12; 
+      L     DBW   70; 
+      L     32767; 
+      <I    ; 
+      JCN   X12; 
+      L     DBW   70; 
+      L     1; 
+      +I    ; 
+      T     DBW   70; 
+      JU    X12; 
+C12: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X12; 
+      L     #NOW; 
+      L     DBW   68; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X12; 
+      SET   ; 
+      S     DBX   66.2; 
+X12: NOP   0; 
+NETWORK
+TITLE =13 LB11 B7.3
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 7.3"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   72.0; // Changed Since Last Scan?
+      JCN   C13; 
+      A     #IN; 
+      JCN   F13; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   74; 
+      SET   ; 
+      =     DBX   72.0; 
+      R     DBX   72.2; 
+      JU    X13; 
+F13: CLR   ; // Falling: ON Time
+      =     DBX   72.0; 
+      A     DBX   72.2; // Long Event: Not Counted
+      JC    X13; 
+      L     #NOW; 
+      L     DBW   74; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X13; 
+      L     DBW   76; 
+      L     32767; 
+      <I    ; 
+      JCN   X13; 
+      L     DBW   76; 
+      L     1; 
+      +I    ; 
+      T     DBW   76; 
+      JU    X13; 
+C13: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X13; 
+      L     #NOW; 
+      L     DBW   74; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X13; 
+      SET   ; 
+      S     DBX   72.2; 
+X13: NOP   0; 
+NETWORK
+TITLE =14 LB12 B7.4
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 7.4"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   78.0; // Changed Since Last Scan?
+      JCN   C14; 
+      A     #IN; 
+      JCN   F14; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   80; 
+      SET   ; 
+      =     DBX   78.0; 
+      R     DBX   78.2; 
+      JU    X14; 
+F14: CLR   ; // Falling: ON Time
+      =     DBX   78.0; 
+      A     DBX   78.2; // Long Event: Not Counted
+      JC    X14; 
+      L     #NOW; 
+      L     DBW   80; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X14; 
+      L     DBW   82; 
+      L     32767; 
+      <I    ; 
+      JCN   X14; 
+      L     DBW   82; 
+      L     1; 
+      +I    ; 
+      T     DBW   82; 
+      JU    X14; 
+C14: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X14; 
+      L     #NOW; 
+      L     DBW   80; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X14; 
+      SET   ; 
+      S     DBX   78.2; 
+X14: NOP   0; 
+NETWORK
+TITLE =15 LB13 B8.2
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 8.2"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   84.0; // Changed Since Last Scan?
+      JCN   C15; 
+      A     #IN; 
+      JCN   F15; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   86; 
+      SET   ; 
+      =     DBX   84.0; 
+      R     DBX   84.2; 
+      JU    X15; 
+F15: CLR   ; // Falling: ON Time
+      =     DBX   84.0; 
+      A     DBX   84.2; // Long Event: Not Counted
+      JC    X15; 
+      L     #NOW; 
+      L     DBW   86; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X15; 
+      L     DBW   88; 
+      L     32767; 
+      <I    ; 
+      JCN   X15; 
+      L     DBW   88; 
+      L     1; 
+      +I    ; 
+      T     DBW   88; 
+      JU    X15; 
+C15: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X15; 
+      L     #NOW; 
+      L     DBW   86; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X15; 
+      SET   ; 
+      S     DBX   84.2; 
+X15: NOP   0; 
+NETWORK
+TITLE =16 LB14 B9.6
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 9.6"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   90.0; // Changed Since Last Scan?
+      JCN   C16; 
+      A     #IN; 
+      JCN   F16; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   92; 
+      SET   ; 
+      =     DBX   90.0; 
+      R     DBX   90.2; 
+      JU    X16; 
+F16: CLR   ; // Falling: ON Time
+      =     DBX   90.0; 
+      A     DBX   90.2; // Long Event: Not Counted
+      JC    X16; 
+      L     #NOW; 
+      L     DBW   92; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X16; 
+      L     DBW   94; 
+      L     32767; 
+      <I    ; 
+      JCN   X16; 
+      L     DBW   94; 
+      L     1; 
+      +I    ; 
+      T     DBW   94; 
+      JU    X16; 
+C16: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X16; 
+      L     #NOW; 
+      L     DBW   92; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X16; 
+      SET   ; 
+      S     DBX   90.2; 
+X16: NOP   0; 
+NETWORK
+TITLE =17 LB15 B9.7
+
+      OPN   "DB SENSOR CHECK"; 
+      AN "K 47.7"; 
+      A "B 9.7"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX   96.0; // Changed Since Last Scan?
+      JCN   C17; 
+      A     #IN; 
+      JCN   F17; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW   98; 
+      SET   ; 
+      =     DBX   96.0; 
+      R     DBX   96.2; 
+      JU    X17; 
+F17: CLR   ; // Falling: ON Time
+      =     DBX   96.0; 
+      A     DBX   96.2; // Long Event: Not Counted
+      JC    X17; 
+      L     #NOW; 
+      L     DBW   98; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X17; 
+      L     DBW  100; 
+      L     32767; 
+      <I    ; 
+      JCN   X17; 
+      L     DBW  100; 
+      L     1; 
+      +I    ; 
+      T     DBW  100; 
+      JU    X17; 
+C17: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X17; 
+      L     #NOW; 
+      L     DBW   98; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X17; 
+      SET   ; 
+      S     DBX   96.2; 
+X17: NOP   0; 
+NETWORK
+TITLE =18 LB16 B10.3
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 10.3"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  102.0; // Changed Since Last Scan?
+      JCN   C18; 
+      A     #IN; 
+      JCN   F18; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  104; 
+      SET   ; 
+      =     DBX  102.0; 
+      R     DBX  102.2; 
+      JU    X18; 
+F18: CLR   ; // Falling: ON Time
+      =     DBX  102.0; 
+      A     DBX  102.2; // Long Event: Not Counted
+      JC    X18; 
+      L     #NOW; 
+      L     DBW  104; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X18; 
+      L     DBW  106; 
+      L     32767; 
+      <I    ; 
+      JCN   X18; 
+      L     DBW  106; 
+      L     1; 
+      +I    ; 
+      T     DBW  106; 
+      JU    X18; 
+C18: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X18; 
+      L     #NOW; 
+      L     DBW  104; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X18; 
+      SET   ; 
+      S     DBX  102.2; 
+X18: NOP   0; 
+NETWORK
+TITLE =19 LB17 B10.4
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 10.4"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  108.0; // Changed Since Last Scan?
+      JCN   C19; 
+      A     #IN; 
+      JCN   F19; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  110; 
+      SET   ; 
+      =     DBX  108.0; 
+      R     DBX  108.2; 
+      JU    X19; 
+F19: CLR   ; // Falling: ON Time
+      =     DBX  108.0; 
+      A     DBX  108.2; // Long Event: Not Counted
+      JC    X19; 
+      L     #NOW; 
+      L     DBW  110; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X19; 
+      L     DBW  112; 
+      L     32767; 
+      <I    ; 
+      JCN   X19; 
+      L     DBW  112; 
+      L     1; 
+      +I    ; 
+      T     DBW  112; 
+      JU    X19; 
+C19: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X19; 
+      L     #NOW; 
+      L     DBW  110; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X19; 
+      SET   ; 
+      S     DBX  108.2; 
+X19: NOP   0; 
+NETWORK
+TITLE =20 LB18 B10.5
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 10.5"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  114.0; // Changed Since Last Scan?
+      JCN   C20; 
+      A     #IN; 
+      JCN   F20; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  116; 
+      SET   ; 
+      =     DBX  114.0; 
+      R     DBX  114.2; 
+      JU    X20; 
+F20: CLR   ; // Falling: ON Time
+      =     DBX  114.0; 
+      A     DBX  114.2; // Long Event: Not Counted
+      JC    X20; 
+      L     #NOW; 
+      L     DBW  116; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X20; 
+      L     DBW  118; 
+      L     32767; 
+      <I    ; 
+      JCN   X20; 
+      L     DBW  118; 
+      L     1; 
+      +I    ; 
+      T     DBW  118; 
+      JU    X20; 
+C20: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X20; 
+      L     #NOW; 
+      L     DBW  116; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X20; 
+      SET   ; 
+      S     DBX  114.2; 
+X20: NOP   0; 
+NETWORK
+TITLE =21 LB19 B10.6
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 10.6"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  120.0; // Changed Since Last Scan?
+      JCN   C21; 
+      A     #IN; 
+      JCN   F21; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  122; 
+      SET   ; 
+      =     DBX  120.0; 
+      R     DBX  120.2; 
+      JU    X21; 
+F21: CLR   ; // Falling: ON Time
+      =     DBX  120.0; 
+      A     DBX  120.2; // Long Event: Not Counted
+      JC    X21; 
+      L     #NOW; 
+      L     DBW  122; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X21; 
+      L     DBW  124; 
+      L     32767; 
+      <I    ; 
+      JCN   X21; 
+      L     DBW  124; 
+      L     1; 
+      +I    ; 
+      T     DBW  124; 
+      JU    X21; 
+C21: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X21; 
+      L     #NOW; 
+      L     DBW  122; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X21; 
+      SET   ; 
+      S     DBX  120.2; 
+X21: NOP   0; 
+NETWORK
+TITLE =22 LB20 B10.7
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 10.7"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  126.0; // Changed Since Last Scan?
+      JCN   C22; 
+      A     #IN; 
+      JCN   F22; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  128; 
+      SET   ; 
+      =     DBX  126.0; 
+      R     DBX  126.2; 
+      JU    X22; 
+F22: CLR   ; // Falling: ON Time
+      =     DBX  126.0; 
+      A     DBX  126.2; // Long Event: Not Counted
+      JC    X22; 
+      L     #NOW; 
+      L     DBW  128; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X22; 
+      L     DBW  130; 
+      L     32767; 
+      <I    ; 
+      JCN   X22; 
+      L     DBW  130; 
+      L     1; 
+      +I    ; 
+      T     DBW  130; 
+      JU    X22; 
+C22: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X22; 
+      L     #NOW; 
+      L     DBW  128; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X22; 
+      SET   ; 
+      S     DBX  126.2; 
+X22: NOP   0; 
+NETWORK
+TITLE =23 LB21 B11.0
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 11.0"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  132.0; // Changed Since Last Scan?
+      JCN   C23; 
+      A     #IN; 
+      JCN   F23; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  134; 
+      SET   ; 
+      =     DBX  132.0; 
+      R     DBX  132.2; 
+      JU    X23; 
+F23: CLR   ; // Falling: ON Time
+      =     DBX  132.0; 
+      A     DBX  132.2; // Long Event: Not Counted
+      JC    X23; 
+      L     #NOW; 
+      L     DBW  134; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X23; 
+      L     DBW  136; 
+      L     32767; 
+      <I    ; 
+      JCN   X23; 
+      L     DBW  136; 
+      L     1; 
+      +I    ; 
+      T     DBW  136; 
+      JU    X23; 
+C23: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X23; 
+      L     #NOW; 
+      L     DBW  134; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X23; 
+      SET   ; 
+      S     DBX  132.2; 
+X23: NOP   0; 
+NETWORK
+TITLE =24 LB22 B11.1
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 11.1"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  138.0; // Changed Since Last Scan?
+      JCN   C24; 
+      A     #IN; 
+      JCN   F24; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  140; 
+      SET   ; 
+      =     DBX  138.0; 
+      R     DBX  138.2; 
+      JU    X24; 
+F24: CLR   ; // Falling: ON Time
+      =     DBX  138.0; 
+      A     DBX  138.2; // Long Event: Not Counted
+      JC    X24; 
+      L     #NOW; 
+      L     DBW  140; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X24; 
+      L     DBW  142; 
+      L     32767; 
+      <I    ; 
+      JCN   X24; 
+      L     DBW  142; 
+      L     1; 
+      +I    ; 
+      T     DBW  142; 
+      JU    X24; 
+C24: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X24; 
+      L     #NOW; 
+      L     DBW  140; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X24; 
+      SET   ; 
+      S     DBX  138.2; 
+X24: NOP   0; 
+NETWORK
+TITLE =25 LB24 B12.3
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 12.3"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  144.0; // Changed Since Last Scan?
+      JCN   C25; 
+      A     #IN; 
+      JCN   F25; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  146; 
+      SET   ; 
+      =     DBX  144.0; 
+      R     DBX  144.2; 
+      JU    X25; 
+F25: CLR   ; // Falling: ON Time
+      =     DBX  144.0; 
+      A     DBX  144.2; // Long Event: Not Counted
+      JC    X25; 
+      L     #NOW; 
+      L     DBW  146; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X25; 
+      L     DBW  148; 
+      L     32767; 
+      <I    ; 
+      JCN   X25; 
+      L     DBW  148; 
+      L     1; 
+      +I    ; 
+      T     DBW  148; 
+      JU    X25; 
+C25: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X25; 
+      L     #NOW; 
+      L     DBW  146; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X25; 
+      SET   ; 
+      S     DBX  144.2; 
+X25: NOP   0; 
+NETWORK
+TITLE =26 LB25 B13.0
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 13.0"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  150.0; // Changed Since Last Scan?
+      JCN   C26; 
+      A     #IN; 
+      JCN   F26; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  152; 
+      SET   ; 
+      =     DBX  150.0; 
+      R     DBX  150.2; 
+      JU    X26; 
+F26: CLR   ; // Falling: ON Time
+      =     DBX  150.0; 
+      A     DBX  150.2; // Long Event: Not Counted
+      JC    X26; 
+      L     #NOW; 
+      L     DBW  152; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X26; 
+      L     DBW  154; 
+      L     32767; 
+      <I    ; 
+      JCN   X26; 
+      L     DBW  154; 
+      L     1; 
+      +I    ; 
+      T     DBW  154; 
+      JU    X26; 
+C26: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X26; 
+      L     #NOW; 
+      L     DBW  152; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X26; 
+      SET   ; 
+      S     DBX  150.2; 
+X26: NOP   0; 
+NETWORK
+TITLE =27 LB26 B15.4
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 15.4"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  156.0; // Changed Since Last Scan?
+      JCN   C27; 
+      A     #IN; 
+      JCN   F27; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  158; 
+      SET   ; 
+      =     DBX  156.0; 
+      R     DBX  156.2; 
+      JU    X27; 
+F27: CLR   ; // Falling: ON Time
+      =     DBX  156.0; 
+      A     DBX  156.2; // Long Event: Not Counted
+      JC    X27; 
+      L     #NOW; 
+      L     DBW  158; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X27; 
+      L     DBW  160; 
+      L     32767; 
+      <I    ; 
+      JCN   X27; 
+      L     DBW  160; 
+      L     1; 
+      +I    ; 
+      T     DBW  160; 
+      JU    X27; 
+C27: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X27; 
+      L     #NOW; 
+      L     DBW  158; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X27; 
+      SET   ; 
+      S     DBX  156.2; 
+X27: NOP   0; 
+NETWORK
+TITLE =28 LB27 B15.5
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 15.5"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  162.0; // Changed Since Last Scan?
+      JCN   C28; 
+      A     #IN; 
+      JCN   F28; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  164; 
+      SET   ; 
+      =     DBX  162.0; 
+      R     DBX  162.2; 
+      JU    X28; 
+F28: CLR   ; // Falling: ON Time
+      =     DBX  162.0; 
+      A     DBX  162.2; // Long Event: Not Counted
+      JC    X28; 
+      L     #NOW; 
+      L     DBW  164; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X28; 
+      L     DBW  166; 
+      L     32767; 
+      <I    ; 
+      JCN   X28; 
+      L     DBW  166; 
+      L     1; 
+      +I    ; 
+      T     DBW  166; 
+      JU    X28; 
+C28: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X28; 
+      L     #NOW; 
+      L     DBW  164; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X28; 
+      SET   ; 
+      S     DBX  162.2; 
+X28: NOP   0; 
+NETWORK
+TITLE =29 LB28 B15.6
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 15.6"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  168.0; // Changed Since Last Scan?
+      JCN   C29; 
+      A     #IN; 
+      JCN   F29; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  170; 
+      SET   ; 
+      =     DBX  168.0; 
+      R     DBX  168.2; 
+      JU    X29; 
+F29: CLR   ; // Falling: ON Time
+      =     DBX  168.0; 
+      A     DBX  168.2; // Long Event: Not Counted
+      JC    X29; 
+      L     #NOW; 
+      L     DBW  170; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X29; 
+      L     DBW  172; 
+      L     32767; 
+      <I    ; 
+      JCN   X29; 
+      L     DBW  172; 
+      L     1; 
+      +I    ; 
+      T     DBW  172; 
+      JU    X29; 
+C29: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X29; 
+      L     #NOW; 
+      L     DBW  170; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X29; 
+      SET   ; 
+      S     DBX  168.2; 
+X29: NOP   0; 
+NETWORK
+TITLE =30 LB29 B15.7
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 15.7"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  174.0; // Changed Since Last Scan?
+      JCN   C30; 
+      A     #IN; 
+      JCN   F30; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  176; 
+      SET   ; 
+      =     DBX  174.0; 
+      R     DBX  174.2; 
+      JU    X30; 
+F30: CLR   ; // Falling: ON Time
+      =     DBX  174.0; 
+      A     DBX  174.2; // Long Event: Not Counted
+      JC    X30; 
+      L     #NOW; 
+      L     DBW  176; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X30; 
+      L     DBW  178; 
+      L     32767; 
+      <I    ; 
+      JCN   X30; 
+      L     DBW  178; 
+      L     1; 
+      +I    ; 
+      T     DBW  178; 
+      JU    X30; 
+C30: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X30; 
+      L     #NOW; 
+      L     DBW  176; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X30; 
+      SET   ; 
+      S     DBX  174.2; 
+X30: NOP   0; 
+NETWORK
+TITLE =31 LB30 B35.2
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 35.2"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  180.0; // Changed Since Last Scan?
+      JCN   C31; 
+      A     #IN; 
+      JCN   F31; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  182; 
+      SET   ; 
+      =     DBX  180.0; 
+      R     DBX  180.2; 
+      JU    X31; 
+F31: CLR   ; // Falling: ON Time
+      =     DBX  180.0; 
+      A     DBX  180.2; // Long Event: Not Counted
+      JC    X31; 
+      L     #NOW; 
+      L     DBW  182; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X31; 
+      L     DBW  184; 
+      L     32767; 
+      <I    ; 
+      JCN   X31; 
+      L     DBW  184; 
+      L     1; 
+      +I    ; 
+      T     DBW  184; 
+      JU    X31; 
+C31: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X31; 
+      L     #NOW; 
+      L     DBW  182; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X31; 
+      SET   ; 
+      S     DBX  180.2; 
+X31: NOP   0; 
+NETWORK
+TITLE =32 LB31 B35.3
+
+      OPN   "DB SENSOR CHECK"; 
+      A "K 62.3"; 
+      A "B 35.3"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  186.0; // Changed Since Last Scan?
+      JCN   C32; 
+      A     #IN; 
+      JCN   F32; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  188; 
+      SET   ; 
+      =     DBX  186.0; 
+      R     DBX  186.2; 
+      JU    X32; 
+F32: CLR   ; // Falling: ON Time
+      =     DBX  186.0; 
+      A     DBX  186.2; // Long Event: Not Counted
+      JC    X32; 
+      L     #NOW; 
+      L     DBW  188; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X32; 
+      L     DBW  190; 
+      L     32767; 
+      <I    ; 
+      JCN   X32; 
+      L     DBW  190; 
+      L     1; 
+      +I    ; 
+      T     DBW  190; 
+      JU    X32; 
+C32: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X32; 
+      L     #NOW; 
+      L     DBW  188; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X32; 
+      SET   ; 
+      S     DBX  186.2; 
+X32: NOP   0; 
+NETWORK
+TITLE =33 LB32 B35.4
+
+      OPN   "DB SENSOR CHECK"; 
+      A "K 62.3"; 
+      A "B 35.4"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  192.0; // Changed Since Last Scan?
+      JCN   C33; 
+      A     #IN; 
+      JCN   F33; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  194; 
+      SET   ; 
+      =     DBX  192.0; 
+      R     DBX  192.2; 
+      JU    X33; 
+F33: CLR   ; // Falling: ON Time
+      =     DBX  192.0; 
+      A     DBX  192.2; // Long Event: Not Counted
+      JC    X33; 
+      L     #NOW; 
+      L     DBW  194; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X33; 
+      L     DBW  196; 
+      L     32767; 
+      <I    ; 
+      JCN   X33; 
+      L     DBW  196; 
+      L     1; 
+      +I    ; 
+      T     DBW  196; 
+      JU    X33; 
+C33: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X33; 
+      L     #NOW; 
+      L     DBW  194; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X33; 
+      SET   ; 
+      S     DBX  192.2; 
+X33: NOP   0; 
+NETWORK
+TITLE =34 LB23 B11.2
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "B 11.2"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  198.0; // Changed Since Last Scan?
+      JCN   C34; 
+      A     #IN; 
+      JCN   F34; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  200; 
+      SET   ; 
+      =     DBX  198.0; 
+      R     DBX  198.2; 
+      JU    X34; 
+F34: CLR   ; // Falling: ON Time
+      =     DBX  198.0; 
+      A     DBX  198.2; // Long Event: Not Counted
+      JC    X34; 
+      L     #NOW; 
+      L     DBW  200; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X34; 
+      L     DBW  202; 
+      L     32767; 
+      <I    ; 
+      JCN   X34; 
+      L     DBW  202; 
+      L     1; 
+      +I    ; 
+      T     DBW  202; 
+      JU    X34; 
+C34: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X34; 
+      L     #NOW; 
+      L     DBW  200; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X34; 
+      SET   ; 
+      S     DBX  198.2; 
+X34: NOP   0; 
+NETWORK
+TITLE =35 PROX1 P4.0
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 4.0"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  220.0; // Changed Since Last Scan?
+      JCN   C35; 
+      A     #IN; 
+      JCN   F35; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  222; 
+      SET   ; 
+      =     DBX  220.0; 
+      R     DBX  220.2; 
+      JU    X35; 
+F35: CLR   ; // Falling: ON Time
+      =     DBX  220.0; 
+      A     DBX  220.2; // Long Event: Not Counted
+      JC    X35; 
+      L     #NOW; 
+      L     DBW  222; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X35; 
+      L     DBW  224; 
+      L     32767; 
+      <I    ; 
+      JCN   X35; 
+      L     DBW  224; 
+      L     1; 
+      +I    ; 
+      T     DBW  224; 
+      JU    X35; 
+C35: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X35; 
+      L     #NOW; 
+      L     DBW  222; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X35; 
+      SET   ; 
+      S     DBX  220.2; 
+X35: NOP   0; 
+NETWORK
+TITLE =36 PROX2 P4.1
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 4.1"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  226.0; // Changed Since Last Scan?
+      JCN   C36; 
+      A     #IN; 
+      JCN   F36; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  228; 
+      SET   ; 
+      =     DBX  226.0; 
+      R     DBX  226.2; 
+      JU    X36; 
+F36: CLR   ; // Falling: ON Time
+      =     DBX  226.0; 
+      A     DBX  226.2; // Long Event: Not Counted
+      JC    X36; 
+      L     #NOW; 
+      L     DBW  228; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X36; 
+      L     DBW  230; 
+      L     32767; 
+      <I    ; 
+      JCN   X36; 
+      L     DBW  230; 
+      L     1; 
+      +I    ; 
+      T     DBW  230; 
+      JU    X36; 
+C36: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X36; 
+      L     #NOW; 
+      L     DBW  228; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X36; 
+      SET   ; 
+      S     DBX  226.2; 
+X36: NOP   0; 
+NETWORK
+TITLE =37 PROX3 P4.2
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 4.2"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  232.0; // Changed Since Last Scan?
+      JCN   C37; 
+      A     #IN; 
+      JCN   F37; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  234; 
+      SET   ; 
+      =     DBX  232.0; 
+      R     DBX  232.2; 
+      JU    X37; 
+F37: CLR   ; // Falling: ON Time
+      =     DBX  232.0; 
+      A     DBX  232.2; // Long Event: Not Counted
+      JC    X37; 
+      L     #NOW; 
+      L     DBW  234; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X37; 
+      L     DBW  236; 
+      L     32767; 
+      <I    ; 
+      JCN   X37; 
+      L     DBW  236; 
+      L     1; 
+      +I    ; 
+      T     DBW  236; 
+      JU    X37; 
+C37: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X37; 
+      L     #NOW; 
+      L     DBW  234; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X37; 
+      SET   ; 
+      S     DBX  232.2; 
+X37: NOP   0; 
+NETWORK
+TITLE =38 PROX4 P4.3
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 4.3"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  238.0; // Changed Since Last Scan?
+      JCN   C38; 
+      A     #IN; 
+      JCN   F38; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  240; 
+      SET   ; 
+      =     DBX  238.0; 
+      R     DBX  238.2; 
+      JU    X38; 
+F38: CLR   ; // Falling: ON Time
+      =     DBX  238.0; 
+      A     DBX  238.2; // Long Event: Not Counted
+      JC    X38; 
+      L     #NOW; 
+      L     DBW  240; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X38; 
+      L     DBW  242; 
+      L     32767; 
+      <I    ; 
+      JCN   X38; 
+      L     DBW  242; 
+      L     1; 
+      +I    ; 
+      T     DBW  242; 
+      JU    X38; 
+C38: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X38; 
+      L     #NOW; 
+      L     DBW  240; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X38; 
+      SET   ; 
+      S     DBX  238.2; 
+X38: NOP   0; 
+NETWORK
+TITLE =39 PROX5 P4.4
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 4.4"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  244.0; // Changed Since Last Scan?
+      JCN   C39; 
+      A     #IN; 
+      JCN   F39; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  246; 
+      SET   ; 
+      =     DBX  244.0; 
+      R     DBX  244.2; 
+      JU    X39; 
+F39: CLR   ; // Falling: ON Time
+      =     DBX  244.0; 
+      A     DBX  244.2; // Long Event: Not Counted
+      JC    X39; 
+      L     #NOW; 
+      L     DBW  246; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X39; 
+      L     DBW  248; 
+      L     32767; 
+      <I    ; 
+      JCN   X39; 
+      L     DBW  248; 
+      L     1; 
+      +I    ; 
+      T     DBW  248; 
+      JU    X39; 
+C39: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X39; 
+      L     #NOW; 
+      L     DBW  246; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X39; 
+      SET   ; 
+      S     DBX  244.2; 
+X39: NOP   0; 
+NETWORK
+TITLE =40 PROX6 P4.5
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 4.5"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  250.0; // Changed Since Last Scan?
+      JCN   C40; 
+      A     #IN; 
+      JCN   F40; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  252; 
+      SET   ; 
+      =     DBX  250.0; 
+      R     DBX  250.2; 
+      JU    X40; 
+F40: CLR   ; // Falling: ON Time
+      =     DBX  250.0; 
+      A     DBX  250.2; // Long Event: Not Counted
+      JC    X40; 
+      L     #NOW; 
+      L     DBW  252; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X40; 
+      L     DBW  254; 
+      L     32767; 
+      <I    ; 
+      JCN   X40; 
+      L     DBW  254; 
+      L     1; 
+      +I    ; 
+      T     DBW  254; 
+      JU    X40; 
+C40: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X40; 
+      L     #NOW; 
+      L     DBW  252; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X40; 
+      SET   ; 
+      S     DBX  250.2; 
+X40: NOP   0; 
+NETWORK
+TITLE =41 PROX7 P8.0
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 8.0"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  256.0; // Changed Since Last Scan?
+      JCN   C41; 
+      A     #IN; 
+      JCN   F41; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  258; 
+      SET   ; 
+      =     DBX  256.0; 
+      R     DBX  256.2; 
+      JU    X41; 
+F41: CLR   ; // Falling: ON Time
+      =     DBX  256.0; 
+      A     DBX  256.2; // Long Event: Not Counted
+      JC    X41; 
+      L     #NOW; 
+      L     DBW  258; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X41; 
+      L     DBW  260; 
+      L     32767; 
+      <I    ; 
+      JCN   X41; 
+      L     DBW  260; 
+      L     1; 
+      +I    ; 
+      T     DBW  260; 
+      JU    X41; 
+C41: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X41; 
+      L     #NOW; 
+      L     DBW  258; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X41; 
+      SET   ; 
+      S     DBX  256.2; 
+X41: NOP   0; 
+NETWORK
+TITLE =42 PROX8 P8.1
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 8.1"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  262.0; // Changed Since Last Scan?
+      JCN   C42; 
+      A     #IN; 
+      JCN   F42; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  264; 
+      SET   ; 
+      =     DBX  262.0; 
+      R     DBX  262.2; 
+      JU    X42; 
+F42: CLR   ; // Falling: ON Time
+      =     DBX  262.0; 
+      A     DBX  262.2; // Long Event: Not Counted
+      JC    X42; 
+      L     #NOW; 
+      L     DBW  264; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X42; 
+      L     DBW  266; 
+      L     32767; 
+      <I    ; 
+      JCN   X42; 
+      L     DBW  266; 
+      L     1; 
+      +I    ; 
+      T     DBW  266; 
+      JU    X42; 
+C42: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X42; 
+      L     #NOW; 
+      L     DBW  264; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X42; 
+      SET   ; 
+      S     DBX  262.2; 
+X42: NOP   0; 
+NETWORK
+TITLE =43 PROX9 P8.5
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 8.5"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  268.0; // Changed Since Last Scan?
+      JCN   C43; 
+      A     #IN; 
+      JCN   F43; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  270; 
+      SET   ; 
+      =     DBX  268.0; 
+      R     DBX  268.2; 
+      JU    X43; 
+F43: CLR   ; // Falling: ON Time
+      =     DBX  268.0; 
+      A     DBX  268.2; // Long Event: Not Counted
+      JC    X43; 
+      L     #NOW; 
+      L     DBW  270; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X43; 
+      L     DBW  272; 
+      L     32767; 
+      <I    ; 
+      JCN   X43; 
+      L     DBW  272; 
+      L     1; 
+      +I    ; 
+      T     DBW  272; 
+      JU    X43; 
+C43: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X43; 
+      L     #NOW; 
+      L     DBW  270; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X43; 
+      SET   ; 
+      S     DBX  268.2; 
+X43: NOP   0; 
+NETWORK
+TITLE =44 PROX10 P8.6
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 8.6"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  274.0; // Changed Since Last Scan?
+      JCN   C44; 
+      A     #IN; 
+      JCN   F44; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  276; 
+      SET   ; 
+      =     DBX  274.0; 
+      R     DBX  274.2; 
+      JU    X44; 
+F44: CLR   ; // Falling: ON Time
+      =     DBX  274.0; 
+      A     DBX  274.2; // Long Event: Not Counted
+      JC    X44; 
+      L     #NOW; 
+      L     DBW  276; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X44; 
+      L     DBW  278; 
+      L     32767; 
+      <I    ; 
+      JCN   X44; 
+      L     DBW  278; 
+      L     1; 
+      +I    ; 
+      T     DBW  278; 
+      JU    X44; 
+C44: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X44; 
+      L     #NOW; 
+      L     DBW  276; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X44; 
+      SET   ; 
+      S     DBX  274.2; 
+X44: NOP   0; 
+NETWORK
+TITLE =45 PROX11 P9.2
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 9.2"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  280.0; // Changed Since Last Scan?
+      JCN   C45; 
+      A     #IN; 
+      JCN   F45; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  282; 
+      SET   ; 
+      =     DBX  280.0; 
+      R     DBX  280.2; 
+      JU    X45; 
+F45: CLR   ; // Falling: ON Time
+      =     DBX  280.0; 
+      A     DBX  280.2; // Long Event: Not Counted
+      JC    X45; 
+      L     #NOW; 
+      L     DBW  282; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X45; 
+      L     DBW  284; 
+      L     32767; 
+      <I    ; 
+      JCN   X45; 
+      L     DBW  284; 
+      L     1; 
+      +I    ; 
+      T     DBW  284; 
+      JU    X45; 
+C45: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X45; 
+      L     #NOW; 
+      L     DBW  282; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X45; 
+      SET   ; 
+      S     DBX  280.2; 
+X45: NOP   0; 
+NETWORK
+TITLE =46 PROX12 P9.3
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 9.3"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  286.0; // Changed Since Last Scan?
+      JCN   C46; 
+      A     #IN; 
+      JCN   F46; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  288; 
+      SET   ; 
+      =     DBX  286.0; 
+      R     DBX  286.2; 
+      JU    X46; 
+F46: CLR   ; // Falling: ON Time
+      =     DBX  286.0; 
+      A     DBX  286.2; // Long Event: Not Counted
+      JC    X46; 
+      L     #NOW; 
+      L     DBW  288; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X46; 
+      L     DBW  290; 
+      L     32767; 
+      <I    ; 
+      JCN   X46; 
+      L     DBW  290; 
+      L     1; 
+      +I    ; 
+      T     DBW  290; 
+      JU    X46; 
+C46: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X46; 
+      L     #NOW; 
+      L     DBW  288; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X46; 
+      SET   ; 
+      S     DBX  286.2; 
+X46: NOP   0; 
+NETWORK
+TITLE =47 PROX13 P10.0
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 10.0"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  292.0; // Changed Since Last Scan?
+      JCN   C47; 
+      A     #IN; 
+      JCN   F47; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  294; 
+      SET   ; 
+      =     DBX  292.0; 
+      R     DBX  292.2; 
+      JU    X47; 
+F47: CLR   ; // Falling: ON Time
+      =     DBX  292.0; 
+      A     DBX  292.2; // Long Event: Not Counted
+      JC    X47; 
+      L     #NOW; 
+      L     DBW  294; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X47; 
+      L     DBW  296; 
+      L     32767; 
+      <I    ; 
+      JCN   X47; 
+      L     DBW  296; 
+      L     1; 
+      +I    ; 
+      T     DBW  296; 
+      JU    X47; 
+C47: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X47; 
+      L     #NOW; 
+      L     DBW  294; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X47; 
+      SET   ; 
+      S     DBX  292.2; 
+X47: NOP   0; 
+NETWORK
+TITLE =48 PROX14 P10.1
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 10.1"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  298.0; // Changed Since Last Scan?
+      JCN   C48; 
+      A     #IN; 
+      JCN   F48; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  300; 
+      SET   ; 
+      =     DBX  298.0; 
+      R     DBX  298.2; 
+      JU    X48; 
+F48: CLR   ; // Falling: ON Time
+      =     DBX  298.0; 
+      A     DBX  298.2; // Long Event: Not Counted
+      JC    X48; 
+      L     #NOW; 
+      L     DBW  300; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X48; 
+      L     DBW  302; 
+      L     32767; 
+      <I    ; 
+      JCN   X48; 
+      L     DBW  302; 
+      L     1; 
+      +I    ; 
+      T     DBW  302; 
+      JU    X48; 
+C48: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X48; 
+      L     #NOW; 
+      L     DBW  300; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X48; 
+      SET   ; 
+      S     DBX  298.2; 
+X48: NOP   0; 
+NETWORK
+TITLE =49 PROX15 P15.0
+
+      OPN   "DB SENSOR CHECK"; 
+      AN    "P 15.0"; // 1 = at Target -> Inverted
+      =     #IN; 
+      A     #IN; 
+      X     DBX  304.0; // Changed Since Last Scan?
+      JCN   C49; 
+      A     #IN; 
+      JCN   F49; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  306; 
+      SET   ; 
+      =     DBX  304.0; 
+      R     DBX  304.2; 
+      JU    X49; 
+F49: CLR   ; // Falling: ON Time
+      =     DBX  304.0; 
+      A     DBX  304.2; // Long Event: Not Counted
+      JC    X49; 
+      L     #NOW; 
+      L     DBW  306; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X49; 
+      L     DBW  308; 
+      L     32767; 
+      <I    ; 
+      JCN   X49; 
+      L     DBW  308; 
+      L     1; 
+      +I    ; 
+      T     DBW  308; 
+      JU    X49; 
+C49: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X49; 
+      L     #NOW; 
+      L     DBW  306; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X49; 
+      SET   ; 
+      S     DBX  304.2; 
+X49: NOP   0; 
+NETWORK
+TITLE =50 PROX16 P15.1
+
+      OPN   "DB SENSOR CHECK"; 
+      AN    "P 15.1"; // 1 = at Target -> Inverted
+      =     #IN; 
+      A     #IN; 
+      X     DBX  310.0; // Changed Since Last Scan?
+      JCN   C50; 
+      A     #IN; 
+      JCN   F50; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  312; 
+      SET   ; 
+      =     DBX  310.0; 
+      R     DBX  310.2; 
+      JU    X50; 
+F50: CLR   ; // Falling: ON Time
+      =     DBX  310.0; 
+      A     DBX  310.2; // Long Event: Not Counted
+      JC    X50; 
+      L     #NOW; 
+      L     DBW  312; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X50; 
+      L     DBW  314; 
+      L     32767; 
+      <I    ; 
+      JCN   X50; 
+      L     DBW  314; 
+      L     1; 
+      +I    ; 
+      T     DBW  314; 
+      JU    X50; 
+C50: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X50; 
+      L     #NOW; 
+      L     DBW  312; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X50; 
+      SET   ; 
+      S     DBX  310.2; 
+X50: NOP   0; 
+NETWORK
+TITLE =51 PROX17 P13.2
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 13.2"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  316.0; // Changed Since Last Scan?
+      JCN   C51; 
+      A     #IN; 
+      JCN   F51; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  318; 
+      SET   ; 
+      =     DBX  316.0; 
+      R     DBX  316.2; 
+      JU    X51; 
+F51: CLR   ; // Falling: ON Time
+      =     DBX  316.0; 
+      A     DBX  316.2; // Long Event: Not Counted
+      JC    X51; 
+      L     #NOW; 
+      L     DBW  318; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X51; 
+      L     DBW  320; 
+      L     32767; 
+      <I    ; 
+      JCN   X51; 
+      L     DBW  320; 
+      L     1; 
+      +I    ; 
+      T     DBW  320; 
+      JU    X51; 
+C51: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X51; 
+      L     #NOW; 
+      L     DBW  318; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X51; 
+      SET   ; 
+      S     DBX  316.2; 
+X51: NOP   0; 
+NETWORK
+TITLE =52 PROX18 P13.1
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 13.1"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  322.0; // Changed Since Last Scan?
+      JCN   C52; 
+      A     #IN; 
+      JCN   F52; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  324; 
+      SET   ; 
+      =     DBX  322.0; 
+      R     DBX  322.2; 
+      JU    X52; 
+F52: CLR   ; // Falling: ON Time
+      =     DBX  322.0; 
+      A     DBX  322.2; // Long Event: Not Counted
+      JC    X52; 
+      L     #NOW; 
+      L     DBW  324; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X52; 
+      L     DBW  326; 
+      L     32767; 
+      <I    ; 
+      JCN   X52; 
+      L     DBW  326; 
+      L     1; 
+      +I    ; 
+      T     DBW  326; 
+      JU    X52; 
+C52: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X52; 
+      L     #NOW; 
+      L     DBW  324; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X52; 
+      SET   ; 
+      S     DBX  322.2; 
+X52: NOP   0; 
+NETWORK
+TITLE =53 PROX19 P11.4
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 11.4"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  328.0; // Changed Since Last Scan?
+      JCN   C53; 
+      A     #IN; 
+      JCN   F53; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  330; 
+      SET   ; 
+      =     DBX  328.0; 
+      R     DBX  328.2; 
+      JU    X53; 
+F53: CLR   ; // Falling: ON Time
+      =     DBX  328.0; 
+      A     DBX  328.2; // Long Event: Not Counted
+      JC    X53; 
+      L     #NOW; 
+      L     DBW  330; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X53; 
+      L     DBW  332; 
+      L     32767; 
+      <I    ; 
+      JCN   X53; 
+      L     DBW  332; 
+      L     1; 
+      +I    ; 
+      T     DBW  332; 
+      JU    X53; 
+C53: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X53; 
+      L     #NOW; 
+      L     DBW  330; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X53; 
+      SET   ; 
+      S     DBX  328.2; 
+X53: NOP   0; 
+NETWORK
+TITLE =54 PROX20 P11.5
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 11.5"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  334.0; // Changed Since Last Scan?
+      JCN   C54; 
+      A     #IN; 
+      JCN   F54; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  336; 
+      SET   ; 
+      =     DBX  334.0; 
+      R     DBX  334.2; 
+      JU    X54; 
+F54: CLR   ; // Falling: ON Time
+      =     DBX  334.0; 
+      A     DBX  334.2; // Long Event: Not Counted
+      JC    X54; 
+      L     #NOW; 
+      L     DBW  336; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X54; 
+      L     DBW  338; 
+      L     32767; 
+      <I    ; 
+      JCN   X54; 
+      L     DBW  338; 
+      L     1; 
+      +I    ; 
+      T     DBW  338; 
+      JU    X54; 
+C54: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X54; 
+      L     #NOW; 
+      L     DBW  336; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X54; 
+      SET   ; 
+      S     DBX  334.2; 
+X54: NOP   0; 
+NETWORK
+TITLE =55 PROX21 P11.6
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 11.6"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  340.0; // Changed Since Last Scan?
+      JCN   C55; 
+      A     #IN; 
+      JCN   F55; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  342; 
+      SET   ; 
+      =     DBX  340.0; 
+      R     DBX  340.2; 
+      JU    X55; 
+F55: CLR   ; // Falling: ON Time
+      =     DBX  340.0; 
+      A     DBX  340.2; // Long Event: Not Counted
+      JC    X55; 
+      L     #NOW; 
+      L     DBW  342; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X55; 
+      L     DBW  344; 
+      L     32767; 
+      <I    ; 
+      JCN   X55; 
+      L     DBW  344; 
+      L     1; 
+      +I    ; 
+      T     DBW  344; 
+      JU    X55; 
+C55: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X55; 
+      L     #NOW; 
+      L     DBW  342; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X55; 
+      SET   ; 
+      S     DBX  340.2; 
+X55: NOP   0; 
+NETWORK
+TITLE =56 PROX22 P11.7
+
+      OPN   "DB SENSOR CHECK"; 
+      A     "P 11.7"; 
+      =     #IN; 
+      A     #IN; 
+      X     DBX  346.0; // Changed Since Last Scan?
+      JCN   C56; 
+      A     #IN; 
+      JCN   F56; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  348; 
+      SET   ; 
+      =     DBX  346.0; 
+      R     DBX  346.2; 
+      JU    X56; 
+F56: CLR   ; // Falling: ON Time
+      =     DBX  346.0; 
+      A     DBX  346.2; // Long Event: Not Counted
+      JC    X56; 
+      L     #NOW; 
+      L     DBW  348; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X56; 
+      L     DBW  350; 
+      L     32767; 
+      <I    ; 
+      JCN   X56; 
+      L     DBW  350; 
+      L     1; 
+      +I    ; 
+      T     DBW  350; 
+      JU    X56; 
+C56: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X56; 
+      L     #NOW; 
+      L     DBW  348; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X56; 
+      SET   ; 
+      S     DBX  346.2; 
+X56: NOP   0; 
+NETWORK
+TITLE =57 PROX23 P12.0
+
+      OPN   "DB SENSOR CHECK"; 
+      AN    "P 12.0"; // 1 = at Target -> Inverted
+      =     #IN; 
+      A     #IN; 
+      X     DBX  352.0; // Changed Since Last Scan?
+      JCN   C57; 
+      A     #IN; 
+      JCN   F57; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  354; 
+      SET   ; 
+      =     DBX  352.0; 
+      R     DBX  352.2; 
+      JU    X57; 
+F57: CLR   ; // Falling: ON Time
+      =     DBX  352.0; 
+      A     DBX  352.2; // Long Event: Not Counted
+      JC    X57; 
+      L     #NOW; 
+      L     DBW  354; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X57; 
+      L     DBW  356; 
+      L     32767; 
+      <I    ; 
+      JCN   X57; 
+      L     DBW  356; 
+      L     1; 
+      +I    ; 
+      T     DBW  356; 
+      JU    X57; 
+C57: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X57; 
+      L     #NOW; 
+      L     DBW  354; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X57; 
+      SET   ; 
+      S     DBX  352.2; 
+X57: NOP   0; 
+NETWORK
+TITLE =58 PROX24 P12.1
+
+      OPN   "DB SENSOR CHECK"; 
+      AN    "P 12.1"; // 1 = at Target -> Inverted
+      =     #IN; 
+      A     #IN; 
+      X     DBX  358.0; // Changed Since Last Scan?
+      JCN   C58; 
+      A     #IN; 
+      JCN   F58; 
+      L     #NOW; // Rising: Start Time, Bypass Off
+      T     DBW  360; 
+      SET   ; 
+      =     DBX  358.0; 
+      R     DBX  358.2; 
+      JU    X58; 
+F58: CLR   ; // Falling: ON Time
+      =     DBX  358.0; 
+      A     DBX  358.2; // Long Event: Not Counted
+      JC    X58; 
+      L     #NOW; 
+      L     DBW  360; 
+      -I    ; 
+      L     500; 
+      <I    ; 
+      JCN   X58; 
+      L     DBW  362; 
+      L     32767; 
+      <I    ; 
+      JCN   X58; 
+      L     DBW  362; 
+      L     1; 
+      +I    ; 
+      T     DBW  362; 
+      JU    X58; 
+C58: A     #IN; // Still ON: >= 10 s = Long Event
+      JCN   X58; 
+      L     #NOW; 
+      L     DBW  360; 
+      -I    ; 
+      L     10000; 
+      >=I   ; 
+      JCN   X58; 
+      SET   ; 
+      S     DBX  358.2; 
+X58: NOP   0; 
+NETWORK
+TITLE =NS12 - CLEAR COUNTERS (DB3.DBX204.0) (v0.2)
+//All 34 + 24 Word_Result (DBW4 / DBW224, then every 6 bytes) set to 0.
+      A     "M 6.0"; // 100 mS Clock
+      FP    "DB SENSOR CHECK".Spare_204_1; // v0.7: Edge Memory (DBX204.1)
+      =     #RUN100; 
+      OPN   "DB SENSOR CHECK"; 
+      A     DBX  204.0; // Clear_PB (NS12)
+      JCN   C002; 
+      L     P#4.0; // B5_1.Word_Result
+      LAR1  ; 
+      L     34; 
+C001: T     #CNT; 
+      L     0; 
+      T     DBW [AR1,P#0.0]; 
+      +AR1  P#6.0; 
+      L     #CNT; 
+      LOOP  C001; 
+      L     P#224.0; // v0.4: P4_0.Word_Result
+      LAR1  ; 
+      L     24; 
+C003: T     #CNT; 
+      L     0; 
+      T     DBW [AR1,P#0.0]; 
+      +AR1  P#6.0; 
+      L     #CNT; 
+      LOOP  C003; 
+      SET   ; 
+      R     DBX  204.0; // Clear_PB Reset by the PLC
+
+C002: NOP   0; 
+NETWORK
+TITLE =NS12 - Total + Worst Sensor + Alarms + Name (Every 100 mS, v0.7)
+
+      A     #RUN100; 
+      JCN   Z999; 
+      OPN   "DB SENSOR CHECK"; 
+      L     L#0; 
+      T     #SUM; 
+      L     0; 
+      T     #WORST; 
+      T     #WORST_IDX; 
+      L     1; 
+      T     #IDX; 
+      L     P#214.0; // v0.3: Alarm[1]
+      T     #BITPTR; 
+      CLR   ; 
+      =     #ANY_ALARM; 
+      L     34; // v0.4: Pass 1 = Light Barriers 1...34
+      T     #LAST; 
+      L     P#4.0; // B5_1.Word_Result
+      LAR1  ; 
+C010: L     DBW [AR1,P#0.0]; 
+      T     #VAL; 
+//;
+      L     #VAL; // v0.3: Alarm[n] = Counter >= Alarm_Limit (Limit > 0)
+      L     DBW  212; // Alarm_Limit
+      >=I   ; 
+      A(    ; 
+      L     DBW  212; 
+      L     0; 
+      >I    ; 
+      )     ; 
+      =     DBX [#BITPTR]; 
+      A     DBX [#BITPTR]; 
+      O     #ANY_ALARM; 
+      =     #ANY_ALARM; 
+      L     #BITPTR; 
+      L     L#1; // Next Bit
+      +D    ; 
+      T     #BITPTR; 
+//;
+      L     #VAL; 
+      ITD   ; 
+      L     #SUM; 
+      +D    ; 
+      T     #SUM; 
+      L     #VAL; 
+      L     #WORST; 
+      >I    ; 
+      JCN   C011; 
+      L     #VAL; 
+      T     #WORST; 
+      L     #IDX; 
+      T     #WORST_IDX; 
+C011: +AR1  P#6.0; 
+      L     #IDX; 
+      L     1; 
+      +I    ; 
+      T     #IDX; 
+      L     #LAST; // v0.4
+      <=I   ; 
+      JC    C010; 
+      L     #LAST; // v0.4: Pass 2 = Proxes 35...58
+      L     34; 
+      ==I   ; 
+      JCN   C013; 
+      L     58; 
+      T     #LAST; 
+      L     P#364.0; // Prox_Alarm[1]
+      T     #BITPTR; 
+      L     P#224.0; // P4_0.Word_Result
+      LAR1  ; 
+      JU    C010; 
+C013: NOP   0; 
+//;
+      L     #SUM; 
+      L     L#32767; 
+      <=D   ; 
+      JC    C012; 
+      L     L#32767; 
+      T     #SUM; 
+C012: L     #SUM; 
+      T     DBW  206; // Foul_Total
+      L     #WORST; 
+      T     DBW  208; // Worst_Count
+      L     #WORST_IDX; 
+      T     DBW  210; // Worst_Sensor
+//;
+      L     #WORST_IDX; // v0.5: Text T[n] -> Worst_Text (40 Bytes)
+      L     40; 
+      *I    ; 
+      L     408; // T00
+      +I    ; 
+      SLD   3; 
+      LAR1  ; 
+      L     P#368.0; // Worst_Text (Memory-Indirect, No AR2)
+      T     #BITPTR; 
+      L     10; 
+C020: T     #CNT; 
+      L     DBD [AR1,P#0.0]; 
+      T     DBD [#BITPTR]; 
+      +AR1  P#4.0; 
+      L     #BITPTR; 
+      L     P#4.0; 
+      +D    ; 
+      T     #BITPTR; 
+      L     #CNT; 
+      LOOP  C020; 
+//;
+      L     L#0; // v0.6: Worst_Flag[0...58] All OFF (DBB2768...2775)
+      T     DBD 2768; 
+      T     DBD 2772; 
+      L     #WORST_IDX; // Then Bit [Worst_Sensor] ON
+      ITD   ; 
+      L     P#2768.0; 
+      +D    ; 
+      T     #BITPTR; 
+      SET   ; 
+      =     DBX [#BITPTR]; 
+//;
+      A     #ANY_ALARM; // v0.3: NS12 Alarm Bar (FC1220 Any_Fault)
+      =     "HMI ALARMS".Spare_1_6; // SENSOR FLICKER - SEE SENSOR CHECK
+Z999: NOP   0; 
+END_FUNCTION
