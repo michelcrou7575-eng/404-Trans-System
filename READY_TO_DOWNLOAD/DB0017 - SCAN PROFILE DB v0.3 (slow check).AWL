@@ -1,0 +1,157 @@
+DATA_BLOCK "SCAN PROFILE DB"
+TITLE =Scan Profiler - Time per Group of Blocks
+//v0.1 2026-12-02: written by FC1299 "SCAN PROFILER" (OB1 marks). Averages over
+//Window scans (0.1 mS), maxima since Reset_Max. Group 0 = outside OB1 code.
+//v0.2 2026-12-02: same layout; FC1299 now addresses DB17 absolutely (no symbol needed).
+//v0.3 2026-12-08: + SLOW CHECK (show only, written by FC1299 v0.3 at the end of OB1):
+//did the SLOW output come on before the stop? Per drive: Err (last stop: no slow,
+//or slow shorter than Slow_Min_ms), Slow_ms (last), Stops, Errors.
+// C13 slow A49.2 -> stop M67.3 | C23 A54.2 -> M87.3 | loader A50.3 -> M75.4
+// (L1 = level low C13 M73.6, L2 = level high C23 M73.7). Fast phase resets.
+// Slow_Min_ms DBW66 | C13 DBB68 | C23 DBB78 | L1 DBB88 | L2 DBB98 (10 bytes each:
+// DBX+0.0 Err, DBW+4 Slow_ms, DBW+6 Stops, DBW+8 Errors).
+VERSION : 0.3
+
+
+  STRUCT 	
+   Enable : BOOL  := TRUE;	//1 = Measure (DBX0.0)
+   Reset_Max : BOOL ;	//1 = Clear All Max (Auto Reset) (DBX0.1)
+   Window : INT  := 1000;	//Scans per Average (DBW2)
+   Count : INT ;	//Scans in This Window (DBW4)
+   Last_Tick : DINT ;	//SFC64 Time at the Last Mark [mS] (DBD6)
+   Cycle_Max : INT ;	//OB1 Cycle MAX Since Reset [mS] (DBW10)
+   Cycle_Avg_x10 : INT ;	//OB1 Cycle AVERAGE [0.1 mS] (DBW12)
+   Cycle_Sum : DINT ;	//Internal (DBD14)
+   G0 : STRUCT 	//Group 0: Between Two OB1 (Comm, OB35, Process Image)
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G1 : STRUCT 	//Group 1: Restart, Control, FM350, Blinker, Light Curtain
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G2 : STRUCT 	//Group 2: FC1208 Counters + FC1220 Alarms
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G3 : STRUCT 	//Group 3: Clearing, C0, Elevator, C1...C4
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G4 : STRUCT 	//Group 4: C5...C10, FC1215, Width
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   G5 : STRUCT 	//Group 5: C11...C23, Loader, Setup, Rest
+    Sum_ms : DINT ;	//Sum Over the Window (Internal)
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x10 : INT ;	//AVERAGE [0.1 mS] (Last Window)
+   END_STRUCT ;	
+   Slow_Min_ms : INT  := 100;	//v0.3: Slow Shorter Than This = Err (DBW66)
+   C13 : STRUCT 	//C13: Slow A49.2 -> Stop at Exit B11.2 (M67.3) - DBB68
+    Err : BOOL ;	//Last Stop: Slow NOT On Before (or Shorter Than Slow_Min_ms) - SHOW
+    Seen : BOOL ;	//Internal: Slow Came On Since the Fast Phase
+    FP_Slow : BOOL ;	//Internal: Edge Memory Slow
+    FP_Stop : BOOL ;	//Internal: Edge Memory Stop
+    T_Slow : INT ;	//Internal: Time Stamp Slow ON [mS]
+    Slow_ms : INT ;	//Last Stop: Time at Slow Before the Stop [mS] (0 = None)
+    Stops : INT ;	//Stops Counted
+    Errors : INT ;	//Stops Without (Enough) Slow
+   END_STRUCT ;	
+   C23 : STRUCT 	//C23: Slow A54.2 -> Stop at Exit B15.7 (M87.3) - DBB78
+    Err : BOOL ;	//Last Stop: Slow NOT On Before (or Shorter Than Slow_Min_ms) - SHOW
+    Seen : BOOL ;	//Internal: Slow Came On Since the Fast Phase
+    FP_Slow : BOOL ;	//Internal: Edge Memory Slow
+    FP_Stop : BOOL ;	//Internal: Edge Memory Stop
+    T_Slow : INT ;	//Internal: Time Stamp Slow ON [mS]
+    Slow_ms : INT ;	//Last Stop: Time at Slow Before the Stop [mS] (0 = None)
+    Stops : INT ;	//Stops Counted
+    Errors : INT ;	//Stops Without (Enough) Slow
+   END_STRUCT ;	
+   L1 : STRUCT 	//Loader to C13: Slow A50.3 -> Stop P11.4 (M75.4 + M73.6) - DBB88
+    Err : BOOL ;	//Last Stop: Slow NOT On Before (or Shorter Than Slow_Min_ms) - SHOW
+    Seen : BOOL ;	//Internal: Slow Came On Since the Fast Phase
+    FP_Slow : BOOL ;	//Internal: Edge Memory Slow
+    FP_Stop : BOOL ;	//Internal: Edge Memory Stop
+    T_Slow : INT ;	//Internal: Time Stamp Slow ON [mS]
+    Slow_ms : INT ;	//Last Stop: Time at Slow Before the Stop [mS] (0 = None)
+    Stops : INT ;	//Stops Counted
+    Errors : INT ;	//Stops Without (Enough) Slow
+   END_STRUCT ;	
+   L2 : STRUCT 	//Loader to C23: Slow A50.3 -> Stop P13.2 (M75.4 + M73.7) - DBB98
+    Err : BOOL ;	//Last Stop: Slow NOT On Before (or Shorter Than Slow_Min_ms) - SHOW
+    Seen : BOOL ;	//Internal: Slow Came On Since the Fast Phase
+    FP_Slow : BOOL ;	//Internal: Edge Memory Slow
+    FP_Stop : BOOL ;	//Internal: Edge Memory Stop
+    T_Slow : INT ;	//Internal: Time Stamp Slow ON [mS]
+    Slow_ms : INT ;	//Last Stop: Time at Slow Before the Stop [mS] (0 = None)
+    Stops : INT ;	//Stops Counted
+    Errors : INT ;	//Stops Without (Enough) Slow
+   END_STRUCT ;	
+  END_STRUCT ;	
+BEGIN
+   Enable := TRUE; 
+   Reset_Max := FALSE; 
+   Window := 1000; 
+   Count := 0; 
+   Last_Tick := L#0; 
+   Cycle_Max := 0; 
+   Cycle_Avg_x10 := 0; 
+   Cycle_Sum := L#0; 
+   G0.Sum_ms := L#0; 
+   G0.Max_ms := 0; 
+   G0.Avg_x10 := 0; 
+   G1.Sum_ms := L#0; 
+   G1.Max_ms := 0; 
+   G1.Avg_x10 := 0; 
+   G2.Sum_ms := L#0; 
+   G2.Max_ms := 0; 
+   G2.Avg_x10 := 0; 
+   G3.Sum_ms := L#0; 
+   G3.Max_ms := 0; 
+   G3.Avg_x10 := 0; 
+   G4.Sum_ms := L#0; 
+   G4.Max_ms := 0; 
+   G4.Avg_x10 := 0; 
+   G5.Sum_ms := L#0; 
+   G5.Max_ms := 0; 
+   G5.Avg_x10 := 0; 
+   Slow_Min_ms := 100; 
+   C13.Err := FALSE; 
+   C13.Seen := FALSE; 
+   C13.FP_Slow := FALSE; 
+   C13.FP_Stop := FALSE; 
+   C13.T_Slow := 0; 
+   C13.Slow_ms := 0; 
+   C13.Stops := 0; 
+   C13.Errors := 0; 
+   C23.Err := FALSE; 
+   C23.Seen := FALSE; 
+   C23.FP_Slow := FALSE; 
+   C23.FP_Stop := FALSE; 
+   C23.T_Slow := 0; 
+   C23.Slow_ms := 0; 
+   C23.Stops := 0; 
+   C23.Errors := 0; 
+   L1.Err := FALSE; 
+   L1.Seen := FALSE; 
+   L1.FP_Slow := FALSE; 
+   L1.FP_Stop := FALSE; 
+   L1.T_Slow := 0; 
+   L1.Slow_ms := 0; 
+   L1.Stops := 0; 
+   L1.Errors := 0; 
+   L2.Err := FALSE; 
+   L2.Seen := FALSE; 
+   L2.FP_Slow := FALSE; 
+   L2.FP_Stop := FALSE; 
+   L2.T_Slow := 0; 
+   L2.Slow_ms := 0; 
+   L2.Stops := 0; 
+   L2.Errors := 0; 
+END_DATA_BLOCK

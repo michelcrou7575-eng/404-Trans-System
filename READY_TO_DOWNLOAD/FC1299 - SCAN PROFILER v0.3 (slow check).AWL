@@ -1,0 +1,364 @@
+FUNCTION "SCAN PROFILER" : VOID
+TITLE =Scan Profiler - One Mark (Called From OB1)
+//v0.1 2026-12-02: time since the previous mark (SFC64 TIME_TCK, 1 mS) added to
+//GROUP (0...5): sum, max, average every Window scans. GROUP 0 also counts the
+//scans and the OB1 cycle ("DB UTILITY".Scan_Cycle_Previous). Measurement only.
+//v0.2 2026-12-02: compile fix: temp DT renamed DELTA (DT = DATE_AND_TIME keyword),
+//DB17 addressed ABSOLUTELY (no symbol import needed). DB17 layout: DBX0.0 Enable,
+//DBX0.1 Reset_Max, DBW2 Window, DBW4 Count, DBD6 Last_Tick, DBW10 Cycle_Max,
+//DBW12 Cycle_Avg_x10, DBD14 Cycle_Sum, groups G0...G5 from DBB18, 8 bytes each:
+//DBD+0 Sum_ms, DBW+4 Max_ms, DBW+6 Avg_x10.
+//v0.3 2026-12-08: + network "Slow Check" (GROUP 5 = end of OB1, once per scan, show only):
+//for C13, C23 and the loader (to C13 / C23): did the SLOW output come on before
+//the stop step? Results in DB17 v0.3 (Err bits, Slow_ms, Stops, Errors).
+VERSION : 0.3
+
+
+VAR_INPUT
+  GROUP : INT ;	//0 = Start of OB1 ... 5 = End of OB1
+END_VAR
+VAR_TEMP
+  NOW : TIME ;	//SFC64
+  DELTA : DINT ;	//Time Since Last Mark [mS]
+  G : INT ;	//Loop Index
+  NOWI : INT ;	//v0.3: Time Low Word [mS]
+END_VAR
+BEGIN
+NETWORK
+TITLE =Time Since the Last Mark
+
+      A     "SCAN PROFILE DB".Enable; // Enable
+      JCN   Z099; 
+
+      CALL "TIME_TCK" (
+           RET_VAL                  := #NOW);
+
+      L     #NOW; 
+      L     "SCAN PROFILE DB".Last_Tick; // Last_Tick
+      -D    ; 
+      T     #DELTA; 
+      L     #NOW; 
+      T     "SCAN PROFILE DB".Last_Tick; 
+//;
+      L     #DELTA; 
+      L     L#0; 
+      <D    ; // Clock Wrap
+      JCN   Z001; 
+
+      L     L#0; 
+      T     #DELTA; 
+
+Z001: L     #DELTA; 
+      L     L#30000; 
+      >D    ; // First Call / After Stop: Ignore
+      JCN   Z002; 
+
+      L     L#0; 
+      T     #DELTA; 
+
+Z002: A     "SCAN PROFILE DB".Reset_Max; // Reset_Max
+      JCN   Z003; 
+
+      L     0; 
+      T     "SCAN PROFILE DB".Cycle_Max; // Cycle_Max
+      T     "SCAN PROFILE DB".G0.Max_ms; // G0.Max_ms
+      T     "SCAN PROFILE DB".G1.Max_ms; // G1.Max_ms
+      T     "SCAN PROFILE DB".G2.Max_ms; // G2.Max_ms
+      T     "SCAN PROFILE DB".G3.Max_ms; // G3.Max_ms
+      T     "SCAN PROFILE DB".G4.Max_ms; // G4.Max_ms
+      T     "SCAN PROFILE DB".G5.Max_ms; // G5.Max_ms
+      SET   ; 
+      R     "SCAN PROFILE DB".Reset_Max; 
+
+Z003: NOP   0; 
+NETWORK
+TITLE =Add to the Group (G0 at DBB18, 8 Bytes per Group)
+
+      L     #GROUP; 
+      L     0; 
+      <I    ; 
+      JC    Z099; 
+
+      L     #GROUP; 
+      L     5; 
+      >I    ; 
+      JC    Z099; 
+
+      L     #GROUP; 
+      L     8; 
+      *I    ; 
+      L     18; 
+      +I    ; 
+      SLD   3; 
+      LAR1  ; // AR1 = Group Start
+      OPN   "SCAN PROFILE DB"; 
+//;
+      L     DBD [AR1,P#0.0]; // Sum_ms
+      L     #DELTA; 
+      +D    ; 
+      T     DBD [AR1,P#0.0]; 
+//;
+      L     #DELTA; 
+      L     DBW [AR1,P#4.0]; // Max_ms
+      ITD   ; 
+      >D    ; 
+      JCN   Z010; 
+
+      L     #DELTA; 
+      T     DBW [AR1,P#4.0]; 
+
+Z010: NOP   0; 
+NETWORK
+TITLE =Group 0 (Start of OB1): Scans, OB1 Cycle, Averages
+
+      L     #GROUP; 
+      L     0; 
+      <>I   ; 
+      JC    Z099; 
+
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      L     "SCAN PROFILE DB".Cycle_Max; // Cycle_Max
+      >I    ; 
+      JCN   Z020; 
+
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      T     "SCAN PROFILE DB".Cycle_Max; 
+
+Z020: L     "SCAN PROFILE DB".Cycle_Sum; // Cycle_Sum
+      L     "DB UTILITY".Scan_Cycle_Previous; 
+      ITD   ; 
+      +D    ; 
+      T     "SCAN PROFILE DB".Cycle_Sum; 
+//;
+      L     "SCAN PROFILE DB".Count; // Count
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".Count; 
+      L     "SCAN PROFILE DB".Window; // Window
+      <I    ; 
+      JC    Z099; // Window Not Full Yet
+//;
+      L     "SCAN PROFILE DB".Cycle_Sum; 
+      L     L#10; 
+      *D    ; 
+      L     "SCAN PROFILE DB".Count; 
+      ITD   ; 
+      /D    ; 
+      T     "SCAN PROFILE DB".Cycle_Avg_x10; // Cycle_Avg_x10
+      L     L#0; 
+      T     "SCAN PROFILE DB".Cycle_Sum; 
+//;
+      L     0; 
+      T     #G; 
+
+Z021: L     #G; 
+      L     8; 
+      *I    ; 
+      L     18; 
+      +I    ; 
+      SLD   3; 
+      LAR1  ; 
+      OPN   "SCAN PROFILE DB"; 
+      L     DBD [AR1,P#0.0]; // Sum_ms
+      L     L#10; 
+      *D    ; 
+      L     "SCAN PROFILE DB".Count; // Count
+      ITD   ; 
+      /D    ; 
+      OPN   "SCAN PROFILE DB"; 
+      T     DBW [AR1,P#6.0]; // Avg_x10
+      L     L#0; 
+      T     DBD [AR1,P#0.0]; 
+      L     #G; 
+      L     1; 
+      +I    ; 
+      T     #G; 
+      L     5; 
+      <=I   ; 
+      JC    Z021; 
+//;
+      L     0; 
+      T     "SCAN PROFILE DB".Count; // Count
+
+Z099: NOP   0; 
+NETWORK
+TITLE =Slow Check - Slow ON Before the Stop? (v0.3, Show Only, DB17)
+//At the end of OB1 (GROUP 5) only. Fast phase = drive running without slow.
+      L     #GROUP; 
+      L     5; 
+      ==I   ; 
+      JCN   S999; 
+      CALL "TIME_TCK" (
+           RET_VAL                  := #NOW);
+      L     #NOW; 
+      T     #NOWI; 
+//;
+// ===== C13
+      A     "A 49.0"; // C13 Running
+      AN    "A 49.2"; // ... Not Slow
+      R     "SCAN PROFILE DB".C13.Seen; // Fast Phase: New Approach
+      A     "A 49.2"; // Slow ON
+      FP    "SCAN PROFILE DB".C13.FP_Slow; 
+      JCN   S11; 
+      L     #NOWI; 
+      T     "SCAN PROFILE DB".C13.T_Slow; 
+      SET   ; 
+      S     "SCAN PROFILE DB".C13.Seen; 
+S11:       A     "M 67.3"; // C13 Stop: Packets Present (Exit B11.2)
+      FP    "SCAN PROFILE DB".C13.FP_Stop; 
+      JCN   S19; 
+      L     "SCAN PROFILE DB".C13.Stops; 
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".C13.Stops; 
+      A     "SCAN PROFILE DB".C13.Seen; 
+      JCN   S12; 
+      L     #NOWI; 
+      L     "SCAN PROFILE DB".C13.T_Slow; 
+      -I    ; 
+      T     "SCAN PROFILE DB".C13.Slow_ms; 
+      L     "SCAN PROFILE DB".Slow_Min_ms; 
+      <I    ; 
+      =     "SCAN PROFILE DB".C13.Err; 
+      JU    S13; 
+S12: L     0; // Slow Never Came On
+      T     "SCAN PROFILE DB".C13.Slow_ms; 
+      SET   ; 
+      =     "SCAN PROFILE DB".C13.Err; 
+S13: A     "SCAN PROFILE DB".C13.Err; 
+      JCN   S14; 
+      L     "SCAN PROFILE DB".C13.Errors; 
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".C13.Errors; 
+S14: SET   ; 
+      R     "SCAN PROFILE DB".C13.Seen; 
+S19: NOP   0; 
+//;
+// ===== C23
+      A     "A 54.0"; // C23 Running
+      AN    "A 54.2"; // ... Not Slow
+      R     "SCAN PROFILE DB".C23.Seen; // Fast Phase: New Approach
+      A     "A 54.2"; // Slow ON
+      FP    "SCAN PROFILE DB".C23.FP_Slow; 
+      JCN   S21; 
+      L     #NOWI; 
+      T     "SCAN PROFILE DB".C23.T_Slow; 
+      SET   ; 
+      S     "SCAN PROFILE DB".C23.Seen; 
+S21:       A     "M 87.3"; // C23 Stop: Packets Present (Exit B15.7)
+      FP    "SCAN PROFILE DB".C23.FP_Stop; 
+      JCN   S29; 
+      L     "SCAN PROFILE DB".C23.Stops; 
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".C23.Stops; 
+      A     "SCAN PROFILE DB".C23.Seen; 
+      JCN   S22; 
+      L     #NOWI; 
+      L     "SCAN PROFILE DB".C23.T_Slow; 
+      -I    ; 
+      T     "SCAN PROFILE DB".C23.Slow_ms; 
+      L     "SCAN PROFILE DB".Slow_Min_ms; 
+      <I    ; 
+      =     "SCAN PROFILE DB".C23.Err; 
+      JU    S23; 
+S22: L     0; // Slow Never Came On
+      T     "SCAN PROFILE DB".C23.Slow_ms; 
+      SET   ; 
+      =     "SCAN PROFILE DB".C23.Err; 
+S23: A     "SCAN PROFILE DB".C23.Err; 
+      JCN   S24; 
+      L     "SCAN PROFILE DB".C23.Errors; 
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".C23.Errors; 
+S24: SET   ; 
+      R     "SCAN PROFILE DB".C23.Seen; 
+S29: NOP   0; 
+//;
+// ===== L1
+      A     "A 50.2"; // Loader FAST
+      R     "SCAN PROFILE DB".L1.Seen; // Fast Phase: New Approach
+      A     "A 50.3"; // Slow ON
+      FP    "SCAN PROFILE DB".L1.FP_Slow; 
+      JCN   S31; 
+      L     #NOWI; 
+      T     "SCAN PROFILE DB".L1.T_Slow; 
+      SET   ; 
+      S     "SCAN PROFILE DB".L1.Seen; 
+S31:       A     "M 75.4"; // Loader at Loading Position
+      A     "M 73.6"; // ... Level Low (C13)
+      FP    "SCAN PROFILE DB".L1.FP_Stop; 
+      JCN   S39; 
+      L     "SCAN PROFILE DB".L1.Stops; 
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".L1.Stops; 
+      A     "SCAN PROFILE DB".L1.Seen; 
+      JCN   S32; 
+      L     #NOWI; 
+      L     "SCAN PROFILE DB".L1.T_Slow; 
+      -I    ; 
+      T     "SCAN PROFILE DB".L1.Slow_ms; 
+      L     "SCAN PROFILE DB".Slow_Min_ms; 
+      <I    ; 
+      =     "SCAN PROFILE DB".L1.Err; 
+      JU    S33; 
+S32: L     0; // Slow Never Came On
+      T     "SCAN PROFILE DB".L1.Slow_ms; 
+      SET   ; 
+      =     "SCAN PROFILE DB".L1.Err; 
+S33: A     "SCAN PROFILE DB".L1.Err; 
+      JCN   S34; 
+      L     "SCAN PROFILE DB".L1.Errors; 
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".L1.Errors; 
+S34: SET   ; 
+      R     "SCAN PROFILE DB".L1.Seen; 
+S39: NOP   0; 
+//;
+// ===== L2
+      A     "A 50.2"; // Loader FAST
+      R     "SCAN PROFILE DB".L2.Seen; // Fast Phase: New Approach
+      A     "A 50.3"; // Slow ON
+      FP    "SCAN PROFILE DB".L2.FP_Slow; 
+      JCN   S41; 
+      L     #NOWI; 
+      T     "SCAN PROFILE DB".L2.T_Slow; 
+      SET   ; 
+      S     "SCAN PROFILE DB".L2.Seen; 
+S41:       A     "M 75.4"; // Loader at Loading Position
+      A     "M 73.7"; // ... Level High (C23)
+      FP    "SCAN PROFILE DB".L2.FP_Stop; 
+      JCN   S49; 
+      L     "SCAN PROFILE DB".L2.Stops; 
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".L2.Stops; 
+      A     "SCAN PROFILE DB".L2.Seen; 
+      JCN   S42; 
+      L     #NOWI; 
+      L     "SCAN PROFILE DB".L2.T_Slow; 
+      -I    ; 
+      T     "SCAN PROFILE DB".L2.Slow_ms; 
+      L     "SCAN PROFILE DB".Slow_Min_ms; 
+      <I    ; 
+      =     "SCAN PROFILE DB".L2.Err; 
+      JU    S43; 
+S42: L     0; // Slow Never Came On
+      T     "SCAN PROFILE DB".L2.Slow_ms; 
+      SET   ; 
+      =     "SCAN PROFILE DB".L2.Err; 
+S43: A     "SCAN PROFILE DB".L2.Err; 
+      JCN   S44; 
+      L     "SCAN PROFILE DB".L2.Errors; 
+      L     1; 
+      +I    ; 
+      T     "SCAN PROFILE DB".L2.Errors; 
+S44: SET   ; 
+      R     "SCAN PROFILE DB".L2.Seen; 
+S49: NOP   0; 
+S999: NOP   0; 
+END_FUNCTION
