@@ -1,0 +1,84 @@
+ORGANIZATION_BLOCK OB 85
+TITLE = "Priority Class Error"
+//v0.1 2026-12-08: logs every OB85 call in DB 44 "OB85 ERROR DB".
+//ONLY "OB not loaded" (FLT_ID A1 / A2, e.g. OB40 / OB20 deleted) keeps the CPU
+//running. I/O errors on the process image (B1...B4) and anything else: logged,
+//then CPU STOP with SFC 46 "STP" = same as without OB85 (safe: the machine never
+//runs on bad inputs / outputs). Remove = delete OB85.
+VERSION : 0.1
+
+
+VAR_TEMP
+  OB85_EV_CLASS : BYTE ;	//16#35 / 16#39 Event Class 3
+  OB85_FLT_ID : BYTE ;	//16#XX Fault Identification Code
+  OB85_PRIORITY : BYTE ;	//Priority of OB Execution
+  OB85_OB_NUMBR : BYTE ;	//85 (Organization Block 85, OB85)
+  OB85_RESERVED_1 : BYTE ;	//Reserved for System
+  OB85_RESERVED_2 : BYTE ;	//Reserved for System
+  OB85_Z1 : WORD ;	//Error Information Depending on FLT_ID
+  OB85_Z23 : DWORD ;	//Error Information Depending on FLT_ID
+  OB85_DATE_TIME : DATE_AND_TIME ;	//Date and Time OB85 Started (LB 12)
+  RET : INT ;	//Not Used
+END_VAR
+BEGIN
+NETWORK
+TITLE =Log the Last Error
+
+      L     "OB85 ERROR DB".Count; 
+      L     1; 
+      +I    ; 
+      T     "OB85 ERROR DB".Count; 
+//;
+      L     #OB85_FLT_ID; 
+      T     "OB85 ERROR DB".Last_FLT_ID; 
+      L     #OB85_PRIORITY; 
+      T     "OB85 ERROR DB".Last_Priority; 
+      L     #OB85_Z1; 
+      T     "OB85 ERROR DB".Last_Z1; 
+      L     #OB85_Z23; 
+      T     "OB85 ERROR DB".Last_Z23; 
+//;
+      L     LD    12; // OB85_DATE_TIME (8 Bytes)
+      T     DB44.DBD   16; 
+      L     LD    16; 
+      T     DB44.DBD   20; 
+NETWORK
+TITLE =A1 / A2: Keep Running - Everything Else: CPU STOP
+
+      L     #OB85_FLT_ID; 
+      L     B#16#A1; 
+      ==I   ; 
+      O(    ; 
+      L     #OB85_FLT_ID; 
+      L     B#16#A2; 
+      ==I   ; 
+      )     ; 
+      JCN   N002; 
+      L     "OB85 ERROR DB".Cnt_OB_Missing; 
+      L     1; 
+      +I    ; 
+      T     "OB85 ERROR DB".Cnt_OB_Missing; 
+      BEU   ; // CPU Keeps Running
+//;
+N002: L     #OB85_FLT_ID; 
+      L     B#16#B1; 
+      >=I   ; 
+      A(    ; 
+      L     #OB85_FLT_ID; 
+      L     B#16#B4; 
+      <=I   ; 
+      )     ; 
+      JCN   N003; 
+      L     "OB85 ERROR DB".Cnt_IO; // B1...B4: Process Image I/O Error
+      L     1; 
+      +I    ; 
+      T     "OB85 ERROR DB".Cnt_IO; 
+      JU    N009; 
+//;
+N003: L     "OB85 ERROR DB".Cnt_Other; 
+      L     1; 
+      +I    ; 
+      T     "OB85 ERROR DB".Cnt_Other; 
+//; I/O and Other Errors: CPU STOP (Same as Without OB85)
+N009: CALL SFC   46 ;// STP
+END_ORGANIZATION_BLOCK

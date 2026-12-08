@@ -1,0 +1,33 @@
+DATA_BLOCK DB 44
+TITLE =Program Sequence Errors - Written by OB85
+//v0.1 2026-12-08: log of OB85 "OBNL_FLT" (priority class error). Show only.
+//Symbol: DB 44 "OB85 ERROR DB". Clear = write 0 to the counters in a VAT.
+// FLT_ID 16#A1 / 16#A2 = an OB was started but is NOT loaded (e.g. OB40 / OB20):
+//                        counted, CPU keeps running
+// FLT_ID 16#B1...16#B4 = I/O access error on the process image update (module
+//                        missing / faulty): counted, then CPU STOP (as before)
+// any other FLT_ID (16#A3 ...) = counted, then CPU STOP (as before)
+VERSION : 0.1
+
+  STRUCT 	
+   Count : INT ;	//All OB85 Calls (DBW0)
+   Cnt_OB_Missing : INT ;	//A1 / A2: OB Not Loaded - CPU Keeps Running (DBW2)
+   Cnt_IO : INT ;	//B1...B4: Process Image I/O Error - CPU STOP (DBW4)
+   Cnt_Other : INT ;	//Other FLT_ID - CPU STOP (DBW6)
+   Last_FLT_ID : BYTE ;	//Last OB85_FLT_ID (DBB8)
+   Last_Priority : BYTE ;	//Last OB85_PRIORITY (DBB9)
+   Last_Z1 : WORD ;	//Last OB85_Z1 (A1 / A2: Event / OB; B1...B4: Address) (DBW10)
+   Last_Z23 : DWORD ;	//Last OB85_Z23 (DBD12)
+   Last_DT : DATE_AND_TIME ;	//Date / Time of the Last Call (DBB16)
+  END_STRUCT ;	
+BEGIN
+   Count := 0; 
+   Cnt_OB_Missing := 0; 
+   Cnt_IO := 0; 
+   Cnt_Other := 0; 
+   Last_FLT_ID := B#16#0; 
+   Last_Priority := B#16#0; 
+   Last_Z1 := W#16#0; 
+   Last_Z23 := DW#16#0; 
+   Last_DT := DT#90-1-1-0:0:0.000; 
+END_DATA_BLOCK
