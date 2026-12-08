@@ -1,0 +1,296 @@
+FUNCTION "NEW C23 - DELIV. HI" : VOID
+TITLE =NEW FC986 (was FC1086) - Conveyor 23 - Delivery Second Level
+//
+//v0.1 2026-12-03: NS12 INIT PB ("HMI_DB".SERVICE_INIT_PB) resets the C23 steps 
+//(MW87)
+//and the "Ready" latch M86.7 (Empty sensor timeout) with Service 2 + C21 section
+//switch ON, as C11/C21. C13 (FC966) and C23 (FC986) identical.
+//v0.2 2026-12-03: step 14N5 "delivery" without the loader (exit sensor B 15.7 
+//OFF)
+//only after B 15.7 is OFF >= 300 mS (T 78). A one-scan dropout made 14N5 + 14N6 
+//at
+//once: C23 ran ~3 s (M87.5 AN M87.6) toward a loader not ready and the HMI count
+//dropped by 1. Real removal by hand still resyncs. C13 (FC966) and C23 (FC986)
+//identical.
+//v0.3 2026-12-04: NO DELIVERY to the loader unless the FINGERS are READY: home
+//(M134.5 latched, FC970), not extended (P12.1), not moving (K50.5 / K50.6), not
+//tilted down (Y50.7), loader power M70.0 ON and NOT Loader_Fingers_disable.
+//Gates the automatic delivery start (step 24N5) AND the C23 VFD release during 
+//the
+//delivery: if the fingers drop out of ready, C23 stops at once. Exit-sensor
+//resync (packet removed by hand) unchanged. C13 (FC966) and C23 (FC986) 
+//identical.
+NAME : POS_15_H
+//v0.4 2026-12-08: STOP at the exit sensor also done by OB40 v0.2 (I17.3 = B15.7). The output
+//networks (release, fast, slow, delivering ON) run with interrupts HELD (SFC41
+//DIS_AIRT / SFC42 EN_AIRT): an interrupt in the middle cannot be overwritten with
+//an old result (A54.0-2). Held interrupts run right after (no edge lost). Logic unchanged.
+VERSION : 0.4
+
+
+VAR_TEMP
+  MAIN_SERVICE_2_SW : BOOL ;	
+  SERVICE_RUN : BOOL ;	
+  INITIALISATION : BOOL ;	//NS12 INIT PB (Service)
+  AIRT_RET : INT ;	//v0.4: SFC41 / SFC42 Return
+  FINGERS_READY : BOOL ;	//v0.3: Loader Fingers Ready to Receive
+END_VAR
+BEGIN
+NETWORK
+TITLE =Conveyor 23 - Service
+
+      A     "HMI_DB".ALL_SERVICE_ENABLE_SW; 
+      A     "HMI_DB".CONVEYOR_21_SERVICE_SW; 
+      A     "HMI_DB".SERVICE_SW_2_STATUS; 
+      =     #MAIN_SERVICE_2_SW; 
+//;
+      A     #MAIN_SERVICE_2_SW; 
+      O     "M 86.1"; 
+      JNB   CO23; 
+//;    
+      A     "HMI_DB".HMI_CONVEYOR_23_TEST_SSW; 
+      =     #SERVICE_RUN; 
+//;
+      A     "HMI_DB".SERVICE_INIT_PB; 
+      =     #INITIALISATION; 
+//;
+      AN    #MAIN_SERVICE_2_SW; 
+      R     "HMI_DB".HMI_CONVEYOR_23_TEST_SSW; 
+
+CO23: R     #SERVICE_RUN; 
+      R     #INITIALISATION; 
+      FP    "FP 149.3"; 
+      =     "M 86.1"; 
+NETWORK
+TITLE =Delivery Conveyor 23 - Running TimeOut  30s
+
+      A     "M 87.1"; 
+      AN    "M 87.3"; 
+      A     "A 54.0"; 
+      A     "M 86.0"; 
+      L     S5T#30S; 
+      SD    "Timer 86"; 
+NETWORK
+TITLE =FL Conveyor 23 - Next Delivery
+
+      A     "B 15.7"; 
+      A     "M 87.5"; 
+      AN    "M 87.6"; 
+      A     "M 0.3"; 
+      S     "M 86.6"; 
+//;
+      A     "M 87.3"; 
+      AN    "M 87.4"; 
+      R     "M 86.6"; 
+NETWORK
+TITLE =Delivery Conveyor 23 - Empty TimeOut  3s
+
+      A     "M 87.4"; 
+      AN    "M 87.5"; 
+      A     "B 15.7"; 
+      A     "M 0.3"; 
+      A     "A 54.0"; 
+      L     S5T#3S; 
+      SD    "Timer 87"; 
+NETWORK
+TITLE =Delivery Conveyor 23 - Ready
+
+      A     "Timer 87"; 
+      S     "M 86.7"; 
+//;
+      A     "M 9.1"; // Fix: Same as C13 - All Reset PBs (S0.7, S2.7, HMI E34.1) - Was S 2.7 only
+//    AN    "B 15.7"
+      A     "M 0.3"; 
+      R     "M 86.7"; 
+//;
+      A     #INITIALISATION; // NS12 INIT PB (Service)
+      R     "M 86.7"; 
+NETWORK
+TITLE =FL Conveyor 23 - Power Enable
+
+      A     "M 0.3"; 
+      AN    "DB UTILITY".Conveyor_23_Disable; 
+      =     "M 86.0"; 
+NETWORK
+TITLE =Step     24N1 - Conveyor 23 - Power On
+
+      A     "M 86.0"; 
+      S     "M 87.0"; 
+NETWORK
+TITLE =Step     24N2 - Conveyor 23 - Filling
+
+      A(    ; 
+      A     "M 83.2"; 
+      AN    "M 83.3"; 
+      O     ; 
+      A(    ; 
+      O     "B 15.6"; 
+      O     "B 15.7"; 
+      )     ; 
+      O     #SERVICE_RUN; 
+      AN    "M 87.1"; 
+      )     ; 
+      A     "M 86.0"; 
+      A     "M 87.0"; 
+      S     "M 87.1"; 
+NETWORK
+TITLE =Step     24N3 - Conveyor 23 - Stop
+
+      A(    ; 
+      O     "B 15.6"; 
+      O     "B 15.7"; 
+      )     ; 
+      A     "M 86.0"; 
+      A     "M 87.1"; 
+      S     "M 87.2"; 
+NETWORK
+TITLE =Step     24N4 - Conveyor 23 - No Vacancy
+
+      A     "B 15.7"; 
+      A     "M 86.0"; 
+      A     "M 87.2"; 
+      S     "M 87.3"; 
+NETWORK
+TITLE =Conveyor 23 - Exit Sens OFF >= 300 mS While Packets Present (v0.
+
+      AN    "B 15.7"; // Exit Sens
+      A     "M 87.3"; // Packets Present
+      L     S5T#300MS; 
+      SD    "Timer 78"; 
+NETWORK
+TITLE =Loader Fingers - Ready to Receive (v0.3)
+
+      A     "M 134.5"; // Fingers Home (Latched, FC970)
+      AN    "P 12.1"; // Not Extended
+      AN    "K 50.5"; // Not Extending
+      AN    "K 50.6"; // Not Retracting
+      AN    "Y 50.7"; // Not Tilted Down
+      A     "M 70.0"; // Loader Power Enable
+      AN    "DB UTILITY".Loader_Fingers_disable; // NS12 Disable Switch
+      =     #FINGERS_READY; 
+NETWORK
+TITLE =Step     24N5 - Conveyor 23 - Delivery
+
+      A(    ; 
+      AN    "P 13.2"; // Second Level - Stop
+      A     "M 71.2"; 
+      AN    "M 71.3"; 
+      A     "M 73.7"; 
+      A     #FINGERS_READY; // v0.3: Loader Fingers Ready
+      O     "Timer 78"; // v0.2: Exit Sens OFF >= 300 mS (Was ON "B 15.7")
+      )     ; 
+      AN    "M 86.7"; 
+      A     "M 86.0"; 
+      A     "M 87.3"; 
+      S     "M 87.4"; 
+NETWORK
+TITLE =Write 1 to Steps 0-3 Byte Register MB87
+
+      A(    ; 
+      O     "M 86.6"; 
+      O     "M 86.7"; 
+      )     ; 
+      A     "M 87.4"; 
+      A     "M 86.0"; 
+      JC    M001; 
+      JU    M002; 
+
+M001: L     2#1111; 
+      T     "MB 87"; 
+
+M002: NOP   0; 
+NETWORK
+TITLE =Step     24N6 - Conveyor 23 - Delivery Done
+
+      AN    "B 15.7"; 
+      A     "M 86.0"; 
+      A     "M 87.4"; 
+      S     "M 87.5"; 
+NETWORK
+TITLE =Delivery Conveyor 23 - Next Delivery - Delay
+
+      A     "M 87.5"; 
+      AN    "M 87.6"; 
+      A     "A 54.0"; 
+      A     "M 86.0"; 
+      L     S5T#3S; 
+      SD    "Timer 89"; 
+NETWORK
+TITLE =Step     24N7 - Conveyor 23 - Steps Reset
+
+      A     "Timer 89"; 
+      A     "M 86.0"; 
+      A     "M 87.5"; 
+      S     "M 87.6"; 
+NETWORK
+TITLE =Steps Register - Reset
+
+      A(    ; 
+      O     "M 87.6"; 
+      O     "Timer 86"; 
+      O     #INITIALISATION; // NS12 INIT PB (Service)
+      )     ; 
+      A     "M 86.0"; 
+      JC    M003; 
+      JU    M004; 
+
+M003: L     2#0; 
+      T     "MW 87"; 
+
+M004: NOP   0; 
+NETWORK
+TITLE =Conveyor  23 VFD - Release
+
+      CALL "DIS_AIRT" (// v0.4: Hold Interrupts (OB40 C23 Stop) Until EN_AIRT
+           RET_VAL                  := #AIRT_RET);
+
+      A(    ; 
+      A     "M 87.1"; 
+      AN    "M 87.3"; 
+      O     ; 
+      A     "M 87.4"; 
+      AN    "M 87.5"; 
+      A     "M 70.0"; 
+      A     #FINGERS_READY; // v0.3: No Delivery Unless Fingers Ready
+      O     ; 
+      A     "M 87.5"; 
+      AN    "M 87.6"; 
+      O     "M 86.4"; 
+      )     ; 
+      A     "M 86.0"; 
+      =     "A 54.0"; 
+NETWORK
+TITLE =Conveyor Filling
+
+      A     "M 87.1"; 
+      AN    "M 87.2"; 
+      A     "M 86.0"; 
+      =     "A 54.1"; 
+NETWORK
+TITLE =Conveyor  23 VFD - Slow
+
+      A(    ; 
+      A     "M 87.2"; 
+      AN    "M 87.3"; 
+      O     ; 
+      A     "M 87.4"; 
+      AN    "M 87.6"; 
+      O     "M 86.4"; 
+      )     ; 
+      A     "M 86.0"; 
+      =     "A 54.2"; 
+NETWORK
+TITLE =Conveyor 23 - Delivering ON
+
+      A     "M 87.2"; 
+      AN    "M 87.3"; 
+      S     "M 86.4"; 
+      A(    ; 
+      ON    "M 87.2"; 
+      O     "M 87.3"; 
+      )     ; 
+      R     "M 86.4"; 
+//;
+      CALL "EN_AIRT" (// v0.4: Interrupts Released
+           RET_VAL                  := #AIRT_RET);
+END_FUNCTION
