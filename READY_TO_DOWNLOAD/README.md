@@ -125,6 +125,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-08 | Loader lift drive (SEW MOVITRAC 31C011-503-4-00, keypad FBG31C) | Fixed setpoints changed: FAST 45 -> **40 Hz**, SLOW 15 -> **12 Hz**: no more overshoot over C13 / C23. Slow check DB17: slow ON 0.35...1.2 s before every stop (PLC side OK). Write these values on the cabinet door |
 | 2026-12-08 | Scan profiler v0.3 | Slow check per drive (C13, C23, loader 1L / 2L): error bit if the slow output did not come on (or < 100 mS) before the stop |
 | 2026-12-08 | ALL13 checked | CORRECTION: FC9 is NOT called (OB1 call commented out by the user) - not the cause of the late stops. C13 / C23 / loader stop logic unchanged since ALL5 (only fingers-ready gating). Next: scan times + DB17 profiler, drive slow speeds / ramps. Also in ALL13: FC3 v0.2, DB3 v0.6, FC912 v0.12, FC300 v0.2 (H 58.x), C23 O #SERVICE_RUN (as C13), DB13 Spare_1_5 renamed Elevator_Packet_Present (still written with the loader-not-in-auto alarm) |
 | 2026-12-08 | ALL12 (running after the STOP / restore) | = ALL10 + user edit FC966 (14N2: O #SERVICE_RUN). OB1 = v1.5 edited (HMI on M6.1 both edges, NO FC9 call). HW Config = same content (exported with STEP 7 V5.5 SP4). NOT in the PLC: FC974 v0.4 / DB41, FC954 v0.8, FC912 v0.12, FC9 v0.7 / DB3 v0.6. Suspected: 'download all blocks' reset the DB actual values (DB15 class times, DB12 / DB50 times, DB1, DB10, DB40) |
