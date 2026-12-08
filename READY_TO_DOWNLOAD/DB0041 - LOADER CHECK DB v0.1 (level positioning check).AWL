@@ -1,0 +1,42 @@
+DATA_BLOCK "LOADER CHECK DB"
+TITLE =Loader Lift - Level Positioning Check (FC974 v0.4) - Measurement Only
+//v0.1 2026-12-08: per move up to a loading level (C13 = 1L / C23 = 2L):
+// Last_Slow_ms = time at SLOW before the stop prox (16N4 -> 16N5). ~0 = the lift
+//   reached the stop prox P11.4 / P13.2 still at FAST (slow prox not before it).
+// Lost_Count  = stop prox lost again within 3 s after the stop = coasted PAST the
+//   level (too high: C13 / C23 can not deliver, the lift never comes back down).
+VERSION : 0.1
+
+
+  STRUCT 	
+   FP_Slow : BOOL ;	//DBX0.0 Edge Memory 16N4 (Slow Start)
+   FP_Stop : BOOL ;	//DBX0.1 Edge Memory 16N5 (Stop at Level)
+   Watch : BOOL ;	//DBX0.2 3 s After the Stop: Watching the Stop Prox
+   Spare_0_3 : BOOL ;	//DBX0.3
+   T_Slow : INT ;	//DBW2 Time Stamp Slow Start [mS, Low Word]
+   Last_Slow_ms : INT ;	//DBW4 Last Move: Time at Slow Before the Stop [mS]
+   Last_Slow_ms_1L : INT ;	//DBW6 Same, Last Move to Level 1 (C13)
+   Last_Slow_ms_2L : INT ;	//DBW8 Same, Last Move to Level 2 (C23)
+   Min_Slow_ms : INT  := 150;	//DBW10 Below This = "Short Slow" Counted
+   Short_Count : INT ;	//DBW12 Moves With Slow Shorter Than Min_Slow_ms
+   Moves_Count : INT ;	//DBW14 Moves to a Level
+   T_Stop : INT ;	//DBW16 Time Stamp Stop [mS, Low Word]
+   Lost_Count_1L : INT ;	//DBW18 Level 1: P11.4 Lost After the Stop (Too High)
+   Lost_Count_2L : INT ;	//DBW20 Level 2: P13.2 Lost After the Stop (Too High)
+  END_STRUCT ;	
+BEGIN
+   FP_Slow := FALSE; 
+   FP_Stop := FALSE; 
+   Watch := FALSE; 
+   Spare_0_3 := FALSE; 
+   T_Slow := 0; 
+   Last_Slow_ms := 0; 
+   Last_Slow_ms_1L := 0; 
+   Last_Slow_ms_2L := 0; 
+   Min_Slow_ms := 150; 
+   Short_Count := 0; 
+   Moves_Count := 0; 
+   T_Stop := 0; 
+   Lost_Count_1L := 0; 
+   Lost_Count_2L := 0; 
+END_DATA_BLOCK
