@@ -1,0 +1,38 @@
+DATA_BLOCK DB 43
+TITLE =Time Errors - Written by OB80
+//v0.1 2026-12-08: log of OB80 "CYCL_FLT" (time error). Show only.
+//Without OB80 any time error = CPU STOP (cycle time exceeded, OB35 / OB40 / OB20
+//requested again while still running). With OB80: counted here, CPU keeps
+//running. A 2nd cycle time overrun in the SAME cycle still stops the CPU.
+//Symbol: DB 43 "TIME ERROR DB". Clear = write 0 to the counters in a VAT.
+// FLT_ID 16#01 = OB1 cycle time exceeded (Info = run time of that cycle in mS)
+// FLT_ID 16#02 = an OB was requested while still running (Last_OB_Num)
+// other FLT_ID (TOD jump, wake up from power off ...) -> Cnt_Other
+VERSION : 0.1
+
+  STRUCT 	
+   Count : INT ;	//All Time Errors (DBW0)
+   Cnt_Cycle : INT ;	//FLT_ID 01: OB1 Cycle Time Exceeded (DBW2)
+   Cnt_OB_Busy : INT ;	//FLT_ID 02: OB Requested While Still Running (DBW4)
+   Cnt_Other : INT ;	//Other FLT_ID (DBW6)
+   Last_FLT_ID : BYTE ;	//Last OB80_FLT_ID (DBB8)
+   Last_OB_Num : BYTE ;	//Last OB80_OB_NUM (DBB9)
+   Last_Info : WORD ;	//Last OB80_ERROR_INFO (01: Cycle Time mS) (DBW10)
+   Last_Ev_Class : BYTE ;	//Last OB80_ERR_EV_CLASS (DBB12)
+   Last_Ev_Num : BYTE ;	//Last OB80_ERR_EV_NUM (DBB13)
+   Max_Cycle_ms : INT ;	//Longest Exceeded Cycle [mS] (DBW14)
+   Last_DT : DATE_AND_TIME ;	//Date / Time of the Last Error (DBB16)
+  END_STRUCT ;	
+BEGIN
+   Count := 0; 
+   Cnt_Cycle := 0; 
+   Cnt_OB_Busy := 0; 
+   Cnt_Other := 0; 
+   Last_FLT_ID := B#16#0; 
+   Last_OB_Num := B#16#0; 
+   Last_Info := W#16#0; 
+   Last_Ev_Class := B#16#0; 
+   Last_Ev_Num := B#16#0; 
+   Max_Cycle_ms := 0; 
+   Last_DT := DT#90-1-1-0:0:0.000; 
+END_DATA_BLOCK
