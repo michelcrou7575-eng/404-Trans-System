@@ -124,6 +124,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-08 | ALL12 (running after the STOP / restore) | = ALL10 + user edit FC966 (14N2: O #SERVICE_RUN). OB1 = v1.5 edited (HMI on M6.1 both edges, NO FC9 call). HW Config = same content (exported with STEP 7 V5.5 SP4). NOT in the PLC: FC974 v0.4 / DB41, FC954 v0.8, FC912 v0.12, FC9 v0.7 / DB3 v0.6. Suspected: 'download all blocks' reset the DB actual values (DB15 class times, DB12 / DB50 times, DB1, DB10, DB40) |
 | 2026-12-08 | FC954 v0.8 | Pivot manual (service + LAUER jog) no longer blocked by B10.6 / Pivot_Disable |
 | 2026-12-08 | Loader too high | FC974 v0.4 + DB41: measurement of the slow zone and of the overshoot past P11.4 / P13.2 before any fix |
 | 2026-12-08 | FC9 v0.7 | VAT: scan 17 mS without FC9, 28 mS with the old FC9 v0.1 (33 calls of FC3). Rewritten lean (no FC calls, time stamps, 100 mS totals) for 58 sensors. FC9 v0.6 (58 calls, ~20 mS) must NOT be loaded |
