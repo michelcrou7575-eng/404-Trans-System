@@ -1,0 +1,334 @@
+ORGANIZATION_BLOCK "Cyclic 100mS"
+TITLE = "Cyclic Interrupt"
+//v0.3 2026-12-03 (from v0.1; the F19 change of v0.2 is NOT included, still on 
+//hold):
+//TIME SLICES to shorten each OB35 run (one run took ~25-30 mS = scan peaks).
+//MB 233 (free) counts 0, 1, 2. Every run: GENERAL FAULTS, HMI CONTROL, LIGHT BAR,
+//LAUER CALL (keys, service), LAUER COMM. Slice 0 only: HMI COMMS (FC1200, NS12
+//display only). Slice 1 only: LAUER MESSAGE1 (FC199, inside FC1 v0.1). = every 
+//300 mS.
+//v0.4 2026-12-03: NS12 needed more updates: HMI COMMS on slices 0 AND 2 (= 2 runs
+//out of 3, never in the same run as LAUER MESSAGE1 = slice 1). F19 still not 
+//included.
+//v0.5 2026-12-03: with FC1200 v0.2 (always current, own animation tick) HMI COMMS
+//is called EVERY run again. Only LAUER MESSAGE1 stays sliced (slice 1, FC1 v0.1).
+//v0.6 2026-12-03: HMI COMMS (FC1200 v0.6) moved to OB1 v1.5: every 50 mS (both
+//edges of M6.0). Not called here any more.
+//v0.7 2026-12-08: + RUN TIME per call (show only) in DB 42 "OB35 PROFILE DB":
+//SFC64 TIME_TCK before / after each call -> Max_ms + Avg_x100 (0.01 mS over 100 runs).
+//Calls, order and parameters unchanged. Remove = load OB35 v0.6 again.
+VERSION : 0.7
+
+
+VAR_TEMP
+  OB35_EV_CLASS : BYTE ;	//Bits 0-3 = 1 (Coming event), Bits 4-7 = 1 (Event class 1)
+  OB35_STRT_INF : BYTE ;	//16#36 (OB 35 has started)
+  OB35_PRIORITY : BYTE ;	//Priority of OB Execution
+  OB35_OB_NUMBR : BYTE ;	//35 (Organization block 35, OB35)
+  OB35_RESERVED_1 : BYTE ;	//Reserved for system
+  OB35_RESERVED_2 : BYTE ;	//Reserved for system
+  OB35_PHASE_OFFSET : WORD ;	//Phase offset (msec)
+  OB35_RESERVED_3 : INT ;	//Reserved for system
+  OB35_EXC_FREQ : INT ;	//Frequency of execution (msec)
+  OB35_DATE_TIME : DATE_AND_TIME ;	//Date and time OB35 started
+  T_Start : TIME ;	//v0.7: SFC64 at the Start of OB35
+  T_Prev : TIME ;	//v0.7: SFC64 Before the Call
+  T_Now : TIME ;	//v0.7: SFC64 After the Call
+  D_ms : DINT ;	//v0.7: Run Time of the Call [mS]
+END_VAR
+BEGIN
+NETWORK
+TITLE =Time Slice Counter - MB 233 = 0, 1, 2 (One Step per OB35 Run)
+
+      CALL "TIME_TCK" (
+           RET_VAL                  := #T_Start);
+      L     #T_Start; 
+      T     #T_Prev; 
+//;
+      L     MB   233; 
+      L     1; 
+      +I    ; 
+      T     MB   233; 
+      L     3; 
+      <I    ; 
+      JC    S001; 
+
+      L     0; 
+      T     MB   233; 
+
+S001: NOP   0; 
+NETWORK
+TITLE =CYCLIC 100 mS 
+
+      CALL "GENERAL FAULTS" ;
+//; v0.7 Run Time -> "OB35 PROFILE DB".GF
+      CALL "TIME_TCK" (
+           RET_VAL                  := #T_Now);
+      L     #T_Now; 
+      L     #T_Prev; 
+      -D    ; 
+      T     #D_ms; 
+      L     L#0; 
+      >=D   ; // D_ms >= 0? (Tick Wrap Every 24 Days -> 0)
+      JC    WGF; 
+      L     L#0; 
+      T     #D_ms; 
+WGF:  NOP   0; 
+      L     "OB35 PROFILE DB".GF.Sum; 
+      L     #D_ms; 
+      +D    ; 
+      T     "OB35 PROFILE DB".GF.Sum; 
+      L     "OB35 PROFILE DB".GF.Max_ms; 
+      ITD   ; 
+      L     #D_ms; 
+      >D    ; // New Max? (ACCU1 = D_ms)
+      JCN   XGF; 
+      T     "OB35 PROFILE DB".GF.Max_ms; 
+XGF:  L     #T_Now; 
+      T     #T_Prev; 
+      CALL "HMI CONTROL" ;
+//; v0.7 Run Time -> "OB35 PROFILE DB".HC
+      CALL "TIME_TCK" (
+           RET_VAL                  := #T_Now);
+      L     #T_Now; 
+      L     #T_Prev; 
+      -D    ; 
+      T     #D_ms; 
+      L     L#0; 
+      >=D   ; // D_ms >= 0? (Tick Wrap Every 24 Days -> 0)
+      JC    WHC; 
+      L     L#0; 
+      T     #D_ms; 
+WHC:  NOP   0; 
+      L     "OB35 PROFILE DB".HC.Sum; 
+      L     #D_ms; 
+      +D    ; 
+      T     "OB35 PROFILE DB".HC.Sum; 
+      L     "OB35 PROFILE DB".HC.Max_ms; 
+      ITD   ; 
+      L     #D_ms; 
+      >D    ; // New Max? (ACCU1 = D_ms)
+      JCN   XHC; 
+      T     "OB35 PROFILE DB".HC.Max_ms; 
+XHC:  L     #T_Now; 
+      T     #T_Prev; 
+//  CALL "HMI COMMS" - v0.6: Moved to OB1 v1.5 (Every 50 mS)
+      CALL "LIGHT BAR" ;
+//; v0.7 Run Time -> "OB35 PROFILE DB".LB
+      CALL "TIME_TCK" (
+           RET_VAL                  := #T_Now);
+      L     #T_Now; 
+      L     #T_Prev; 
+      -D    ; 
+      T     #D_ms; 
+      L     L#0; 
+      >=D   ; // D_ms >= 0? (Tick Wrap Every 24 Days -> 0)
+      JC    WLB; 
+      L     L#0; 
+      T     #D_ms; 
+WLB:  NOP   0; 
+      L     "OB35 PROFILE DB".LB.Sum; 
+      L     #D_ms; 
+      +D    ; 
+      T     "OB35 PROFILE DB".LB.Sum; 
+      L     "OB35 PROFILE DB".LB.Max_ms; 
+      ITD   ; 
+      L     #D_ms; 
+      >D    ; // New Max? (ACCU1 = D_ms)
+      JCN   XLB; 
+      T     "OB35 PROFILE DB".LB.Max_ms; 
+XLB:  L     #T_Now; 
+      T     #T_Prev; 
+
+//  CALL  "Sensor Check Calls"
+NETWORK
+TITLE =Lauer Comms
+
+      CALL "LAUER CALL" ;
+//; v0.7 Run Time -> "OB35 PROFILE DB".LC
+      CALL "TIME_TCK" (
+           RET_VAL                  := #T_Now);
+      L     #T_Now; 
+      L     #T_Prev; 
+      -D    ; 
+      T     #D_ms; 
+      L     L#0; 
+      >=D   ; // D_ms >= 0? (Tick Wrap Every 24 Days -> 0)
+      JC    WLC; 
+      L     L#0; 
+      T     #D_ms; 
+WLC:  NOP   0; 
+      L     "OB35 PROFILE DB".LC.Sum; 
+      L     #D_ms; 
+      +D    ; 
+      T     "OB35 PROFILE DB".LC.Sum; 
+      L     "OB35 PROFILE DB".LC.Max_ms; 
+      ITD   ; 
+      L     #D_ms; 
+      >D    ; // New Max? (ACCU1 = D_ms)
+      JCN   XLC; 
+      T     "OB35 PROFILE DB".LC.Max_ms; 
+XLC:  L     #T_Now; 
+      T     #T_Prev; 
+
+NETWORK
+TITLE =Lauer Comms
+
+      CALL "LAUER COMM FC" (
+           UBDB                     := "DB LAUER",
+           RXFA                     := 36,
+           RXLE                     := 32,
+           TXFA                     := 3,
+           TXLE                     := 32,
+           RSET                     := "M 210.1",
+           TIMT                     := "Timer 105",
+           TIMZ                     := S5T#1S,
+           COFF                     := "LAUER RESTART FC",
+           INIT                     := "LAUER COMM ERR FC",
+           RFLM                     := "M 210.0",
+           EROR                     := "M 210.2");
+//; v0.7 Run Time -> "OB35 PROFILE DB".CO
+      CALL "TIME_TCK" (
+           RET_VAL                  := #T_Now);
+      L     #T_Now; 
+      L     #T_Prev; 
+      -D    ; 
+      T     #D_ms; 
+      L     L#0; 
+      >=D   ; // D_ms >= 0? (Tick Wrap Every 24 Days -> 0)
+      JC    WCO; 
+      L     L#0; 
+      T     #D_ms; 
+WCO:  NOP   0; 
+      L     "OB35 PROFILE DB".CO.Sum; 
+      L     #D_ms; 
+      +D    ; 
+      T     "OB35 PROFILE DB".CO.Sum; 
+      L     "OB35 PROFILE DB".CO.Max_ms; 
+      ITD   ; 
+      L     #D_ms; 
+      >D    ; // New Max? (ACCU1 = D_ms)
+      JCN   XCO; 
+      T     "OB35 PROFILE DB".CO.Max_ms; 
+XCO:  L     #T_Now; 
+      T     #T_Prev; 
+NETWORK
+TITLE =v0.7 OB35 Profile - Total, Averages, Reset
+
+//; v0.7 Run Time -> "OB35 PROFILE DB".TOT
+      CALL "TIME_TCK" (
+           RET_VAL                  := #T_Now);
+      L     #T_Now; 
+      L     #T_Start; 
+      -D    ; 
+      T     #D_ms; 
+      L     L#0; 
+      >=D   ; // D_ms >= 0? (Tick Wrap Every 24 Days -> 0)
+      JC    WTOT; 
+      L     L#0; 
+      T     #D_ms; 
+WTOT: NOP   0; 
+      L     "OB35 PROFILE DB".TOT.Sum; 
+      L     #D_ms; 
+      +D    ; 
+      T     "OB35 PROFILE DB".TOT.Sum; 
+      L     "OB35 PROFILE DB".TOT.Max_ms; 
+      ITD   ; 
+      L     #D_ms; 
+      >D    ; // New Max? (ACCU1 = D_ms)
+      JCN   XTOT; 
+      T     "OB35 PROFILE DB".TOT.Max_ms; 
+XTOT:  L     #T_Now; 
+      T     #T_Prev; 
+//;
+      L     "OB35 PROFILE DB".Runs; 
+      L     L#1; 
+      +D    ; 
+      T     "OB35 PROFILE DB".Runs; 
+      L     "OB35 PROFILE DB".Count; 
+      L     1; 
+      +I    ; 
+      T     "OB35 PROFILE DB".Count; 
+      L     "OB35 PROFILE DB".Window; 
+      <I    ; // Count < Window -> No Average Yet
+      JC    PRS; 
+      L     "OB35 PROFILE DB".Window; 
+      L     1; 
+      <I    ; // Window 0 -> No Division
+      JC    PRS; 
+//;
+      L     "OB35 PROFILE DB".GF.Sum; 
+      L     L#100; 
+      *D    ; 
+      L     "OB35 PROFILE DB".Window; 
+      ITD   ; 
+      /D    ; 
+      T     "OB35 PROFILE DB".GF.Avg_x100; 
+      L     L#0; 
+      T     "OB35 PROFILE DB".GF.Sum; 
+//;
+      L     "OB35 PROFILE DB".HC.Sum; 
+      L     L#100; 
+      *D    ; 
+      L     "OB35 PROFILE DB".Window; 
+      ITD   ; 
+      /D    ; 
+      T     "OB35 PROFILE DB".HC.Avg_x100; 
+      L     L#0; 
+      T     "OB35 PROFILE DB".HC.Sum; 
+//;
+      L     "OB35 PROFILE DB".LB.Sum; 
+      L     L#100; 
+      *D    ; 
+      L     "OB35 PROFILE DB".Window; 
+      ITD   ; 
+      /D    ; 
+      T     "OB35 PROFILE DB".LB.Avg_x100; 
+      L     L#0; 
+      T     "OB35 PROFILE DB".LB.Sum; 
+//;
+      L     "OB35 PROFILE DB".LC.Sum; 
+      L     L#100; 
+      *D    ; 
+      L     "OB35 PROFILE DB".Window; 
+      ITD   ; 
+      /D    ; 
+      T     "OB35 PROFILE DB".LC.Avg_x100; 
+      L     L#0; 
+      T     "OB35 PROFILE DB".LC.Sum; 
+//;
+      L     "OB35 PROFILE DB".CO.Sum; 
+      L     L#100; 
+      *D    ; 
+      L     "OB35 PROFILE DB".Window; 
+      ITD   ; 
+      /D    ; 
+      T     "OB35 PROFILE DB".CO.Avg_x100; 
+      L     L#0; 
+      T     "OB35 PROFILE DB".CO.Sum; 
+//;
+      L     "OB35 PROFILE DB".TOT.Sum; 
+      L     L#100; 
+      *D    ; 
+      L     "OB35 PROFILE DB".Window; 
+      ITD   ; 
+      /D    ; 
+      T     "OB35 PROFILE DB".TOT.Avg_x100; 
+      L     L#0; 
+      T     "OB35 PROFILE DB".TOT.Sum; 
+//;
+      L     0; 
+      T     "OB35 PROFILE DB".Count; 
+PRS:  AN    "OB35 PROFILE DB".Reset_Max; 
+      JC    PEND; 
+      L     0; 
+      T     "OB35 PROFILE DB".GF.Max_ms; 
+      T     "OB35 PROFILE DB".HC.Max_ms; 
+      T     "OB35 PROFILE DB".LB.Max_ms; 
+      T     "OB35 PROFILE DB".LC.Max_ms; 
+      T     "OB35 PROFILE DB".CO.Max_ms; 
+      T     "OB35 PROFILE DB".TOT.Max_ms; 
+      SET   ; 
+      R     "OB35 PROFILE DB".Reset_Max; 
+PEND: NOP   0; 
+END_ORGANIZATION_BLOCK

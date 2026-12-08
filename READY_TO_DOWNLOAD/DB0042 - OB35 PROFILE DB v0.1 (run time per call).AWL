@@ -1,0 +1,71 @@
+DATA_BLOCK DB 42
+TITLE =OB35 Profile - Run Time per Call
+//v0.1 2026-12-08: written by OB35 v0.7 "Cyclic 100mS" (SFC64 TIME_TCK, 1 mS tick).
+//Per call: Max_ms since Reset_Max, Avg_x100 = AVERAGE in 0.01 mS over Window runs
+//(100 runs = 10 s; the 1 mS tick averages out over many runs). Show only:
+//no effect on the machine. Symbol: DB 42 "OB35 PROFILE DB".
+// DBX0.0 Reset_Max | DBW2 Window | DBW4 Count | DBD6 Runs
+// Groups of 8 bytes from DBB10: +0 Sum (DINT), +4 Max_ms, +6 Avg_x100
+// GF DBB10 | HC DBB18 | LB DBB26 | LC DBB34 | CO DBB42 | TOT DBB50
+VERSION : 0.1
+
+  STRUCT 	
+   Reset_Max : BOOL ;	//1 = Clear All Max (Auto Reset) (DBX0.0)
+   Window : INT  := 100;	//OB35 Runs per Average (DBW2)
+   Count : INT ;	//Runs in This Window (DBW4)
+   Runs : DINT ;	//OB35 Runs Since Load (DBD6)
+   GF : STRUCT 	//GENERAL FAULTS (FC212) - DBB10
+    Sum : DINT ;	//Internal: Sum Over the Window [mS]
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x100 : INT ;	//AVERAGE [0.01 mS] (Last Window) - DBW16
+   END_STRUCT ;	
+   HC : STRUCT 	//HMI CONTROL (FC1100) - DBB18
+    Sum : DINT ;	//Internal: Sum Over the Window [mS]
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x100 : INT ;	//AVERAGE [0.01 mS] (Last Window) - DBW24
+   END_STRUCT ;	
+   LB : STRUCT 	//LIGHT BAR - DBB26
+    Sum : DINT ;	//Internal: Sum Over the Window [mS]
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x100 : INT ;	//AVERAGE [0.01 mS] (Last Window) - DBW32
+   END_STRUCT ;	
+   LC : STRUCT 	//LAUER CALL (FC1, + LAUER MESSAGE1 every 300 mS) - DBB34
+    Sum : DINT ;	//Internal: Sum Over the Window [mS]
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x100 : INT ;	//AVERAGE [0.01 mS] (Last Window) - DBW40
+   END_STRUCT ;	
+   CO : STRUCT 	//LAUER COMM FC (FC103) - DBB42
+    Sum : DINT ;	//Internal: Sum Over the Window [mS]
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x100 : INT ;	//AVERAGE [0.01 mS] (Last Window) - DBW48
+   END_STRUCT ;	
+   TOT : STRUCT 	//WHOLE OB35 (All Calls) - DBB50
+    Sum : DINT ;	//Internal: Sum Over the Window [mS]
+    Max_ms : INT ;	//MAX Since Reset [mS]
+    Avg_x100 : INT ;	//AVERAGE [0.01 mS] (Last Window) - DBW56
+   END_STRUCT ;	
+  END_STRUCT ;	
+BEGIN
+   Reset_Max := FALSE; 
+   Window := 100; 
+   Count := 0; 
+   Runs := L#0; 
+   GF.Sum := L#0; 
+   GF.Max_ms := 0; 
+   GF.Avg_x100 := 0; 
+   HC.Sum := L#0; 
+   HC.Max_ms := 0; 
+   HC.Avg_x100 := 0; 
+   LB.Sum := L#0; 
+   LB.Max_ms := 0; 
+   LB.Avg_x100 := 0; 
+   LC.Sum := L#0; 
+   LC.Max_ms := 0; 
+   LC.Avg_x100 := 0; 
+   CO.Sum := L#0; 
+   CO.Max_ms := 0; 
+   CO.Avg_x100 := 0; 
+   TOT.Sum := L#0; 
+   TOT.Max_ms := 0; 
+   TOT.Avg_x100 := 0; 
+END_DATA_BLOCK
