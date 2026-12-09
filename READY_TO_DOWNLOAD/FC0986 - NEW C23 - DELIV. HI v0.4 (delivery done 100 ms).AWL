@@ -21,10 +21,12 @@ TITLE =NEW FC986 (was FC1086) - Conveyor 23 - Delivery Second Level
 //resync (packet removed by hand) unchanged. C13 (FC966) and C23 (FC986) 
 //identical.
 NAME : POS_15_H
-//v0.4 2026-12-08: STOP at the exit sensor also done by OB40 v0.2 (I17.3 = B15.7). The output
-//networks (release, fast, slow, delivering ON) run with interrupts HELD (SFC41
-//DIS_AIRT / SFC42 EN_AIRT): an interrupt in the middle cannot be overwritten with
-//an old result (A54.0-2). Held interrupts run right after (no edge lost). Logic unchanged.
+//v0.4 2026-12-09: step 24N6 "delivery done" only after the exit sensor B 15.7 is CLEAR for
+//>= 100 mS (T 91, free), was 1 scan. A short dropout (U-shape packet sag at the
+//beam) ended the delivery in the middle of a packet: C23 stopped with the packet
+//half on the fingers while the loader went on loading. Same 100 mS as the loader
+//"packet loaded" (FC970 v0.5 Timer 71). 100 mS = 50 mm at 30 m/min, collating gap
+//~200 mm. C13 (FC966) and C23 (FC986) identical.
 VERSION : 0.4
 
 
@@ -32,7 +34,6 @@ VAR_TEMP
   MAIN_SERVICE_2_SW : BOOL ;	
   SERVICE_RUN : BOOL ;	
   INITIALISATION : BOOL ;	//NS12 INIT PB (Service)
-  AIRT_RET : INT ;	//v0.4: SFC41 / SFC42 Return
   FINGERS_READY : BOOL ;	//v0.3: Loader Fingers Ready to Receive
 END_VAR
 BEGIN
@@ -202,7 +203,12 @@ M002: NOP   0;
 NETWORK
 TITLE =Step     24N6 - Conveyor 23 - Delivery Done
 
-      AN    "B 15.7"; 
+      AN    "B 15.7"; // v0.4: Exit Sens CLEAR >= 100 mS (Was 1 Scan)
+      A     "M 87.4"; 
+      L     S5T#100MS; 
+      SD    T     91; 
+//;
+      A     T     91; 
       A     "M 86.0"; 
       A     "M 87.4"; 
       S     "M 87.5"; 
@@ -240,9 +246,6 @@ M003: L     2#0;
 M004: NOP   0; 
 NETWORK
 TITLE =Conveyor  23 VFD - Release
-
-      CALL "DIS_AIRT" (// v0.4: Hold Interrupts (OB40 C23 Stop) Until EN_AIRT
-           RET_VAL                  := #AIRT_RET);
 
       A(    ; 
       A     "M 87.1"; 
@@ -290,7 +293,4 @@ TITLE =Conveyor 23 - Delivering ON
       O     "M 87.3"; 
       )     ; 
       R     "M 86.4"; 
-//;
-      CALL "EN_AIRT" (// v0.4: Interrupts Released
-           RET_VAL                  := #AIRT_RET);
 END_FUNCTION
