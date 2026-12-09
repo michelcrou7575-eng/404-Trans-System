@@ -14,21 +14,14 @@ TITLE =NEW FC974 (was FC1074) - Feeder Lift Pos. 16
 //SERVICE
 //UP / TOP moves (DOWN already checked it). Automatic unchanged.
 NAME : FEEDER
-//v0.4 2026-12-08: + network "Level Positioning Check" (measurement only, DB41
-//"LOADER CHECK DB"): time at slow before the stop prox, and "stop prox lost after
-//the stop" (coasted past the level = too high). Lift control unchanged.
-//v0.5 2026-12-09: the loader STOP at P11.4 / P13.2 is also done by OB40 v0.3 (card
-//I16.6 / I16.7). The FAST and SLOW networks run with interrupts HELD (SFC41
-//DIS_AIRT / SFC42 EN_AIRT): an interrupt in the middle cannot be overwritten with
-//an old result (A50.2 / A50.3). Held interrupts run right after. Logic unchanged.
-//v0.6 2026-12-09: the lift started DOWN (16N6, then fast down) while the packet
-//rear was still on the C13 / C23 end: "packet loaded" (M71.3) only means the rear
-//passed B11.2 / B15.7 (100 mS), and the beam is ~100 mm before the conveyor end.
-//16N6 now waits 300 mS more (T 92, free). Slow ~10 mm/s per Hz: C13 35 Hz =
-//~350 mm/s, C23 30 Hz = ~300 mm/s -> 100 mS + 300 mS = 120...140 mm past the beam.
-//To tune: change S5T#300MS in network 16N6. Nothing else changed.
-//v0.7 2026-12-09: = v0.6 content on top of v0.5 (DB41 recorder + interrupt holds +
-//down 300 mS). For later. The PLC runs v0.3: load v0.6 (lean) first.
+//v0.7 2026-12-09 (LEAN, from v0.3 = PLC since 2026-12-08; v0.4 / v0.5 / v0.6 NOT
+//included): the lift started DOWN while the packet rear was still on the C13 / C23
+//end (beam B11.2 / B15.7 ~100 mm before the end). Step 16N7 "delivery enable"
+//(-> down motion A50.1 + fast A50.2) now waits until 16N6 (M75.5) is ON for 300 mS
+//(T 92, free). 16N6 itself is set at once as in v0.3: FC970 step 15N3 uses
+//"AN M75.5" as interlock (v0.6 delayed 16N6 -> C13 / C23 kept delivering: WRONG,
+//withdrawn). M75.6 is only read in FC974 (manual mode, 16N8, down, fast).
+//Tune: S5T#300MS in network 16N7.
 VERSION : 0.7
 
 
@@ -42,9 +35,6 @@ VAR_TEMP
   LOADER_LIFT_UP_PB : BOOL ;	
   LOADER_LIFT_DN_PB : BOOL ;	
   LOADER_LIFT_JOG_UP : BOOL ;	
-  AIRT_RET : INT ;	//v0.5: SFC41 / SFC42 Return
-  T_NOW : TIME ;	//v0.4: SFC64 Time [mS]
-  NOW : INT ;	//v0.4: Low Word
 END_VAR
 BEGIN
 NETWORK
@@ -236,12 +226,7 @@ TITLE =Step 16N5 - Loader Lift - At Loading Position
 NETWORK
 TITLE =Step 16N6 - Loader Lift - Down
 
-      A     "M 71.3"; // Packet Loaded (FC970: B11.2 / B15.7 Clear >= 100 mS)
-      A     "M 75.4"; // At Loading Position
-      L     S5T#300MS; // v0.6: + 300 mS = Packet Rear Off the C13 / C23 End
-      SD    T     92; 
-//;
-      A     T     92; // v0.6: Was "M 71.3" Directly
+      A     "M 71.3"; 
       AN    "M 71.6"; 
       A     "M 74.0"; 
       A     "M 75.4"; 
@@ -249,10 +234,14 @@ TITLE =Step 16N6 - Loader Lift - Down
 NETWORK
 TITLE =Step 16N7 - Loader Lift - Delivery Enable
 
+      A     "M 75.5"; // 16N6 Lift Down Step (Set at Once, as v0.3)
+      L     S5T#300MS; // v0.7: Wait 300 mS = Packet Rear Off the C13 / C23 End
+      SD    T     92; 
+//;
       A     "S 2.6"; 
       A     #SAFETY_LIGHT_CURTAIN; 
       A     "M 74.0"; 
-      A     "M 75.5"; 
+      A     T     92; // v0.7: Was "M 75.5" Directly
       S     "M 75.6"; 
 NETWORK
 TITLE =Step 16N8 - Loader Lift - Delivery Position
@@ -406,9 +395,6 @@ TITLE =Loader Lift - Down Motion
 NETWORK
 TITLE =Loader Lift - Fast
 
-      CALL "DIS_AIRT" (// v0.5: Hold Interrupts (OB40 Loader Stop) Until EN_AIRT
-           RET_VAL                  := #AIRT_RET);
-
       A(    ; 
       A     "M 75.2"; 
       AN    "M 75.3"; 
@@ -447,9 +433,6 @@ TITLE =Loader Lift - Slow
       )     ; 
       A     "M 74.0"; 
       =     "A 50.3"; 
-//;
-      CALL "EN_AIRT" (// v0.5: Interrupts Released
-           RET_VAL                  := #AIRT_RET);
 NETWORK
 TITLE =Q PB-L - Status Lamp
 
@@ -458,78 +441,4 @@ TITLE =Q PB-L - Status Lamp
       A     "M 145.4"; 
       O     "Timer 0"; 
       =     "A 49.6"; 
-NETWORK
-TITLE =Level Positioning Check (v0.4) - Measurement Only (DB41)
-
-      CALL "TIME_TCK" (
-           RET_VAL                  := #T_NOW);
-      L     #T_NOW; 
-      T     #NOW; 
-//;
-      A     "M 75.3"; // 16N4 - Slow Start
-      FP    "LOADER CHECK DB".FP_Slow; 
-      JCN   L01; 
-      L     #NOW; 
-      T     "LOADER CHECK DB".T_Slow; 
-L01:  A     "M 75.4"; // 16N5 - Stop at the Level
-      FP    "LOADER CHECK DB".FP_Stop; 
-      JCN   L03; 
-      L     #NOW; 
-      L     "LOADER CHECK DB".T_Slow; 
-      -I    ; 
-      T     "LOADER CHECK DB".Last_Slow_ms; 
-      A     "M 73.6"; // Level 1 (C13)
-      JCN   L02; 
-      L     "LOADER CHECK DB".Last_Slow_ms; 
-      T     "LOADER CHECK DB".Last_Slow_ms_1L; 
-L02:  A     "M 73.7"; // Level 2 (C23)
-      JCN   L04; 
-      L     "LOADER CHECK DB".Last_Slow_ms; 
-      T     "LOADER CHECK DB".Last_Slow_ms_2L; 
-L04:  L     "LOADER CHECK DB".Moves_Count; 
-      L     1; 
-      +I    ; 
-      T     "LOADER CHECK DB".Moves_Count; 
-      L     "LOADER CHECK DB".Last_Slow_ms; 
-      L     "LOADER CHECK DB".Min_Slow_ms; 
-      <I    ; 
-      JCN   L05; 
-      L     "LOADER CHECK DB".Short_Count; 
-      L     1; 
-      +I    ; 
-      T     "LOADER CHECK DB".Short_Count; 
-L05:  L     #NOW; 
-      T     "LOADER CHECK DB".T_Stop; 
-      SET   ; 
-      S     "LOADER CHECK DB".Watch; 
-//;
-L03:  A     "LOADER CHECK DB".Watch; // 3 s After the Stop
-      JCN   L09; 
-      L     #NOW; 
-      L     "LOADER CHECK DB".T_Stop; 
-      -I    ; 
-      L     3000; 
-      >I    ; 
-      JC    L08; 
-      A     "M 75.4"; // Still at the Loading Position
-      AN    "M 75.5"; // Not Going Down Yet
-      JCN   L09; 
-      A     "M 73.6"; 
-      A     "P 11.4"; // 1 = NOT at Level Low Any More
-      JCN   L06; 
-      L     "LOADER CHECK DB".Lost_Count_1L; 
-      L     1; 
-      +I    ; 
-      T     "LOADER CHECK DB".Lost_Count_1L; 
-      JU    L08; 
-L06:  A     "M 73.7"; 
-      A     "P 13.2"; // 1 = NOT at Level High Any More
-      JCN   L09; 
-      L     "LOADER CHECK DB".Lost_Count_2L; 
-      L     1; 
-      +I    ; 
-      T     "LOADER CHECK DB".Lost_Count_2L; 
-L08:  SET   ; 
-      R     "LOADER CHECK DB".Watch; 
-L09:  NOP   0; 
 END_FUNCTION
