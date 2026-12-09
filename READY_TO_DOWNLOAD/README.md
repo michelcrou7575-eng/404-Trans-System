@@ -132,6 +132,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-09 | Timer relay K49.4 (cabinet, 'operator timer', contact -> E3.1) | Turned down by the user: shorter wait between fingers tilt down (15N9) and fingers retract (15N10). Not in the PLC. Write the new setting on the cabinet door |
 | 2026-12-09 | FC974 header | User set VERSION 0.7 + v0.7 comment line: PLC FC974 = repo FC974 v0.7 LEAN |
 | 2026-12-09 | FC974 v0.7 LEAN content in the PLC (header still v0.3) | User replaced only network 16 (16N7) in v0.3: compiled OK, loaded, lift goes down later, much better. PLC = Ground Zero + FC974 v0.7 LEAN (+ C13 drive P1001 35 / P1002 15) |
 | 2026-12-09 | FC974 v0.6 WITHDRAWN -> v0.7 LEAN | v0.6 delayed 16N6 (M75.5): FC970 15N3 'AN M75.5' interlock stayed open, C13 / C23 kept delivering, all packets went onto the loader. v0.7: 16N6 as v0.3, 16N7 (down motion) delayed 300 mS |
