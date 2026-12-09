@@ -131,6 +131,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-09 | ALL15.AWL + simatic 300.cfg (user upload, checked) | 94 blocks = Ground Zero + DB41, DB42, DB43, DB44, OB80, OB85. Identical to the repo files: FC954 v0.9, FC966 / FC986 v0.5, FC970 v0.5, FC974 v0.5, OB35 v0.7, OB40 v0.3, DB40 v0.3, FC9 v0.7 (OB1 call still commented), OB80 / OB85 v0.1 (OB85 calls "STP" by symbol). DB40 enables all 0 (start values). HW: card ch 10-11 RISING + FALLING (falling not needed, OB40 ignores it), ch 6-7 FALLING. Symbol comments E16.6 / E16.7 still P11.5 / P13.1, E17.2 / E17.3 still FREE. Status columns unchanged until GO |
 | 2026-12-09 | OB40 v0.3, DB40 v0.3, FC974 v0.5 | + loader stop at P11.4 / P13.2 by interrupt (I16.6 / I16.7, falling). OB40 / DB40 v0.2 (never loaded) replaced. Card: I16.6 P11.4, I16.7 P13.2, I17.0 B10.4, I17.1 free, I17.2 B11.2, I17.3 B15.7 |
 | 2026-12-09 | FC966 / FC986 v0.4, FC970 v0.5 | Delivery done and packet loaded both on exit sensor clear >= 100 mS. Interrupt versions renumbered FC966 / FC986 v0.5 (= v0.4 + interrupt, still waiting for GO) |
 | 2026-12-08 | OB40 v0.2, DB40 v0.2, FC966 / FC986 v0.4 | C13 / C23 stop by interrupt (B11.2 -> I17.2, B15.7 -> I17.3). Also found: today the stop comes 1 scan after 14N4 (M66.4 'delivering ON' is reset only in the last network) = up to 2 scans late |
