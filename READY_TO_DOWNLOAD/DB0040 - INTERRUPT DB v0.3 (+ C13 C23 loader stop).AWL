@@ -7,7 +7,10 @@ TITLE =Interrupt Card I16 - C9 Stop + C4 Length (OB40 / OB20)
 //Both functions OFF until the wires are in and HW Config is set (Enable_...).
 //v0.2 2026-12-08: DBX0.5 Enable_C13, DBX0.6 Enable_C23 (were spares), + DBW22
 //C13_Stop_Count, DBW24 C23_Stop_Count (stops done by OB40 v0.2). Enables = 0.
-VERSION : 0.2
+//v0.3 2026-12-09: DBX0.7 Enable_Loader (was spare), + DBW26 Loader_Stop_Count_1L,
+//DBW28 Loader_Stop_Count_2L (loader stops at P11.4 / P13.2 done by OB40 v0.3).
+//All enables = 0.
+VERSION : 0.3
 
 
   STRUCT 	
@@ -18,7 +21,7 @@ VERSION : 0.2
    C9_Armed : BOOL ;	//DBX0.4 OB40 Started OB20 (Stop Pending) - Timer 62 Waits
    Enable_C13 : BOOL ;	//v0.2: 1 = C13 Stop by Interrupt I17.2 (B11.2) (DBX0.5)
    Enable_C23 : BOOL ;	//v0.2: 1 = C23 Stop by Interrupt I17.3 (B15.7) (DBX0.6)
-   Spare_0_7 : BOOL ;	//DBX0.7
+   Enable_Loader : BOOL ;	//v0.3: 1 = Loader Stop by Interrupt I16.6 (P11.4) / I16.7 (P13.2) (DBX0.7)
    C9_Offset_ms : INT  := 25;	//DBW2 Added to the C9 Class Time [mS]: 25 = Same Average Stop as Before (1 Scan)
    C4_Cnt_On : INT ;	//DBW4 PIW 330 at B6.7 ON (Interrupt)
    C4_Cnt_Off : INT ;	//DBW6 PIW 330 at B6.7 OFF (Interrupt)
@@ -30,6 +33,8 @@ VERSION : 0.2
    OB40_Point : DWORD ;	//DBD18 Last OB40 Start Info (Channel Bits)
    C13_Stop_Count : INT ;	//v0.2: C13 Stops Done by OB40 (DBW22)
    C23_Stop_Count : INT ;	//v0.2: C23 Stops Done by OB40 (DBW24)
+   Loader_Stop_Count_1L : INT ;	//v0.3: Loader Stops at Level 1 (P11.4) Done by OB40 (DBW26)
+   Loader_Stop_Count_2L : INT ;	//v0.3: Loader Stops at Level 2 (P13.2) Done by OB40 (DBW28)
   END_STRUCT ;	
 BEGIN
    Enable_C9 := FALSE; 
@@ -39,7 +44,7 @@ BEGIN
    C9_Armed := FALSE; 
    Enable_C13 := FALSE; 
    Enable_C23 := FALSE; 
-   Spare_0_7 := FALSE; 
+   Enable_Loader := FALSE; 
    C9_Offset_ms := 25; 
    C4_Cnt_On := 0; 
    C4_Cnt_Off := 0; 
@@ -51,4 +56,6 @@ BEGIN
    OB40_Point := DW#16#0; 
    C13_Stop_Count := 0; 
    C23_Stop_Count := 0; 
+   Loader_Stop_Count_1L := 0; 
+   Loader_Stop_Count_2L := 0; 
 END_DATA_BLOCK
