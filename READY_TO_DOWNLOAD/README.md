@@ -132,6 +132,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-10 | HW Config downloaded again (user) | Interrupt card trimmed: ch 0-1 both edges (C4), ch 2-3 rising (C9), ch 4-5 OFF, ch 6-7 OFF, ch 8-9 OFF, ch 10-11 rising (C13 / C23), ch 12-13 falling (loader), ch 14-15 OFF. Fewer useless OB40 runs. Check after STOP -> RUN: DB40.DBX0.5 / 0.6 still 1 |
 | 2026-12-10 | **C13 + C23 interrupt stops VERIFIED** (FC986 v0.5 loaded, DBX0.5 = DBX0.6 = 1) | New loads from filling: C13 DB17 Stops 3 -> 4 and DB40.DBW22 0 -> 1 (slow 582 mS); C23 DBW24 0 -> 1 (slow 602 mS). Next-delivery stops: DBW30 = 3 (C13), DBW32 = 3 (C23). DBD18 = 524288 = channel 11. DB43 / DB44 = 0. OB40 wins the race with the scan: no OB40 v0.7 needed. Loader (DBX0.7) next: FC974 v0.8 = v0.7 + DIS_AIRT |
 | 2026-12-10 | FC986 v0.5 rebuilt from the PLC copy | Keeps the user network titles ('Conveyor 23 Filling - Fast', 'Conveyor 23 Delivery - Slow'). FC966 v0.5 already loaded had put back the old titles of 2 networks (titles only, no code): repo file corrected, rename in the editor if wanted |
 | 2026-12-10 | DB40 v0.4 + OB40 v0.6 loaded (user) | C13 slow-approach + next-delivery stops by interrupt available (DBX0.5). C23 next: FC986 v0.5 (= PLC v0.3 + 100 mS delivery done T 91 + DIS_AIRT / EN_AIRT), then DBX0.6 = 1 |
