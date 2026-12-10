@@ -60,3 +60,27 @@ Low-level service = ALL_SERVICE_ENABLE_SW AND CONVEYOR_11_SERVICE_SW AND SERVICE
 
 Each hand-over there is different (elevator, collators C3 / C4, flipper C7,
 turntable C8, pusher 2 C9): analysed one by one before writing.
+
+## Timeouts (phase 1 area, checked in ALL261210)
+
+Rule: a HOLD must never create a timeout fault or a step reset by itself.
+
+| Timer | Block | Condition (start) | Does | During a hold |
+|---|---|---|---|---|
+| T55 transfer max 20 s | FC954 C10 | M55.5 AND A48.0 | ends the transfer (11N7) | paused (belt off), restarts on resume |
+| T57 conveyor 30 s | FC954 | M55.1 AND A48.0 | resets C10 steps | paused |
+| T109 master 1 min | FC954 | A48.0 | resets C10 steps + clearing | paused |
+| T116 exit stuck 3 s | FC954 | B10.6 ON | C10 FAULT M54.7, only while the pivot moves | not concerned (pivot does not move during a transfer) |
+| **T54 infeed 6 s** | FC954 | M55.2 AND NOT M55.3 (collating) | **C10 FAULT M54.7** | not concerned in phase 1 (C9 -> C10 is phase 2) - **must get the hold in phase 2** |
+| T59 / T79 30 s (transfer part) | FC958 / FC978 | M59.3 .. AND A48.3 | ends the transfer | paused |
+| **T59 / T79 30 s (filling part)** | FC958 / FC978 | M59.1 AND NOT M59.2 (no motor condition) | resets C11 / C21 steps | **NOT paused**: C11 waiting for a held C10 resets every 30 s -> add "AND C10 not holding" |
+| T63 / T83 30 s (transfer part) | FC962 / FC982 | M63.3 .. AND A48.6 | ends the transfer | paused |
+| **T63 / T83 30 s (filling part)** | FC962 / FC982 | M63.1 AND NOT M63.2 | resets C12 / C22 steps | **NOT paused** -> add "AND C11 not holding" |
+| T66 / T86 30 s | FC966 / FC986 | filling AND A49.0 | resets steps | paused |
+| T67 / T87 empty 3 s | FC966 / FC986 | delivery AND B11.2 AND A49.0 | **C13 / C23 FAULT** M66.7 / M86.7 | paused |
+| T69 / T89 3 s | FC966 / FC986 | run-on AND A49.0 | next delivery | paused |
+| T70 fingers belt 6 s | FC970 | M71.3 AND A51.1 | resets fingers steps | paused |
+
+So: the timers that count while a motor runs pause by themselves (the hold switches
+the motor off). Only the "waiting while filling" timers (T59 / T63 / T79 / T83
+filling part, T54 in phase 2) need the hold added.
