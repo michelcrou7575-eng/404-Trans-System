@@ -21,16 +21,12 @@ TITLE =NEW FC986 (was FC1086) - Conveyor 23 - Delivery Second Level
 //resync (packet removed by hand) unchanged. C13 (FC966) and C23 (FC986) 
 //identical.
 NAME : POS_15_H
-//v0.4 2026-12-09: step 24N6 "delivery done" only after the exit sensor B 15.7 is CLEAR for
-//>= 100 mS (T 91, free), was 1 scan. A short dropout (U-shape packet sag at the
-//beam) ended the delivery in the middle of a packet: C23 stopped with the packet
-//half on the fingers while the loader went on loading. Same 100 mS as the loader
-//"packet loaded" (FC970 v0.5 Timer 71). 100 mS = 50 mm at 30 m/min, collating gap
-//~200 mm. C13 (FC966) and C23 (FC986) identical.
-//v0.5 2026-12-09: STOP at the exit sensor also done by OB40 v0.2 (I17.3 = B 15.7). The
-//output networks (release, fast, slow, delivering ON) run with interrupts HELD
-//(SFC41 DIS_AIRT / SFC42 EN_AIRT): an interrupt in the middle cannot be
-//overwritten with an old result (A54.0-2). Held interrupts run right after.
+//v0.4 2026-12-09: step 24N6 "delivery done" only after the exit sensor B 15.7 is CLEAR
+//for >= 100 mS (T 91, free), was 1 scan (U-shape packet sag dropout). Same 100 mS
+//as the loader "packet loaded" (FC970 v0.5 Timer 71).
+//v0.5 2026-12-10: STOP at B15.7 also done by OB40 (I17.3, DB40.DBX0.6 Enable_C23,
+//slow approach + next delivery). Output networks between DIS_AIRT / EN_AIRT.
+//Built from the PLC copy (ALL261210, user network titles kept).
 VERSION : 0.5
 
 
@@ -271,14 +267,14 @@ TITLE =Conveyor  23 VFD - Release
       A     "M 86.0"; 
       =     "A 54.0"; 
 NETWORK
-TITLE =Conveyor Filling
+TITLE =Conveyor 23 Filling - Fast
 
       A     "M 87.1"; 
       AN    "M 87.2"; 
       A     "M 86.0"; 
       =     "A 54.1"; 
 NETWORK
-TITLE =Conveyor  23 VFD - Slow
+TITLE =Conveyor 23 Delivery - Slow
 
       A(    ; 
       A     "M 87.2"; 

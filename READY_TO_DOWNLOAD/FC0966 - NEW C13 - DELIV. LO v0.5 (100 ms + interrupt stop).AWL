@@ -271,14 +271,14 @@ TITLE =Conveyor 13 VFD - Release
       A     "M 66.0"; 
       =     "A 49.0"; 
 NETWORK
-TITLE =Conveyor Filling
+TITLE =Conveyor 13 Filling - Fast
 
       A     "M 67.1"; 
       AN    "M 67.2"; 
       A     "M 66.0"; 
       =     "A 49.1"; 
 NETWORK
-TITLE =Conveyor 13 VFD - Slow
+TITLE =Conveyor 13 Delivery - Slow
 
       A(    ; 
       A     "M 67.2"; 

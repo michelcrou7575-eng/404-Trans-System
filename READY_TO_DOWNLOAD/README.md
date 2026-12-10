@@ -132,6 +132,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-10 | FC986 v0.5 rebuilt from the PLC copy | Keeps the user network titles ('Conveyor 23 Filling - Fast', 'Conveyor 23 Delivery - Slow'). FC966 v0.5 already loaded had put back the old titles of 2 networks (titles only, no code): repo file corrected, rename in the editor if wanted |
 | 2026-12-10 | DB40 v0.4 + OB40 v0.6 loaded (user) | C13 slow-approach + next-delivery stops by interrupt available (DBX0.5). C23 next: FC986 v0.5 (= PLC v0.3 + 100 mS delivery done T 91 + DIS_AIRT / EN_AIRT), then DBX0.6 = 1 |
 | 2026-12-10 | OB40 v0.6 + DB40 v0.4 (GO) | + NEXT-DELIVERY stop C13 / C23: rising B11.2 / B15.7 during the run-on (14N5 + 14N6 ON, 14N7 OFF, power + M0.3) -> MB67 / MB87 = 2#1111 (= FC966 / FC986 'Write 1 to Steps'), release / fast / slow off, PQB49 / PQB54. Counters DB40.DBW30 C13_Next_Count / DBW32 C23_Next_Count (DB40 v0.4, appended). Same enables DBX0.5 / 0.6. Load: DBX0.5 = 0, DB40 v0.4, OB40 v0.6, DBX0.5 = 1 |
 | 2026-12-10 | **C13 interrupt stop WORKS** (OB40 v0.5 loaded, DB40.DBX0.5 = 1) | After 3 packets: C13_Stop_Count = 1, DB40.DBD18 = 262144 = DW#16#00040000 = channel 10 (B11.2), DB17 C13 slow 586 mS / 0 errors, DB43 / DB44 = 0. Only the FIRST packet of a load stops in the slow approach (14N3 -> 14N4); the next packets stop through 'next delivery' (M66.6 -> MB67 = 2#1111, scan), not handled by OB40 |
