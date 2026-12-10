@@ -1,0 +1,283 @@
+// OB40 "PROCESS INTERRUPT" v0.3 - Network 1 - user layout 2026-12-10 + end-of-line comments
+// Code UNCHANGED (comments only). #DTC9 = user name for the C9 delay (was #DT / #DTT).
+// Paste into the STL editor of OB40 network 1 (no ";" needed in the editor).
+
+// ===== Which card? Only the interrupt card at address 16 is handled here
+
+      L     #OB40_MDL_ADDR              // Address of the card that interrupted (CPU fills it)
+      L     16                          // Our interrupt card = IB16 / IB17 (HW Config)
+      ==I                               // Same card?
+      JCN   X40                         // No -> do nothing, leave OB40
+
+      L     #OB40_POINT_ADDR            // Which channels interrupted (1 bit per channel)
+      T     "INTERRUPT DB".OB40_Point   // Keep the last one for a VAT check (DB40.DBD18)
+//;
+      L     "PIB 16"                    // Read I16.0...I16.7 NOW, straight from the card
+      T     #IN16                       // Keep it (inputs of this instant)
+//;
+      L     #IN16                       // Card inputs I16.x
+      L     W#16#8                      // Mask bit 3 = I16.3 (B9.7)
+      AW                                // Keep only that bit
+      L     0
+      <>I                               // Bit not 0?
+      =     #IN163                      // -> I16.3 is ON now
+//;
+      L     #IN16                       // Card inputs I16.x
+      L     W#16#1                      // Mask bit 0 = I16.0 (B6.7)
+      AW                                // Keep only that bit
+      L     0
+      <>I                               // Bit not 0?
+      =     #IN160                      // -> I16.0 is ON now
+//;
+      L     #OB40_POINT_ADDR            // Channels that interrupted
+      L     DW#16#8                     // Mask bit 3 = channel 3 = I16.3 (B9.7)
+      AD                                // Keep only that bit
+      L     L#0
+      <>D                               // Bit not 0?
+      =     #CH3                        // -> channel 3 caused this interrupt
+//;
+      L     #OB40_POINT_ADDR            // Channels that interrupted
+      L     DW#16#1                     // Mask bit 0 = channel 0 = I16.0 (B6.7)
+      AD                                // Keep only that bit
+      L     L#0
+      <>D                               // Bit not 0?
+      =     #CH0                        // -> channel 0 caused this interrupt
+
+// ===== C9 Packet Edge (I16.3 = B9.7 Rising) -> Start OB20 With the C9 Time
+
+      A     #CH3                        // C9 edge sensor interrupted
+      A     #IN163                      // Rising Edge (Input Now ON)
+      A     "INTERRUPT DB".Enable_C9    // C9 interrupt switched ON (DB40.DBX0.0)
+      JCN   C9X                         // Otherwise skip C9
+
+      L     "INTERRUPT DB".C9_Edge_Count
+      L     1
+      +I
+      T     "INTERRUPT DB".C9_Edge_Count // Count C9 edges (DB40.DBW8)
+//;
+      A     "M 140.3"                   // NS12 in Control (LAUER: Timer 50 as Before)
+      A     "M 0.3"                     // Control voltage ON
+      A     "M 51.4"                    // Step 10N5 - Packet IN Done
+      AN    "M 51.6"                    // Not Stopped Yet
+      AN    "INTERRUPT DB".C9_Armed     // Not Already Started
+      JCN   C9X                         // Not the right moment -> skip
+
+      L     "PACKET POSITION DB".C9_Time_Used_ms // C9 run time for this packet class
+      L     "INTERRUPT DB".C9_Offset_ms // + fine offset (DB40.DBW2, 25 mS)
+      +I                                // = delay until the C9 stop
+      L     1                           // SFC32: Min 1 mS
+      >=I                               // Delay >= 1 mS?
+      JC    C901                        // Yes -> use it
+
+      L     1                           // No -> use 1 mS
+      T     "INTERRUPT DB".C9_Delay_ms
+      JU    C902
+
+C901: TAK                               // Get the delay back (swap ACCU1 / ACCU2)
+      T     "INTERRUPT DB".C9_Delay_ms  // Delay used (DB40.DBW14)
+
+C902: L     "INTERRUPT DB".C9_Delay_ms
+      ITD                               // INT -> DINT (SFC32 wants a TIME)
+      T     #DTC9                       // Delay as TIME
+
+      CALL  "SRT_DINT"                  // SFC32: start OB20 after #DTC9 mS
+       OB_NR  :=20                      // OB20 "STOP DELAY" stops the C9 rollers
+       DTIME  :=#DTC9                   // Delay
+       SIGN   :=W#16#C9                 // Tag (shows in OB20 start info)
+       RET_VAL:=#RET                    // 0 = OK
+
+      L     #RET
+      T     "INTERRUPT DB".SRT_DINT_Ret // Keep the result (DB40.DBW16)
+//;
+      L     0                           // RET still in ACCU2
+      ==I                               // RET = 0 (OB20 started OK)?
+      S     "INTERRUPT DB".C9_Armed     // OB20 Pending - FC950 Timer 62 Waits
+
+C9X:  NOP   0                           // End of C9
+
+// ===== v0.2: C13 / C23 Exit Sensor (I17.2 / I17.3 Rising) -> Stop Now
+
+      L     PIB   17                    // Read I17.0...I17.7 NOW, straight from the card
+      T     #IN17                       // Keep it (inputs of this instant)
+//;
+      L     #OB40_POINT_ADDR            // Channels that interrupted
+      L     DW#16#400                   // Mask bit 10 = channel 10 = I17.2 (B11.2)
+      AD                                // Keep only that bit
+      L     L#0
+      <>D                               // Bit not 0?
+      =     #CH10                       // -> C13 edge sensor interrupted
+//;
+      L     #OB40_POINT_ADDR            // Channels that interrupted
+      L     DW#16#800                   // Mask bit 11 = channel 11 = I17.3 (B15.7)
+      AD                                // Keep only that bit
+      L     L#0
+      <>D                               // Bit not 0?
+      =     #CH11                       // -> C23 edge sensor interrupted
+
+// C13: I17.2 ON + Slow Approach (14N3 ON, 14N4 OFF)
+
+      A     #CH10                       // C13 edge sensor interrupted
+      A     "INTERRUPT DB".Enable_C13   // C13 interrupt switched ON (DB40.DBX0.5)
+      JCN   C13X                        // Otherwise skip C13
+
+      L     #IN17                       // Card inputs I17.x
+      L     W#16#4                      // Mask bit 2 = I17.2 (B11.2)
+      AW                                // Keep only that bit
+      L     0
+      ==I                               // Bit = 0 -> sensor OFF (falling edge / noise)
+      JC    C13X                        // -> nothing to stop
+
+      A     "M 66.0"                    // C13 Power Enable
+      A     "M 67.2"                    // 14N3 Slow Approach
+      AN    "M 67.3"                    // 14N4 Not Set Yet
+      JCN   C13X                        // Any other C13 step -> do nothing
+
+      SET                               // RLO = 1 for the S / R below
+      S     "M 67.3"                    // 14N4 Packets Present (as FC966)
+      R     "M 66.4"                    // Delivering ON
+      R     "A 49.0"                    // C13 VFD Release
+      R     "A 49.1"                    // C13 VFD Fast
+      R     "A 49.2"                    // C13 VFD Slow
+//;
+      L     QB    49                    // Output byte with the 3 bits now OFF
+      T     PQB   49                    // To the Output Card Now (no wait for the scan end)
+//;
+      L     "INTERRUPT DB".C13_Stop_Count
+      L     1
+      +I
+      T     "INTERRUPT DB".C13_Stop_Count // Count C13 interrupt stops (DB40.DBW22)
+
+C13X: NOP   0                           // End of C13
+
+// C23: I17.3 ON + Slow Approach (24N3 ON, 24N4 OFF)
+
+      A     #CH11                       // C23 edge sensor interrupted
+      A     "INTERRUPT DB".Enable_C23   // C23 interrupt switched ON (DB40.DBX0.6)
+      JCN   C23X                        // Otherwise skip C23
+
+      L     #IN17                       // Card inputs I17.x
+      L     W#16#8                      // Mask bit 3 = I17.3 (B15.7)
+      AW                                // Keep only that bit
+      L     0
+      ==I                               // Bit = 0 -> sensor OFF (falling edge / noise)
+      JC    C23X                        // -> nothing to stop
+
+      A     "M 86.0"                    // C23 Power Enable
+      A     "M 87.2"                    // 24N3 Slow Approach
+      AN    "M 87.3"                    // 24N4 Not Set Yet
+      JCN   C23X                        // Any other C23 step -> do nothing
+
+      SET                               // RLO = 1 for the S / R below
+      S     "M 87.3"                    // 24N4 Packets Present (as FC986)
+      R     "M 86.4"                    // Delivering ON
+      R     "A 54.0"                    // C23 VFD Release
+      R     "A 54.1"                    // C23 VFD Fast
+      R     "A 54.2"                    // C23 VFD Slow (Jog 2)
+//;
+      L     QB    54                    // Output byte with the 3 bits now OFF
+      T     PQB   54                    // To the Output Card Now (no wait for the scan end)
+//;
+      L     "INTERRUPT DB".C23_Stop_Count
+      L     1
+      +I
+      T     "INTERRUPT DB".C23_Stop_Count // Count C23 interrupt stops (DB40.DBW24)
+
+C23X: NOP   0                           // End of C23
+
+// ===== v0.3: Loader Level Stop Prox (I16.6 = P11.4 / I16.7 = P13.2 Falling) -> Stop Now
+// !!! Enable_Loader (DB40.DBX0.7) ONLY after I16.6 / I16.7 are rewired to P11.4 / P13.2 !!!
+
+      L     #OB40_POINT_ADDR            // Channels that interrupted
+      L     DW#16#40                    // Mask bit 6 = channel 6 = I16.6 (P11.4)
+      AD                                // Keep only that bit
+      L     L#0
+      <>D                               // Bit not 0?
+      =     #CH6                        // -> level 1 stop prox interrupted
+//;
+      L     #OB40_POINT_ADDR            // Channels that interrupted
+      L     DW#16#80                    // Mask bit 7 = channel 7 = I16.7 (P13.2)
+      AD                                // Keep only that bit
+      L     L#0
+      <>D                               // Bit not 0?
+      =     #CH7                        // -> level 2 stop prox interrupted
+//;
+      A     "INTERRUPT DB".Enable_Loader // Loader interrupt switched ON (DB40.DBX0.7)
+      A     "M 74.0"                    // Lift Ready
+      A     "M 75.3"                    // 16N4 Level Positioning
+      AN    "M 75.4"                    // 16N5 Not Set Yet
+      AN    "M 76.1"                    // No Hold Move
+      JCN   LDX                         // Not positioning -> do nothing
+
+//; Level 1: I16.6 OFF (P11.4 Reached) + Level 1 Selected
+
+      L     #IN16                       // Card inputs I16.x
+      L     W#16#40                     // Mask bit 6 = I16.6
+      AW                                // Keep only that bit
+      L     0
+      ==I                               // Input Now OFF = At Level (NOT-prox)
+      A     #CH6                        // ... and it is the level 1 prox that interrupted
+      A     "M 73.6"                    // Level 1 (C13) Selected
+      JCN   LD2                         // No -> try level 2
+
+      L     "INTERRUPT DB".Loader_Stop_Count_1L
+      L     1
+      +I
+      T     "INTERRUPT DB".Loader_Stop_Count_1L // Count level 1 stops (DB40.DBW26)
+      JU    LDS                         // -> stop the lift
+
+//; Level 2: I16.7 OFF (P13.2 Reached) + Level 2 Selected
+
+LD2:  L     #IN16                       // Card inputs I16.x
+      L     W#16#80                     // Mask bit 7 = I16.7
+      AW                                // Keep only that bit
+      L     0
+      ==I                               // Input Now OFF = At Level (NOT-prox)
+      A     #CH7                        // ... and it is the level 2 prox that interrupted
+      A     "M 73.7"                    // Level 2 (C23) Selected
+      JCN   LDX                         // No -> do nothing
+
+      L     "INTERRUPT DB".Loader_Stop_Count_2L
+      L     1
+      +I
+      T     "INTERRUPT DB".Loader_Stop_Count_2L // Count level 2 stops (DB40.DBW28)
+
+//; Stop: As FC974 16N5
+
+LDS:  SET                               // RLO = 1 for the S / R below
+      S     "M 75.4"                    // 16N5 At Loading Position (as FC974)
+      R     "A 50.2"                    // Lift FAST
+      R     "A 50.3"                    // Lift SLOW (No Speed = Drive Stops)
+//;
+      L     QB    50                    // Output byte with fast / slow now OFF
+      T     PQB   50                    // To the Output Card Now (release A50.0 stays FC974's)
+
+LDX:  NOP   0                           // End of loader
+
+// ===== C4 Infeed (I16.0 = B6.7, Both Edges) -> Encoder PIW 330 Latched
+
+      A     #CH0                        // C4 infeed sensor interrupted
+      A     "INTERRUPT DB".Enable_C4_Len // C4 length switched ON (DB40.DBX0.1)
+      JCN   X40                         // Otherwise leave OB40
+
+      L     "INTERRUPT DB".C4_Edge_Count
+      L     1
+      +I
+      T     "INTERRUPT DB".C4_Edge_Count // Count C4 edges (DB40.DBW12)
+//;
+      A     #IN160                      // Input Now ON = Front Edge
+      JCN   C4F                         // OFF = tail edge -> C4F
+
+      L     "PIW 330"                   // C4 Encoder Ch3 - Read NOW from the FM350
+      T     "INTERRUPT DB".C4_Cnt_On    // Count at the packet front (DB40.DBW4)
+//;
+      SET
+      S     "INTERRUPT DB".C4_On_Valid  // Front value is fresh (FC932 takes it)
+      JU    X40
+
+C4F:  L     "PIW 330"                   // Input Now OFF = Tail Edge
+      T     "INTERRUPT DB".C4_Cnt_Off   // Count at the packet tail (DB40.DBW6)
+//;
+      SET
+      S     "INTERRUPT DB".C4_Off_Valid // Tail value is fresh (FC932: length = Off - On)
+
+X40:  NOP   0                           // End of OB40 network 1
