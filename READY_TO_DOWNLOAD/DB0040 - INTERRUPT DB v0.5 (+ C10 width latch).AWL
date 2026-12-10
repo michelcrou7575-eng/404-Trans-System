@@ -1,0 +1,97 @@
+DATA_BLOCK "INTERRUPT DB"
+TITLE =Interrupt Card I16 - C9 Stop + C4 Length (OB40 / OB20)
+//v0.1 2026-12-07: data for the process interrupt package (OB40, OB20, FC950 v1.4,
+//FC932 v0.15). Card RACK 0 SLOT 8 6ES7 321-7BH01 (I16.0...I17.7, OB40).
+// I16.3 = B9.7 in parallel (C9 packet edge), rising edge -> OB20 stop.
+// I16.0 = B6.7 in parallel (C4 infeed), both edges -> PIW 330 latched.
+//Both functions OFF until the wires are in and HW Config is set (Enable_...).
+//v0.2 2026-12-08: DBX0.5 Enable_C13, DBX0.6 Enable_C23 (were spares), + DBW22
+//C13_Stop_Count, DBW24 C23_Stop_Count (stops done by OB40 v0.2). Enables = 0.
+//v0.3 2026-12-09: DBX0.7 Enable_Loader (was spare), + DBW26 Loader_Stop_Count_1L,
+//DBW28 Loader_Stop_Count_2L (loader stops at P11.4 / P13.2 done by OB40 v0.3).
+//All enables = 0.
+//v0.4 2026-12-10: + DBW30 C13_Next_Count, DBW32 C23_Next_Count (next-delivery stops
+//done by OB40 v0.6). Layout before DBW30 unchanged. All enables = 0 after loading.
+//v0.5 2026-12-10: + C10 WIDTH by interrupt (measurement only, FC1210 v1.0 / OB40 v0.7):
+//DBX34.0 Enable_C10_Width, DBX34.1 / 34.2 B10.5 latch valid / direction (1 = front),
+//DBX34.3 / 34.4 same for B10.6, DBW36 / DBW38 encoder word PIW 334 at the B10.5 /
+//B10.6 edge, DBW40 edges latched (OB40), DBW42 corrections used (FC1210).
+//Layout before DBB34 unchanged. ALL enables = 0 after loading (set DBX0.1 / 0.5 /
+//0.6 again!).
+VERSION : 0.5
+
+
+  STRUCT 	
+   Enable_C9 : BOOL ;	//DBX0.0 1 = C9 Stop by Interrupt (I16.3 Wired + HW Config Set)
+   Enable_C4_Len : BOOL ;	//DBX0.1 1 = C4 Length by Interrupt (I16.0 Wired + HW Config Set)
+   C4_On_Valid : BOOL ;	//DBX0.2 OB40: Count at B6.7 ON Latched (Cleared by FC932)
+   C4_Off_Valid : BOOL ;	//DBX0.3 OB40: Count at B6.7 OFF Latched (Cleared by FC932)
+   C9_Armed : BOOL ;	//DBX0.4 OB40 Started OB20 (Stop Pending) - Timer 62 Waits
+   Enable_C13 : BOOL ;	//v0.2: 1 = C13 Stop by Interrupt I17.2 (B11.2) (DBX0.5)
+   Enable_C23 : BOOL ;	//v0.2: 1 = C23 Stop by Interrupt I17.3 (B15.7) (DBX0.6)
+   Enable_Loader : BOOL ;	//v0.3: 1 = Loader Stop by Interrupt I16.6 (P11.4) / I16.7 (P13.2) (DBX0.7)
+   C9_Offset_ms : INT  := 25;	//DBW2 Added to the C9 Class Time [mS]: 25 = Same Average Stop as Before (1 Scan)
+   C4_Cnt_On : INT ;	//DBW4 PIW 330 at B6.7 ON (Interrupt)
+   C4_Cnt_Off : INT ;	//DBW6 PIW 330 at B6.7 OFF (Interrupt)
+   C9_Edge_Count : INT ;	//DBW8 OB40: C9 Edges (I16.3) - Diagnosis
+   C9_Stop_Count : INT ;	//DBW10 OB20: C9 Stops Done - Diagnosis
+   C4_Edge_Count : INT ;	//DBW12 OB40: C4 Edges (I16.0) - Diagnosis
+   C9_Delay_ms : INT ;	//DBW14 Last C9 Delay Started [mS] (Class Time + Offset)
+   SRT_DINT_Ret : INT ;	//DBW16 Last SFC32 RET_VAL (0 = OK)
+   OB40_Point : DWORD ;	//DBD18 Last OB40 Start Info (Channel Bits)
+   C13_Stop_Count : INT ;	//v0.2: C13 Stops Done by OB40 (DBW22)
+   C23_Stop_Count : INT ;	//v0.2: C23 Stops Done by OB40 (DBW24)
+   Loader_Stop_Count_1L : INT ;	//v0.3: Loader Stops at Level 1 (P11.4) Done by OB40 (DBW26)
+   Loader_Stop_Count_2L : INT ;	//v0.3: Loader Stops at Level 2 (P13.2) Done by OB40 (DBW28)
+   C13_Next_Count : INT ;	//v0.4: C13 Next-Delivery Stops Done by OB40 (DBW30)
+   C23_Next_Count : INT ;	//v0.4: C23 Next-Delivery Stops Done by OB40 (DBW32)
+   Enable_C10_Width : BOOL ;	//v0.5: 1 = C10 Width Edges From OB40 (DBX34.0)
+   C10_V5 : BOOL ;	//v0.5: B10.5 Latch Valid (DBX34.1)
+   C10_D5 : BOOL ;	//v0.5: B10.5 Latch Direction 1 = Front (DBX34.2)
+   C10_V6 : BOOL ;	//v0.5: B10.6 Latch Valid (DBX34.3)
+   C10_D6 : BOOL ;	//v0.5: B10.6 Latch Direction 1 = Front (DBX34.4)
+   Spare_34_5 : BOOL ;	//DBX34.5
+   Spare_34_6 : BOOL ;	//DBX34.6
+   Spare_34_7 : BOOL ;	//DBX34.7
+   C10_W5 : INT ;	//v0.5: PIW 334 (C10 Encoder) at the B10.5 Edge (DBW36)
+   C10_W6 : INT ;	//v0.5: PIW 334 (C10 Encoder) at the B10.6 Edge (DBW38)
+   C10_Edge_Count : INT ;	//v0.5: C10 Edges Latched by OB40 (DBW40)
+   C10_Used_Count : INT ;	//v0.5: Edge Corrections Used by FC1210 (DBW42)
+  END_STRUCT ;	
+BEGIN
+   Enable_C9 := FALSE; 
+   Enable_C4_Len := FALSE; 
+   C4_On_Valid := FALSE; 
+   C4_Off_Valid := FALSE; 
+   C9_Armed := FALSE; 
+   Enable_C13 := FALSE; 
+   Enable_C23 := FALSE; 
+   Enable_Loader := FALSE; 
+   C9_Offset_ms := 25; 
+   C4_Cnt_On := 0; 
+   C4_Cnt_Off := 0; 
+   C9_Edge_Count := 0; 
+   C9_Stop_Count := 0; 
+   C4_Edge_Count := 0; 
+   C9_Delay_ms := 0; 
+   SRT_DINT_Ret := 0; 
+   OB40_Point := DW#16#0; 
+   C13_Stop_Count := 0; 
+   C23_Stop_Count := 0; 
+   Loader_Stop_Count_1L := 0; 
+   Loader_Stop_Count_2L := 0; 
+   C13_Next_Count := 0; 
+   C23_Next_Count := 0; 
+   Enable_C10_Width := FALSE; 
+   C10_V5 := FALSE; 
+   C10_D5 := FALSE; 
+   C10_V6 := FALSE; 
+   C10_D6 := FALSE; 
+   Spare_34_5 := FALSE; 
+   Spare_34_6 := FALSE; 
+   Spare_34_7 := FALSE; 
+   C10_W5 := 0; 
+   C10_W6 := 0; 
+   C10_Edge_Count := 0; 
+   C10_Used_Count := 0; 
+END_DATA_BLOCK
