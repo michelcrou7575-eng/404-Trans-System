@@ -1,0 +1,297 @@
+ORGANIZATION_BLOCK "PROCESS INTERRUPT"
+TITLE =Process Interrupt - Card I16 / I17 (6ES7 321-7BH01, Rack 0 Slot 8)
+//v0.1 2026-12-07: runs within ~1 mS of an enabled edge on the interrupt card.
+// Channel 3 = I16.3 (B9.7 parallel), RISING: C9 packet edge -> starts OB20 with
+//   the C9 class time ("PACKET POSITION DB".C9_Time_Used_ms) + C9_Offset_ms.
+//   Only NS12 in control (M140.3), step 10N5 done (M51.4), not stopped (M51.6).
+// Channel 0 = I16.0 (B6.7 parallel), BOTH edges: C4 encoder PIW 330 latched at
+//   the exact edge (direction from the card input itself, PIB 16).
+//Nothing happens while "INTERRUPT DB".Enable_C9 / Enable_C4_Len = 0.
+//Card allocation (symbol table 2026-12-07): I16.0 B6.7, I16.1 B7.4, I16.2 B8.2,
+//I16.3 B9.7, I16.4 B10.4, I16.5 B10.6, I16.6 P11.5, I16.7 P13.1 (only I16.0 and
+//I16.3 used here). OB40_POINT_ADDR is stored in DB40.DBD18 for a check.
+//v0.2 2026-12-08: + C13 / C23 STOP at the edge sensor without waiting for the scan
+// Channel 10 = I17.2 (B11.2 C13 EXIT SENS, parallel wire), RISING
+// Channel 11 = I17.3 (B15.7 C23 EXIT SENS, parallel wire), RISING
+//   Only in the slow approach (14N3 M67.2 / 24N3 M87.2 ON, 14N4 M67.3 / 24N4 M87.3
+//   OFF) with power enable (M66.0 / M86.0): sets 14N4 / 24N4 as FC966 / FC986 would,
+//   resets Delivering ON (M66.4 / M86.4), release / fast / slow (A49.0-2 / A54.0-2)
+//   and writes QB49 / QB54 to the outputs at once (PQB). FC966 / FC986 v0.4 keep
+//   the outputs off (interrupts held during their output networks).
+//   Nothing happens while "INTERRUPT DB".Enable_C13 / Enable_C23 = 0.
+// HW Config: card channels 10-11 hardware interrupt on RISING edge.
+//v0.3 2026-12-09: + LOADER STOP at the level stop prox without waiting for the scan
+// Channel 12 = I17.4 (P11.4 LEVEL 1 STOP, parallel wire), FALLING (NOT-prox: 0 at level)
+// Channel 13 = I17.5 (P13.2 LEVEL 2 STOP, parallel wire), FALLING
+//   (v0.4: P11.5 / P13.1 stay on I16.6 / I16.7, NOT used here.) Only during level positioning: 16N4
+//   M75.3 ON, 16N5 M75.4 OFF, lift ready M74.0, level 1 M73.6 (P11.4) or level 2
+//   M73.7 (P13.2) selected, no hold move (M76.1). Does what FC974 does at 16N5:
+//   sets 16N5 "at loading position" and resets FAST A50.2 / SLOW A50.3 (= no speed
+//   = drive stops), QB50 to the outputs at once (PQB). Release up A50.0 stays with
+//   FC974 as today. FC974 v0.5 holds interrupts during its fast / slow networks.
+//   Nothing happens while "INTERRUPT DB".Enable_Loader = 0.
+// HW Config: channels 12-13 FALLING edge (v0.4).
+//v0.4 2026-12-10: loader stop proxes wired by the user to I17.4 (P11.4) / I17.5
+//(P13.2) = channels 12-13, FALLING. P11.5 / P13.1 stay on I16.6 / I16.7 (not used
+//here). Loader part reads #IN17 bits 4 / 5 and OB40_POINT_ADDR bits 12 / 13.
+//Card: I16.0 B6.7, I16.1 B7.4, I16.2 B8.2, I16.3 B9.7, I16.4 B10.5, I16.5 B10.6,
+//I16.6 P11.5, I16.7 P13.1, I17.0 B10.4, I17.2 B11.2, I17.3 B15.7, I17.4 P11.4,
+//I17.5 P13.2, I17.1 / I17.6 / I17.7 free. C9 / C4 / C13 / C23 parts unchanged.
+VERSION : 0.4
+
+
+VAR_TEMP
+  OB40_EV_CLASS : BYTE ;	//Bits 0-3 = 1 (Coming Event), Bits 4-7 = 1 (Event Class 1)
+  OB40_STRT_INF : BYTE ;	//16#41 (OB 40 Has Started)
+  OB40_PRIORITY : BYTE ;	//Priority of OB Execution
+  OB40_OB_NUMBR : BYTE ;	//40 (Organization Block 40, OB40)
+  OB40_RESERVED_1 : BYTE ;	//Reserved for System
+  OB40_IO_FLAG : BYTE ;	//Input (01010100), Output (01010101)
+  OB40_MDL_ADDR : WORD ;	//Base Address of Module Initiating Interrupt
+  OB40_POINT_ADDR : DWORD ;	//Interrupting Channels (Bit n = Channel n)
+  OB40_DATE_TIME : DATE_AND_TIME ;	//Date and Time OB40 Started
+  IN16 : BYTE ;	//Card Inputs I16.0...I16.7 Read Directly (PIB 16)
+  CH3 : BOOL ;	//Channel 3 (I16.3 = B9.7) Interrupted
+  CH0 : BOOL ;	//Channel 0 (I16.0 = B6.7) Interrupted
+  IN163 : BOOL ;	//I16.3 State Now
+  IN160 : BOOL ;	//I16.0 State Now
+  IN17 : BYTE ;	//v0.2: Card Inputs I17.0...I17.7 Read Directly (PIB 17)
+  CH10 : BOOL ;	//v0.2: Channel 10 (I17.2 = B11.2 C13 Exit) Interrupted
+  CH11 : BOOL ;	//v0.2: Channel 11 (I17.3 = B15.7 C23 Exit) Interrupted
+  CH12 : BOOL ;	//v0.3: Channel 12 (I17.4 = P11.4 Level 1 Stop) Interrupted
+  CH13 : BOOL ;	//v0.3: Channel 13 (I17.5 = P13.2 Level 2 Stop) Interrupted
+  DTT : TIME ;	//C9 Delay
+  RET : INT ;	
+END_VAR
+BEGIN
+NETWORK
+TITLE =Interrupt Card (Base 16): C9 -> OB20, C4 Length, C13 / C23 / Loader Stop
+
+      L     #OB40_MDL_ADDR; 
+      L     16; 
+      ==I   ; 
+      JCN   X40; 
+      L     #OB40_POINT_ADDR; 
+      T     "INTERRUPT DB".OB40_Point; 
+//;
+      L     "PIB 16"; // Inputs I16.x Directly From the Card
+      T     #IN16; 
+      L     #IN16; 
+      L     W#16#8; // Bit 3 = I16.3 (B9.7)
+      AW    ; 
+      L     0; 
+      <>I   ; 
+      =     #IN163; 
+      L     #IN16; 
+      L     W#16#1; // Bit 0 = I16.0 (B6.7)
+      AW    ; 
+      L     0; 
+      <>I   ; 
+      =     #IN160; 
+//;
+      L     #OB40_POINT_ADDR; 
+      L     DW#16#8; // Bit 3 = Channel 3 = I16.3 (B9.7)
+      AD    ; 
+      L     L#0; 
+      <>D   ; 
+      =     #CH3; 
+      L     #OB40_POINT_ADDR; 
+      L     DW#16#1; // Bit 0 = Channel 0 = I16.0 (B6.7)
+      AD    ; 
+      L     L#0; 
+      <>D   ; 
+      =     #CH0; 
+//;
+// ===== C9 Packet Edge (I16.3 = B9.7 Rising) -> Start OB20 With the C9 Time
+      A     #CH3; 
+      A     #IN163; // Rising Edge (Input Now ON)
+      A     "INTERRUPT DB".Enable_C9; 
+      JCN   C9X; 
+      L     "INTERRUPT DB".C9_Edge_Count; 
+      L     1; 
+      +I    ; 
+      T     "INTERRUPT DB".C9_Edge_Count; 
+//;
+      A     "M 140.3"; // NS12 in Control (LAUER: Timer 50 as Before)
+      A     "M 0.3"; 
+      A     "M 51.4"; // Step 10N5 - Packet IN Done
+      AN    "M 51.6"; // Not Stopped Yet
+      AN    "INTERRUPT DB".C9_Armed; // Not Already Started
+      JCN   C9X; 
+      L     "PACKET POSITION DB".C9_Time_Used_ms; 
+      L     "INTERRUPT DB".C9_Offset_ms; 
+      +I    ; 
+      L     1; // SFC32: Min 1 mS
+      >=I   ; 
+      JC    C901; 
+      L     1; 
+      T     "INTERRUPT DB".C9_Delay_ms; 
+      JU    C902; 
+C901: TAK   ; 
+      T     "INTERRUPT DB".C9_Delay_ms; 
+C902: L     "INTERRUPT DB".C9_Delay_ms; 
+      ITD   ; 
+      T     #DTT; 
+      CALL "SRT_DINT" (// SRT_DINT
+           OB_NR                    := 20,
+           DTIME                    := #DTT,
+           SIGN                     := W#16#C9,
+           RET_VAL                  := #RET);
+      L     #RET; 
+      T     "INTERRUPT DB".SRT_DINT_Ret; 
+      L     0; 
+      ==I   ; 
+      S     "INTERRUPT DB".C9_Armed; // OB20 Pending - FC950 Timer 62 Waits
+C9X:  NOP   0; 
+//;
+// ===== v0.2: C13 / C23 Exit Sensor (I17.2 / I17.3 Rising) -> Stop Now
+      L     PIB   17; // Inputs I17.x Directly From the Card
+      T     #IN17; 
+      L     #OB40_POINT_ADDR; 
+      L     DW#16#400; // Bit 10 = Channel 10 = I17.2 (B11.2)
+      AD    ; 
+      L     L#0; 
+      <>D   ; 
+      =     #CH10; 
+      L     #OB40_POINT_ADDR; 
+      L     DW#16#800; // Bit 11 = Channel 11 = I17.3 (B15.7)
+      AD    ; 
+      L     L#0; 
+      <>D   ; 
+      =     #CH11; 
+//;
+// C13: I17.2 ON + Slow Approach (14N3 ON, 14N4 OFF)
+      A     #CH10; 
+      A     "INTERRUPT DB".Enable_C13; 
+      JCN   C13X; 
+      L     #IN17; 
+      L     W#16#4; // Bit 2 = I17.2 (B11.2) Now ON
+      AW    ; 
+      L     0; 
+      ==I   ; 
+      JC    C13X; 
+      A     "M 66.0"; // C13 Power Enable
+      A     "M 67.2"; // 14N3 Slow Approach
+      AN    "M 67.3"; // 14N4 Not Set Yet
+      JCN   C13X; 
+      SET   ; 
+      S     "M 67.3"; // 14N4 Packets Present (as FC966)
+      R     "M 66.4"; // Delivering ON
+      R     "A 49.0"; // C13 VFD Release
+      R     "A 49.1"; // C13 VFD Fast
+      R     "A 49.2"; // C13 VFD Slow
+      L     QB    49; 
+      T     PQB   49; // To the Output Card Now
+      L     "INTERRUPT DB".C13_Stop_Count; 
+      L     1; 
+      +I    ; 
+      T     "INTERRUPT DB".C13_Stop_Count; 
+C13X: NOP   0; 
+//;
+// C23: I17.3 ON + Slow Approach (24N3 ON, 24N4 OFF)
+      A     #CH11; 
+      A     "INTERRUPT DB".Enable_C23; 
+      JCN   C23X; 
+      L     #IN17; 
+      L     W#16#8; // Bit 3 = I17.3 (B15.7) Now ON
+      AW    ; 
+      L     0; 
+      ==I   ; 
+      JC    C23X; 
+      A     "M 86.0"; // C23 Power Enable
+      A     "M 87.2"; // 24N3 Slow Approach
+      AN    "M 87.3"; // 24N4 Not Set Yet
+      JCN   C23X; 
+      SET   ; 
+      S     "M 87.3"; // 24N4 Packets Present (as FC986)
+      R     "M 86.4"; // Delivering ON
+      R     "A 54.0"; // C23 VFD Release
+      R     "A 54.1"; // C23 VFD Fast
+      R     "A 54.2"; // C23 VFD Slow (Jog 2)
+      L     QB    54; 
+      T     PQB   54; // To the Output Card Now
+      L     "INTERRUPT DB".C23_Stop_Count; 
+      L     1; 
+      +I    ; 
+      T     "INTERRUPT DB".C23_Stop_Count; 
+C23X: NOP   0; 
+//;
+// ===== v0.3: Loader Level Stop Prox (I17.4 = P11.4 / I17.5 = P13.2 Falling) -> Stop Now
+      L     #OB40_POINT_ADDR; 
+      L     DW#16#1000; // Bit 12 = Channel 12 = I17.4 (P11.4)
+      AD    ; 
+      L     L#0; 
+      <>D   ; 
+      =     #CH12; 
+      L     #OB40_POINT_ADDR; 
+      L     DW#16#2000; // Bit 13 = Channel 13 = I17.5 (P13.2)
+      AD    ; 
+      L     L#0; 
+      <>D   ; 
+      =     #CH13; 
+//;
+      A     "INTERRUPT DB".Enable_Loader; 
+      A     "M 74.0"; // Lift Ready
+      A     "M 75.3"; // 16N4 Level Positioning
+      AN    "M 75.4"; // 16N5 Not Set Yet
+      AN    "M 76.1"; // No Hold Move
+      JCN   LDX; 
+//; Level 1: I17.4 OFF (P11.4 Reached) + Level 1 Selected
+      L     #IN17; 
+      L     W#16#10; // Bit 4 = I17.4 (P11.4)
+      AW    ; 
+      L     0; 
+      ==I   ; // Input Now OFF = At Level
+      A     #CH12; 
+      A     "M 73.6"; // Level 1 (C13) Selected
+      JCN   LD2; 
+      L     "INTERRUPT DB".Loader_Stop_Count_1L; 
+      L     1; 
+      +I    ; 
+      T     "INTERRUPT DB".Loader_Stop_Count_1L; 
+      JU    LDS; 
+//; Level 2: I17.5 OFF (P13.2 Reached) + Level 2 Selected
+LD2:  L     #IN17; 
+      L     W#16#20; // Bit 5 = I17.5 (P13.2)
+      AW    ; 
+      L     0; 
+      ==I   ; // Input Now OFF = At Level
+      A     #CH13; 
+      A     "M 73.7"; // Level 2 (C23) Selected
+      JCN   LDX; 
+      L     "INTERRUPT DB".Loader_Stop_Count_2L; 
+      L     1; 
+      +I    ; 
+      T     "INTERRUPT DB".Loader_Stop_Count_2L; 
+//; Stop: As FC974 16N5
+LDS:  SET   ; 
+      S     "M 75.4"; // 16N5 At Loading Position (as FC974)
+      R     "A 50.2"; // Lift FAST
+      R     "A 50.3"; // Lift SLOW (No Speed = Drive Stops)
+      L     QB    50; 
+      T     PQB   50; // To the Output Card Now
+LDX:  NOP   0; 
+//;
+// ===== C4 Infeed (I16.0 = B6.7, Both Edges) -> Encoder PIW 330 Latched
+      A     #CH0; 
+      A     "INTERRUPT DB".Enable_C4_Len; 
+      JCN   X40; 
+      L     "INTERRUPT DB".C4_Edge_Count; 
+      L     1; 
+      +I    ; 
+      T     "INTERRUPT DB".C4_Edge_Count; 
+//;
+      A     #IN160; // Input Now ON = Front Edge
+      JCN   C4F; 
+      L     "PIW 330"; // C4 Encoder Ch3 - Directly
+      T     "INTERRUPT DB".C4_Cnt_On; 
+      SET   ; 
+      S     "INTERRUPT DB".C4_On_Valid; 
+      JU    X40; 
+C4F:  L     "PIW 330"; // Input Now OFF = Tail Edge
+      T     "INTERRUPT DB".C4_Cnt_Off; 
+      SET   ; 
+      S     "INTERRUPT DB".C4_Off_Valid; 
+X40:  NOP   0; 
+END_ORGANIZATION_BLOCK
+
