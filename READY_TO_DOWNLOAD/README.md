@@ -132,6 +132,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 ## Change log (latest first)
 | Date | Block | Change |
 |---|---|---|
+| 2026-12-10 | ALL261210.AWL (PLC upload, in production) checked | Code identical to ALL261209 (92 blocks): OB40 v0.1, DB40 v0.1, FC966 / FC986 v0.3, FC970 v0.4, FC974 v0.7, OB80 / OB85. Only the HW Config changed (ch 10-13). C13 interrupt stop NOT active yet (needs DB40 v0.3 -> OB40 v0.4 -> FC966 v0.5). Export shows DB start values only |
 | 2026-12-10 | HW Config downloaded (user) | Interrupt card: ch 0-5 + 8-9 both edges, ch 6-7 OFF, ch 10-11 RISING (B11.2 / B15.7), ch 12-13 FALLING (P11.4 / P13.2). PLC still OB40 v0.1 / DB40 v0.1 / FC966 v0.3: the new channels start OB40 but v0.1 ignores them; DB40.DBX0.5 (Spare_0_5 in v0.1) set by the user has NO effect yet. Next: DB40 v0.3 -> OB40 v0.4 -> FC966 v0.5, then DBX0.5 = 1 again |
 | 2026-12-10 | Interrupt card WIRING DONE (user) + OB40 v0.4 | Parallel wires: B11.2 -> I17.2, B15.7 -> I17.3, P11.4 -> I17.4, P13.2 -> I17.5 (symbol table updated, 404_Symbol_Table.asc). P11.5 / P13.1 stay on I16.6 / I16.7. OB40 v0.4: loader part on channels 12 / 13 (#IN17 bits 4 / 5), was 6 / 7. HW Config: ch 10-11 rising, ch 12-13 falling |
 | 2026-12-09 | Field changes (user) | **C13 drive G120: slow 30 Hz (P1001 = 30), fast 50 Hz (P1002 = 20)** = same as C23. **B11.1 (C13 slow sensor) now 230 mm from B11.2.** Timer relay K49.4 turned down. Expected DB17 C13 time at slow (DBW72) ~600...650 mS (was 419 at 40 Hz / 200 mm) |
