@@ -140,6 +140,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 | 2026-12-11 | ALL261211.AWL (PLC, 12 h flawless) = baseline; ALL261211_LINE_HOLD.AWL = + LINE HOLD phase 1 | See 7v and LINE_HOLD_PLAN.md |
 | 2026-12-12 | LINE HOLD phase 1 loaded in PLC: DB45 v0.2, FC1230 v0.2, FC954 v1.0, FC958 v0.2, FC962 v0.3, FC966 v0.6, FC978 v0.2, FC982 v0.3, FC986 v0.6, OB1 v1.9 | Testing |
 | 2026-12-12 | FC1230 v0.3: SERVICE 2 ON with no Disable held C10 ... C22 (service sections counted as "not OK"); service terms removed from the OK bits | Load FC1230 only |
+| 2026-12-12 | FC954 v1.1 (prepared, NOT loaded): C10 service TEST switch (DB12.DBX25.6) looped forever (re-armed C10 after every T55 20 s timeout, T109 restarted each time); switch now reset at the end of the transfer (11N7, done or T55) and by T109 = 1 test cycle | Load FC954 only, C10 idle; test |
 | 2026-12-10 | DB30 v1.0 + FC1210 v1.1 loaded (user) | DB30.DBW20 = calibrated C10 width for the NS12 (DB0030_DBW00020) |
 | 2026-12-10 | C10 width calibration (DB30.DBW32 = 527 set live by user) -> DB30 v1.0 + FC1210 v1.1 | Width 402 mm vs 410 real (was 479 / 435). C10 real speed 472 mm/s, not 510. See 7u |
 | 2026-12-10 | C10 width by interrupt ON (DB40 v0.5, OB40 v0.7, FC1210 v1.0, HW ch 4-5) | First reading at a transfer start (counts reset): last widths S5 482 / S6 461 mm |
