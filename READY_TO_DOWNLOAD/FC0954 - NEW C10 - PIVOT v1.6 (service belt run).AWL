@@ -59,7 +59,10 @@ NAME : POS_12
 //v1.5 2026-12-12: the C10 belt (A48.0 release / A48.1 fast) NEVER runs while the pivot
 //moves (K53.0 down / K53.1 up), all modes. The actuators already need the belt
 //stopped (A48.0): both ways now.
-VERSION : 1.5
+//v1.6 2026-12-12: SERVICE C10 TEST (maintenance, momentary): the belt runs while held,
+//whatever the steps / C10 fault / sensors (still: pivot at a position, not moving,
+//no Disable, no M98.2, VFDs ready). It still triggers the C11 / C21 cycle as before.
+VERSION : 1.6
 
 
 VAR_TEMP
@@ -581,6 +584,7 @@ TITLE =Pivot Conveyor 10 - VFD Release
       A     "P 15.0"; // High -> C21
       A     DB45.DBX    1.3; // v1.2: C21 OK (was GO)
       )     ;
+      O     #CONVEYOR_RUN; // v1.6: SERVICE TEST Held - Belt Runs (Maintenance)
       )     ;
       A     "M 54.0";
       A(    ;

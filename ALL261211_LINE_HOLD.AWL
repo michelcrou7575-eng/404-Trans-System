@@ -16189,7 +16189,11 @@ NAME : POS_9
 //starts (8N9) and the exit run (T45) runs only while C8 is OK (DB45.DBX4.3: C8
 //enable M46.3 incl. Disable / door / jam / turn VFD, no belt VFD fault U46.4).
 //C8 frozen "home" while Disabled no longer looks ready. Paused: T44 restarts.
-VERSION : 1.6
+//v1.7 2026-12-12: C7 belt (A45.6 / A45.7) NEVER runs while the flipper turns (K46.0 /
+//K46.1), all modes (the flip already needs the belt stopped: both ways now).
+//SERVICE flip (maintenance: #FLIP_CW / #FLIP_CCW) no longer blocked by the flip
+//obstruct fault M42.7 (B7.4 / B8.2 blocked); auto and LAUER jog still are.
+VERSION : 1.7
 
 
 VAR_TEMP
@@ -16564,6 +16568,8 @@ TITLE =Flipper Conveyor - VFD Release
       A     "M 42.2";
       A     "M 43.0";
       AN    "M 11.1"; // VFD NOT All Ready !
+      AN    "K 46.0"; // v1.7: NEVER While the Flipper Turns (All Modes)
+      AN    "K 46.1";
       =     "A 45.6";
       =     "A 45.7";
 NETWORK
@@ -16638,7 +16644,10 @@ TITLE =Flipper Flip Motor Contactor - CW
       A     #FLIP_CW;
       )     ;
       A     "P 8.0";
+      A(    ; // v1.7: Obstruct Fault Blocks Auto / LAUER, NOT the SERVICE Flip
       AN    "M 42.7";
+      O     #FLIP_CW;
+      )     ;
       AN    "A 45.6";
       A     "M 42.2";
       AN    "K 46.0";
@@ -16683,7 +16692,10 @@ TITLE =Flipper Flip Motor Contactor - CCW
       )     ;
       A     "P 8.1";
       AN    "A 45.6";
+      A(    ; // v1.7: Obstruct Fault Blocks Auto / LAUER, NOT the SERVICE Flip
       AN    "M 42.7";
+      O     #FLIP_CCW;
+      )     ;
       A     "M 42.2";
       AN    "K 46.1";
       =     "K 46.0";
@@ -16740,7 +16752,11 @@ NAME : POS_10
 //entry jam bit M46.6 (B8.2 blocked 8 s): new #MAN_EN = power, no turn VFD fault,
 //E0.4, door closed, no C8 Disable (= M46.3 without the jam). Auto and the LAUER
 //jog (operators) still need M46.3.
-VERSION : 1.0
+//v1.1 2026-12-12: C8 belt (A46.4 FWD / A46.5 REV) and turn (A47.0 / A47.1) NEVER
+//together, all modes: the turn waits for the belt stopped (also the T49 positioning
+//extension: the packet is positioned BEFORE turning), the belt never starts while
+//turning.
+VERSION : 1.1
 
 
 VAR_TEMP
@@ -17222,6 +17238,8 @@ TITLE =TurnTable Belt - VFD Release Forward
       )     ;
       AN    "M 11.1"; // VFD NOT All Ready !
       AN    "A 46.5";
+      AN    "A 47.0"; // v1.1: NEVER While Turning (All Modes)
+      AN    "A 47.1";
       =     "A 46.4";
 NETWORK
 TITLE =TurnTable Belt - VFD Release Reverse
@@ -17243,6 +17261,8 @@ TITLE =TurnTable Belt - VFD Release Reverse
       )     ;
       AN    "M 11.1"; // VFD NOT All Ready !
       AN    "A 46.4";
+      AN    "A 47.0"; // v1.1: NEVER While Turning (All Modes)
+      AN    "A 47.1";
       =     "A 46.5";
 NETWORK
 TITLE =TurnTable Belt - Fast
@@ -17336,6 +17356,8 @@ TITLE =TurnTable - Turn CW
       A     #MAN_EN;
       )     ;
       AN    "A 47.0";
+      AN    "A 46.4"; // v1.1: Turn Only With the Belt Stopped (All Modes)
+      AN    "A 46.5";
       =     "A 47.1";
 NETWORK
 TITLE =Step 9N14 - TurnTable - Turn CW - Off
@@ -17387,6 +17409,8 @@ TITLE =Turn Table - Turn CCW
       A     #MAN_EN;
       )     ;
       AN    "A 47.1";
+      AN    "A 46.4"; // v1.1: Turn Only With the Belt Stopped (All Modes)
+      AN    "A 46.5";
       =     "A 47.0";
 NETWORK
 TITLE =Step 9N15 - TurnTable - Turn CW - Off
@@ -17457,7 +17481,9 @@ NAME : POS_11
 //v1.5 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): pusher 2 starts
 //(10N8) only while C10 is OK (DB45.DBX4.5: power, no C10 Disable, no VFD fault
 //U48.0, no C10 fault M54.7). A started stroke always finishes.
-VERSION : 1.5
+//v1.6 2026-12-12: C9 rollers (K47.5) NEVER run while pusher 2 moves (K47.6 FWD /
+//K47.7 back), all modes (pusher FWD already needs the rollers stopped).
+VERSION : 1.6
 
 
 VAR_TEMP
@@ -17681,6 +17707,8 @@ TITLE =Pusher Roller Conveyor - Run
       A     "M 0.3";
       O     #CONVEYOR_9_RUN;
       AN    "M 11.1"; // VFD NOT All Ready !
+      AN    "K 47.6"; // v1.6: NEVER While Pusher 2 Moves (All Modes)
+      AN    "K 47.7";
       =     "K 47.5";
       CALL "EN_AIRT" (// EN_AIRT - v1.4
            RET_VAL                  := #AIRT_RET);
@@ -17819,7 +17847,10 @@ NAME : POS_12
 //v1.5 2026-12-12: the C10 belt (A48.0 release / A48.1 fast) NEVER runs while the pivot
 //moves (K53.0 down / K53.1 up), all modes. The actuators already need the belt
 //stopped (A48.0): both ways now.
-VERSION : 1.5
+//v1.6 2026-12-12: SERVICE C10 TEST (maintenance, momentary): the belt runs while held,
+//whatever the steps / C10 fault / sensors (still: pivot at a position, not moving,
+//no Disable, no M98.2, VFDs ready). It still triggers the C11 / C21 cycle as before.
+VERSION : 1.6
 
 
 VAR_TEMP
@@ -18341,6 +18372,7 @@ TITLE =Pivot Conveyor 10 - VFD Release
       A     "P 15.0"; // High -> C21
       A     DB45.DBX    1.3; // v1.2: C21 OK (was GO)
       )     ;
+      O     #CONVEYOR_RUN; // v1.6: SERVICE TEST Held - Belt Runs (Maintenance)
       )     ;
       A     "M 54.0";
       A(    ;
