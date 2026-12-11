@@ -96,3 +96,10 @@ DB45 "LINE HOLD DB" (NS12: `DB0045_DBX00003.0x`):
 | DBX1.0 ... 1.6 | OK: C11, C12, C13, C21, C22, C23, Loader |
 | DBX2.0 ... 2.7 | GO: C10->C11, C10->C21, C11->C12, C12->C13, C21->C22, C22->C23, C13->loader, C23->loader |
 | **DBX3.0 ... 3.7** | **HOLD for the NS12**: C10 (C11), C10 (C21), C11, C12, C21, C22, C13 (loader), C23 (loader) |
+
+## v0.2 2026-12-11: service OFF resets the Disables
+
+FC1230 v0.2: falling edge of the SERVICE 1 / 2 / 3 button (HMI_DB.SERVICE_SW_x_STATUS,
+edge memories DB45.DBX0.4 / 0.5 / 0.6) resets all Disable switches (DB1) of that
+screen. Also when the PLC switches the service off itself (FC1100, 10 s on the main
+screen). Independent of DB45.DBX0.0.

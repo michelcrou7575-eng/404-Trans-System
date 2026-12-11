@@ -25206,16 +25206,18 @@ TITLE =LINE HOLD - Upstream Transfers Held When a Station Has a Problem
 //fault, no conveyor fault, not in service. GO = the conveyor feeding it may run its
 //transfer (OK AND receiver in its filling step). HOLD = for the NS12 (upstream held).
 //Symbol: DB 45 "LINE HOLD DB".
-VERSION : 0.1
+//v0.2 2026-12-11: DBX0.4 / 0.5 / 0.6 = edge memories of Service 1 / 2 / 3 (FC1230 v0.2:
+//switching a service screen OFF resets all the Disable switches of that screen).
+VERSION : 0.2
 
   STRUCT
    Enable : BOOL ;	//DBX0.0 1 = Line Hold Active
    Svc_Low : BOOL ;	//DBX0.1 Service C11 / C12 / C13 Section
    Svc_High : BOOL ;	//DBX0.2 Service C21 / C22 / C23 Section
    Svc_Loader : BOOL ;	//DBX0.3 Service Loader
-   Spare_0_4 : BOOL ;	//DBX0.4
-   Spare_0_5 : BOOL ;	//DBX0.5
-   Spare_0_6 : BOOL ;	//DBX0.6
+   FN_Svc1 : BOOL ;	//DBX0.4 v0.2: Service 1 OFF Edge Memory
+   FN_Svc2 : BOOL ;	//DBX0.5 v0.2: Service 2 OFF Edge Memory
+   FN_Svc3 : BOOL ;	//DBX0.6 v0.2: Service 3 OFF Edge Memory
    Spare_0_7 : BOOL ;	//DBX0.7
    C11_OK : BOOL ;	//DBX1.0
    C12_OK : BOOL ;	//DBX1.1
@@ -25247,9 +25249,9 @@ BEGIN
    Svc_Low := FALSE; 
    Svc_High := FALSE; 
    Svc_Loader := FALSE; 
-   Spare_0_4 := FALSE; 
-   Spare_0_5 := FALSE; 
-   Spare_0_6 := FALSE; 
+   FN_Svc1 := FALSE; 
+   FN_Svc2 := FALSE; 
+   FN_Svc3 := FALSE; 
    Spare_0_7 := FALSE; 
    C11_OK := FALSE; 
    C12_OK := FALSE; 
@@ -25285,9 +25287,59 @@ TITLE =LINE HOLD - Station OK / Transfer GO / NS12 HOLD Bits (DB45)
 //off) and continues by itself when the problem is gone. Waiting-while-filling
 //timeouts paused while the station is not OK. DB45.DBX0.0 = 0: no effect at all.
 //Symbol: FC 1230 "LINE HOLD".
-VERSION : 0.1
+//v0.2 2026-12-11: a SERVICE screen switched OFF (falling edge of SERVICE_SW_1 / 2 /
+//3_STATUS) resets ALL the Disable switches (DB1) of that screen. Independent of the
+//Line Hold Enable. Service 1: Pusher 0, Elevator, Pusher 1, C1, C2, C3, C4.
+//Service 2: C4 ... C9, Pusher 2, C10, Pivot, C11 ... C13, C21 ... C23.
+//Service 3: Loader lift, Loader fingers.
+VERSION : 0.2
 
 BEGIN
+NETWORK
+TITLE =v0.2 SERVICE 1 Switched OFF -> Reset All Disable Switches of That Screen
+
+      A     "HMI_DB".SERVICE_SW_1_STATUS; 
+      FN    DB45.DBX    0.4; // Falling Edge = Service 1 OFF
+      JCN   S1X; 
+      R     "DB UTILITY".Pusher_0_Disable; 
+      R     "DB UTILITY".Elevator_Disable; 
+      R     "DB UTILITY".Pusher_1_Disable; 
+      R     "DB UTILITY".Conveyor_1_Disable; 
+      R     "DB UTILITY".Conveyor_2_Disable; 
+      R     "DB UTILITY".Conveyor_3_Disable; 
+      R     "DB UTILITY".Conveyor_4_Disable; 
+S1X: NOP   0; 
+NETWORK
+TITLE =v0.2 SERVICE 2 Switched OFF -> Reset All Disable Switches of That Screen
+
+      A     "HMI_DB".SERVICE_SW_2_STATUS; 
+      FN    DB45.DBX    0.5; // Falling Edge = Service 2 OFF
+      JCN   S2X; 
+      R     "DB UTILITY".Conveyor_4_Disable; 
+      R     "DB UTILITY".Conveyor_5_Disable; 
+      R     "DB UTILITY".Conveyor_6_Disable; 
+      R     "DB UTILITY".Conveyor_7_Disable; 
+      R     "DB UTILITY".Conveyor_8_Disable; 
+      R     "DB UTILITY".Conveyor_9_Disable; 
+      R     "DB UTILITY".Pusher_2_Disable; 
+      R     "DB UTILITY".Conveyor_10_Disable; 
+      R     "DB UTILITY".Pivot_Disable; 
+      R     "DB UTILITY".Conveyor_11_Disable; 
+      R     "DB UTILITY".Conveyor_12_Disable; 
+      R     "DB UTILITY".Conveyor_13_Disable; 
+      R     "DB UTILITY".Conveyor_21_Disable; 
+      R     "DB UTILITY".Conveyor_22_Disable; 
+      R     "DB UTILITY".Conveyor_23_Disable; 
+S2X: NOP   0; 
+NETWORK
+TITLE =v0.2 SERVICE 3 Switched OFF -> Reset All Disable Switches of That Screen
+
+      A     "HMI_DB".SERVICE_SW_3_STATUS; 
+      FN    DB45.DBX    0.6; // Falling Edge = Service 3 OFF
+      JCN   S3X; 
+      R     "DB UTILITY".Loader_Lift_disable; 
+      R     "DB UTILITY".Loader_Fingers_disable; 
+S3X: NOP   0; 
 NETWORK
 TITLE =Service Sections (Same Switches as the Conveyor Blocks)
 

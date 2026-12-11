@@ -6,16 +6,18 @@ TITLE =LINE HOLD - Upstream Transfers Held When a Station Has a Problem
 //fault, no conveyor fault, not in service. GO = the conveyor feeding it may run its
 //transfer (OK AND receiver in its filling step). HOLD = for the NS12 (upstream held).
 //Symbol: DB 45 "LINE HOLD DB".
-VERSION : 0.1
+//v0.2 2026-12-11: DBX0.4 / 0.5 / 0.6 = edge memories of Service 1 / 2 / 3 (FC1230 v0.2:
+//switching a service screen OFF resets all the Disable switches of that screen).
+VERSION : 0.2
 
   STRUCT
    Enable : BOOL ;	//DBX0.0 1 = Line Hold Active
    Svc_Low : BOOL ;	//DBX0.1 Service C11 / C12 / C13 Section
    Svc_High : BOOL ;	//DBX0.2 Service C21 / C22 / C23 Section
    Svc_Loader : BOOL ;	//DBX0.3 Service Loader
-   Spare_0_4 : BOOL ;	//DBX0.4
-   Spare_0_5 : BOOL ;	//DBX0.5
-   Spare_0_6 : BOOL ;	//DBX0.6
+   FN_Svc1 : BOOL ;	//DBX0.4 v0.2: Service 1 OFF Edge Memory
+   FN_Svc2 : BOOL ;	//DBX0.5 v0.2: Service 2 OFF Edge Memory
+   FN_Svc3 : BOOL ;	//DBX0.6 v0.2: Service 3 OFF Edge Memory
    Spare_0_7 : BOOL ;	//DBX0.7
    C11_OK : BOOL ;	//DBX1.0
    C12_OK : BOOL ;	//DBX1.1
@@ -47,9 +49,9 @@ BEGIN
    Svc_Low := FALSE; 
    Svc_High := FALSE; 
    Svc_Loader := FALSE; 
-   Spare_0_4 := FALSE; 
-   Spare_0_5 := FALSE; 
-   Spare_0_6 := FALSE; 
+   FN_Svc1 := FALSE; 
+   FN_Svc2 := FALSE; 
+   FN_Svc3 := FALSE; 
    Spare_0_7 := FALSE; 
    C11_OK := FALSE; 
    C12_OK := FALSE; 
