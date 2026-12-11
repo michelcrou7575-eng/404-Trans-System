@@ -134,9 +134,12 @@ while waiting (they count only while filling / transfering with the motor on).
 | C8 -> C9 | M47.7 at delivery | C9 run M51.2 & /M51.3 (9N9) | none (T48 only in M48.0) |
 | C9 -> C10 | M51.6 in position | C10 M55.0 & /M55.1 & /M55.5 (10N8) | none |
 
-Example C8 Disabled: C7 finishes its packet then waits flipped, C6 waits with a
-packet in position, C5 waits full at its end, C4 waits full (collator stops
-accepting) -> fill up then hold, resume by itself. To be CONFIRMED by a test.
+Steps reset by the Disable: C4, C5, C6, C7, C9. NOT reset (frozen): C8 (power
+M46.3 gates every step, 9N0 reset needs M46.3) and C10 (Disable stops the belt only).
+-> C8 Disabled while waiting at home (M47.2, its usual idle step) still looks
+READY: C7 delivers onto the stopped turntable, T44 4 s ends C7 -> packet half
+across. So the user's example (disable C8) is NOT clean today.
+C5 / C6 / C7 Disabled: clean (steps reset, sender waits).
 
 ### Gaps to code (phase 2)
 1. Disable DURING a hand-over: the sender keeps pushing on a stopped receiver
@@ -144,6 +147,8 @@ accepting) -> fill up then hold, resume by itself. To be CONFIRMED by a test.
    C7 T44 4 s, C8 T48 5 s, C9 T51 5 s) then resets -> packet half across.
    Fix (as phase 1): running transfer motor + its timeout pause while the
    receiver is NOT OK.
+1b. Receiver "ready" must also need receiver OK: C7 8N9 needs C8 OK (C8 frozen
+   ready), C9 10N8 needs C10 OK.
 2. C10 Disabled: Conveyor_10_Disable only stops the belt, C10 steps stay "ready"
    -> C9 pushes onto a stopped C10 -> T54 infeed 6 s fault. Fix: pusher 2 FWD
    (10N8) needs C10 OK; T54 paused while C10 not OK.
