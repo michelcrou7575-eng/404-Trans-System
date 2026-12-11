@@ -11,7 +11,12 @@ NAME : POS_14_L
 //transfer to the next conveyor only with DB45 GO (start + motor during the transfer),
 //waiting-while-filling timeout paused while this conveyor is not OK.
 //Built from the PLC copy ALL261211.
-VERSION : 0.3
+//v0.4 2026-12-12: FIX deadlock: the transfer motor paused on GO (= next OK + next
+//filling). When the next conveyor timed out / lost its filling step during the
+//transfer, this one stayed paused forever (its timeout counts only with the motor
+//on). Now the running transfer pauses only while the next conveyor is NOT OK
+//(DB45.DBX1.2 C13); the start still needs GO (2.3).
+VERSION : 0.4
 
 
 VAR_TEMP
@@ -140,7 +145,7 @@ TITLE =Conveyor 12 VFD - Release
       O     ;
       A     "M 63.3";
       AN    "M 63.4";
-      A     DB45.DBX    2.3; // v0.3: LINE HOLD - Transfer Pauses if the Next Conveyor Is Not OK
+      A     DB45.DBX    1.2; // v0.4: LINE HOLD - Transfer Pauses if C13 Is Not OK
       )     ;
       A     "M 62.0";
       AN    "M 11.1"; // VFD NOT All Ready !

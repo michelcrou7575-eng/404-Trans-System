@@ -112,3 +112,7 @@ Test: SERVICE 2 ON (sections C11 / C21 selected) and no Disable -> all OK FALSE,
 ## FC958 / FC978 v0.3 (2026-12-12) - RESYNC loop fix
 
 Test: C10 manual trigger with no packet never stopped (T109 reset every 20 s). Cause: C11 TimeOut T59 reset the steps, the v0.2 RESYNC (C10 transfering here + not filling) re-armed the filling at once, C10 11N6 restarted the transfer after every T55. Fix: RESYNC only with a request latched when C11 / C21 is Disabled during a C10 transfer there (DB45.DBX1.7 C11 / DBX0.7 C21, spare bits). Expected now: as before line hold, the C10 test stops after about 40 s (T55 + T59).
+
+## v1.2 / v0.4 (2026-12-12) - pause on OK, not GO
+
+After FC958 v0.3: C10 stuck (would not service run). The transfer motor paused on GO = next OK + next filling. C11 T59 reset C11 during the C10 transfer -> GO FALSE -> C10 paused forever with M55.5 set (T55 counts only with the belt), and C11 12N2 needs C10 not transfering -> deadlock. Same risk C11->C12, C12->C13, C21->C22, C22->C23. Fix: the running transfer pauses only while the next conveyor is NOT OK (DB45.DBX1.0 / 1.3 for C10, 1.1, 1.2, 1.4, 1.5); start still needs GO. Behaviour after a timeout = as before line hold.

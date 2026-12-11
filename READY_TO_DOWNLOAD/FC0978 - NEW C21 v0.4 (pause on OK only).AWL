@@ -12,7 +12,12 @@ NAME : POS_13_H
 //T79 reset the steps, the v0.2 RESYNC re-armed the filling at once, C10 transfer
 //restarted after every T55: never stopped. RESYNC now only after a C21 Disable
 //during a C10 transfer here (request latch DB45.DBX0.7, DB45 unchanged).
-VERSION : 0.3
+//v0.4 2026-12-12: FIX deadlock: the transfer motor paused on GO (= next OK + next
+//filling). When the next conveyor timed out / lost its filling step during the
+//transfer, this one stayed paused forever (its timeout counts only with the motor
+//on). Now the running transfer pauses only while the next conveyor is NOT OK
+//(DB45.DBX1.4 C22); the start still needs GO (2.4).
+VERSION : 0.4
 
 
 VAR_TEMP
@@ -178,7 +183,7 @@ TITLE =Conveyor  21 VFD - Release
       O     ;
       A     "M 79.3"; // Transfering Step
       AN    "M 79.4"; // Transfering Done - Register Reset
-      A     DB45.DBX    2.4; // v0.2: LINE HOLD - Transfer Pauses if the Next Conveyor Is Not OK
+      A     DB45.DBX    1.4; // v0.4: LINE HOLD - Transfer Pauses if C22 Is Not OK
       )     ;
       A     "M 78.0";
       AN    "M 11.1"; // VFD NOT All Ready !
