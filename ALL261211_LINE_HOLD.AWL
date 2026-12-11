@@ -16735,7 +16735,12 @@ NAME : POS_10
 //v0.9 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): delivery to C9
 //starts (9N9) and the belt delivers (FWD / REV) only while C9 is OK (DB45.DBX4.4:
 //power, no C9 Disable, no VFD fault U47.5). T48 5 s paused too.
-VERSION : 0.9
+//v1.0 2026-12-12: SERVICE moves (Main Service 2 + C8 service switches = maintenance:
+//belt FWD / REV test, turn CW / CCW, auto-home) are no longer blocked by the
+//entry jam bit M46.6 (B8.2 blocked 8 s): new #MAN_EN = power, no turn VFD fault,
+//E0.4, door closed, no C8 Disable (= M46.3 without the jam). Auto and the LAUER
+//jog (operators) still need M46.3.
+VERSION : 1.0
 
 
 VAR_TEMP
@@ -16753,6 +16758,7 @@ VAR_TEMP
   PACKET_LENGTH : REAL ;
   RUN_TIME : REAL ;
   RUN_MS : INT ;	//v0.5: Positioning Time [mS]
+  MAN_EN : BOOL ;	//v1.0: Service Moves Enable (M46.3 Without the Entry Jam)
 END_VAR
 BEGIN
 NETWORK
@@ -16894,6 +16900,13 @@ TITLE =TurnTable Turn - Enable
       AN    "M 46.6"; // Entry Jam Bit
       AN    "DB UTILITY".Conveyor_8_Disable;
       =     "M 46.3";
+//;
+      A     "M 0.3"; // v1.0: Service Moves Enable - Same Without the Entry Jam
+      AN    "M 3.6";
+      A     "E 0.4";
+      A     "E 9.0"; // Door Closed
+      AN    "DB UTILITY".Conveyor_8_Disable;
+      =     #MAN_EN;
 NETWORK
 TITLE =TurnTable + Belt Entry Jam Bit - Reset
 
@@ -17186,6 +17199,7 @@ TITLE =Action from Steps Commands
 NETWORK
 TITLE =TurnTable Belt - VFD Release Forward
 //Comments to be kept ! It is a Modif to Come !
+      A(    ; // v1.0: Auto (M46.3) OR Service (#MAN_EN)
       A(    ; // v0.8: Whole OR in Brackets
       A(    ;
       A     "M 47.3";
@@ -17199,16 +17213,20 @@ TITLE =TurnTable Belt - VFD Release Forward
       O     DB45.DBX    4.4;
       )     ;
       )     ;
-      O     #CONV_FWD;
       O     "Timer 49";
       )     ; // v0.8
       A     "M 46.3";
+      O     ; // v1.0: SERVICE Belt FWD - Not Blocked by the Entry Jam
+      A     #CONV_FWD;
+      A     #MAN_EN;
+      )     ;
       AN    "M 11.1"; // VFD NOT All Ready !
       AN    "A 46.5";
       =     "A 46.4";
 NETWORK
 TITLE =TurnTable Belt - VFD Release Reverse
 
+      A(    ; // v1.0: Auto (M46.3) OR Service (#MAN_EN)
       A(    ;
       A     "M 48.0";
       AN    "M 48.2";
@@ -17217,9 +17235,12 @@ TITLE =TurnTable Belt - VFD Release Reverse
       ON    DB45.DBX    0.0; // Line Hold OFF
       O     DB45.DBX    4.4;
       )     ;
-      O     #CONV_REV;
       )     ;
       A     "M 46.3";
+      O     ; // v1.0: SERVICE Belt REV - Not Blocked by the Entry Jam
+      A     #CONV_REV;
+      A     #MAN_EN;
+      )     ;
       AN    "M 11.1"; // VFD NOT All Ready !
       AN    "A 46.4";
       =     "A 46.5";
@@ -17308,7 +17329,12 @@ TITLE =TurnTable - Turn CW
       A     "P 8.6";
       A     "M 7.3";
       )     ;
+      A(    ; // v1.0: Auto Needs M46.3, SERVICE Turn Not Blocked by the Entry Jam
       A     "M 46.3";
+      O     ;
+      A     #TURNTABLE_SERVICE_SW;
+      A     #MAN_EN;
+      )     ;
       AN    "A 47.0";
       =     "A 47.1";
 NETWORK
@@ -17354,7 +17380,12 @@ TITLE =Turn Table - Turn CCW
       A     "P 8.6";
       AN    "M 7.3";
       )     ;
+      A(    ; // v1.0: Auto Needs M46.3, SERVICE Turn Not Blocked by the Entry Jam
       A     "M 46.3";
+      O     ;
+      A     #TURNTABLE_SERVICE_SW;
+      A     #MAN_EN;
+      )     ;
       AN    "A 47.1";
       =     "A 47.0";
 NETWORK
@@ -17781,7 +17812,11 @@ NAME : POS_12
 //v1.3 2026-12-12: LINE HOLD phase 2: infeed timeout T54 (6 s) and exit stuck T116
 //(3 s) paused while C10 is not OK (DB45.DBX4.5, e.g. Disabled or in C11 / C21
 //service test): belt stopped on purpose is not a stuck packet.
-VERSION : 1.3
+//v1.4 2026-12-12: (= v0.9, never loaded, merged here) ONLY the SERVICE mode (Main
+//Service 2 + Pivot Service switch = maintenance) moves the pivot even with a packet
+//at the C10 exit (B10.6) or Pivot_Disable. Auto, lock and LAUER jog (operators)
+//keep both checks. ALL modes keep end prox, C10 belt stopped, up / down interlock.
+VERSION : 1.4
 
 
 VAR_TEMP
@@ -18413,50 +18448,50 @@ TITLE =Step 11N15 - Conveyor 10 - Move Up Stop
 NETWORK
 TITLE =Conveyor 10 - Pivot Down - Actuator
 
-      A(    ; // v0.7
       A(    ;
-      A     "M 56.2";
+      A(    ;
+      A     "M 56.2"; // AUTO
       AN    "M 56.3";
       AN    "M 54.7";
       A     "M 54.0";
       AN    #PIVOT_SERVICE_SW;
       O     ;
-      A     "M 190.6";
-      A     "M 161.1";
+      A     "M 134.6"; // LOCK Move (Latched)
       O     ;
-      A     "M 134.6"; // v0.6: Lock Move DOWN (Latched)
+      A     "M 190.6"; // LAUER Jog (Operators) - Blocked
+      A     "M 161.1";
       )     ;
-      O     #PIVOT_DN;
-      )     ; // v0.7: Whole OR in Brackets
-      AN    "B 10.6"; // v0.7: No Move With a Packet at the C10 Exit
-      AN    "P 15.1";
-      AN    "A 48.0";
-      AN    "K 53.1"; // Interlock - Not while Going Up
-      AN    "DB UTILITY".Pivot_Disable; // C11 / C21 in Service Test
+      AN    "B 10.6"; // AUTO / LOCK / LAUER: No Move With a Packet at the C10 Exit
+      AN    "DB UTILITY".Pivot_Disable; // AUTO / LOCK / LAUER: C11 / C21 in Service Test
+      O     #PIVOT_DN; // v1.4: SERVICE Mode ONLY (Maintenance) - Not Blocked by B10.6 / Disable
+      )     ;
+      AN    "P 15.1"; // ALL Modes: End Prox
+      AN    "A 48.0"; // ALL Modes: C10 Belt Stopped
+      AN    "K 53.1"; // ALL Modes: Interlock - Not while Going Up
       =     "K 53.0";
 NETWORK
 TITLE =Conveyor 10 - Pivot Up - Actuator
 
-      A(    ; // v0.7
       A(    ;
-      A     "M 56.5";
+      A(    ;
+      A     "M 56.5"; // AUTO
       AN    "M 56.6";
       AN    "M 54.7";
       A     "M 54.0";
       AN    #PIVOT_SERVICE_SW;
       O     ;
-      A     "M 190.6";
-      A     "M 161.0";
+      A     "M 134.7"; // LOCK Move (Latched)
       O     ;
-      A     "M 134.7"; // v0.6: Lock Move UP (Latched)
+      A     "M 190.6"; // LAUER Jog (Operators) - Blocked
+      A     "M 161.0";
       )     ;
-      O     #PIVOT_UP;
-      )     ; // v0.7: Whole OR in Brackets
-      AN    "B 10.6"; // v0.7: No Move With a Packet at the C10 Exit
-      AN    "P 15.0";
-      AN    "A 48.0";
-      AN    "K 53.0"; // Interlock - Not while Going Down
-      AN    "DB UTILITY".Pivot_Disable; // C11 / C21 in Service Test
+      AN    "B 10.6"; // AUTO / LOCK / LAUER: No Move With a Packet at the C10 Exit
+      AN    "DB UTILITY".Pivot_Disable; // AUTO / LOCK / LAUER: C11 / C21 in Service Test
+      O     #PIVOT_UP; // v1.4: SERVICE Mode ONLY (Maintenance) - Not Blocked by B10.6 / Disable
+      )     ;
+      AN    "P 15.0"; // ALL Modes: End Prox
+      AN    "A 48.0"; // ALL Modes: C10 Belt Stopped
+      AN    "K 53.0"; // ALL Modes: Interlock - Not while Going Down
       =     "K 53.1";
 NETWORK
 TITLE =Pivot Conveyor 10 - Go Down - TimeOut 5s
