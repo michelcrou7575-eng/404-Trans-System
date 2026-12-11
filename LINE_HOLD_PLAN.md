@@ -84,3 +84,15 @@ Rule: a HOLD must never create a timeout fault or a step reset by itself.
 So: the timers that count while a motor runs pause by themselves (the hold switches
 the motor off). Only the "waiting while filling" timers (T59 / T63 / T79 / T83
 filling part, T54 in phase 2) need the hold added.
+
+## Phase 1 written 2026-12-11 (ALL261211_LINE_HOLD.AWL)
+
+DB45 "LINE HOLD DB" (NS12: `DB0045_DBX00003.0x`):
+
+| Bit | Meaning |
+|---|---|
+| DBX0.0 | **Enable** (0 = no effect at all) |
+| DBX0.1 / 0.2 / 0.3 | service low / high / loader |
+| DBX1.0 ... 1.6 | OK: C11, C12, C13, C21, C22, C23, Loader |
+| DBX2.0 ... 2.7 | GO: C10->C11, C10->C21, C11->C12, C12->C13, C21->C22, C22->C23, C13->loader, C23->loader |
+| **DBX3.0 ... 3.7** | **HOLD for the NS12**: C10 (C11), C10 (C21), C11, C12, C21, C22, C13 (loader), C23 (loader) |
