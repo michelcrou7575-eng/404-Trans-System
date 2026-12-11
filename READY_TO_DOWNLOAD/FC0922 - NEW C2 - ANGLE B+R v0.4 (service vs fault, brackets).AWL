@@ -7,11 +7,11 @@ TITLE =NEW FC922 (was FC1022) - Angle Conveyor 2 Pos. 4
 //VFD ready and control ON (M0.3) only gated the SERVICE run; in auto the rollers ran
 //with C2 disabled (C3 test) or control OFF. Auto / service OR now in brackets. Rebuilt on ALL5.
 NAME : POS_4
-//v0.3 2026-12-12: SERVICE belt run (maintenance) no longer stopped 200 ms after B6.0
-//(Timer 21 now unused) nor by the angle fault M22.7; SERVICE lift not blocked by M22.7.
-//FIX (AND binds before OR): Conveyor_2_Disable, freeze (catwalk light curtain 1), VFD
-//ready and power gated only the SERVICE belt; belt and lift OR now in brackets.
-VERSION : 0.3
+//v0.4 2026-12-12 (v0.3 withdrawn, never loaded): SERVICE belt / lift no longer blocked
+//by the angle fault M22.7 (reset needs B5.5 infeed clear). Service belt still stops
+//200 mS after B6.0. FIX (AND binds before OR): Conveyor_2_Disable, freeze (catwalk
+//light curtain 1), VFD ready and power gated only the SERVICE belt: OR in brackets.
+VERSION : 0.4
 
 
 VAR_TEMP
@@ -399,11 +399,20 @@ TITLE =Soft Timer 25 Done 8s
 NETWORK
 TITLE =Angle Conveyor Belt - Run
 
-      A(    ; // v0.3: Whole OR in Brackets (Gates Below Apply to Auto Too)
+      A(    ; // v0.4: Whole OR in Brackets (Gates Below Apply to Auto Too)
       A     "M 23.1";
       AN    "M 23.4";
       AN    #MAIN_SERVICE_1_SW;
-      O     #SERVICE_BELT_RUN; // v0.3: SERVICE (Maintenance): Not Blocked by Sensors / Steps (Was B6.0 + 200 mS / M22.7)
+      O(    ;
+      A     #SERVICE_BELT_RUN; // v0.4: Not Blocked by M22.7 Any More
+      A(    ;
+      A     "B 6.0";
+      L     S5T#200MS;
+      SD    "Timer 21";
+//;
+      AN    "Timer 21";
+      )     ;
+      )     ;
       )     ;
       AN    "DB UTILITY".Conveyor_2_Disable; // C3 in Service Test (FC925)
       AN    "DB UTILITY".Freeze_Sequence_1;
@@ -429,11 +438,11 @@ TITLE =Angle Conveyor Rollers - Run
 NETWORK
 TITLE =Angle Conveyor Rollers - Up
 
-      A(    ; // v0.3: Whole OR in Brackets
+      A(    ; // v0.4: Whole OR in Brackets
       A     "M 23.5";
       AN    "M 24.1";
       AN    #MAIN_SERVICE_1_SW;
-      O     #SERVICE_ROLLER_LIFT; // v0.3: SERVICE Not Blocked by M22.7
+      O     #SERVICE_ROLLER_LIFT; // v0.4: Not Blocked by M22.7 Any More
       )     ;
       A     "M 0.3";
       =     "Y 43.6";

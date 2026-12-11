@@ -6,9 +6,10 @@ TITLE =FC 925 (was FC1024) - Slat Conveyor 3 Pos.5
 //(M9.6 set only,
 //never read or reset).
 NAME : POS_5
-//v0.3 2026-12-12: SERVICE C3 TEST (maintenance) runs the slat directly while held,
-//whatever the steps / B6.4 / obstruction M33.7 / C4 state (freeze and VFD ready kept).
-VERSION : 0.3
+//v0.4 2026-12-12 (v0.3 withdrawn, never loaded): SERVICE C3 TEST starts the collating
+//step even with the obstruction alarm M33.7 (B6.4 / B6.7 blocked 10 s). Still needs
+//B6.4 clear and C4 not collating; stops as before.
+VERSION : 0.4
 
 
 VAR_TEMP
@@ -181,7 +182,10 @@ TITLE =Step 4N2 - Slat Conveyor - Collating Start
       )     ;
       A     "M 31.0";
       AN    "M 31.1";
+      A(    ; // v0.4: Obstruction Blocks Auto, NOT the SERVICE Test
       AN    "M 33.7"; // If No Obstruction Slat End
+      O     #SERVICE_RUN;
+      )     ;
       AN    "DB UTILITY".Freeze_Sequence_2;
       A     "M 0.3";
       A     "M 27.0";
@@ -259,7 +263,6 @@ TITLE =Slat Conveyor - VFD Release
       A(    ;
       O     "M 27.1";
       O     "M 26.6";
-      O     #SERVICE_RUN; // v0.3: SERVICE (Maintenance): Not Blocked by Sensors / Steps
       )     ;
       AN(   ;
       A     "M 26.6";

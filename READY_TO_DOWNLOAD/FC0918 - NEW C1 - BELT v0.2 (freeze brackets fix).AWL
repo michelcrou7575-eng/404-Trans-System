@@ -2,10 +2,10 @@ FUNCTION "NEW C1 - BELT" : VOID
 TITLE =NEW FC918 (was FC1018) - Conveyor 1 Pos. 1
 //
 NAME : POS_3
-//v0.1 2026-12-12: SERVICE belt run (maintenance) no longer stopped by B5.4. FIX (AND
-//binds before OR): freeze (catwalk light curtain 1), VFD ready and power gated only
-//the SERVICE branch; whole OR now in brackets for release A43.0 and fast A43.1.
-VERSION : 0.1
+//v0.2 2026-12-12 (v0.1 withdrawn, never loaded): FIX (AND binds before OR): the catwalk
+//light curtain 1 freeze, VFD ready and power gated only the SERVICE branch; whole OR
+//now in brackets for release A43.0 and fast A43.1. Service still stops at B5.4.
+VERSION : 0.2
 
 
 VAR_TEMP
@@ -157,7 +157,7 @@ TITLE =Soft Timer 19 Done 10s
 NETWORK
 TITLE =Cross Conveyor - Fast (Always)
 
-      A(    ; // v0.1: Whole OR in Brackets
+      A(    ; // v0.2: Whole OR in Brackets
       A(    ;
       A     "M 19.2";
       AN    "M 19.3";
@@ -175,7 +175,7 @@ TITLE =Cross Conveyor - Fast (Always)
 NETWORK
 TITLE =Cross Conveyor - VFD Release
 
-      A(    ; // v0.1: Whole OR in Brackets
+      A(    ; // v0.2: Whole OR in Brackets
       A(    ;
       A     "M 19.2";
       AN    "M 19.3";
@@ -184,7 +184,10 @@ TITLE =Cross Conveyor - VFD Release
       AN    "M 19.7";
       )     ;
       AN    #MAIN_SERVICE_1_SW;
-      O     #SERVICE_RUN; // v0.1: SERVICE (Maintenance): Not Blocked by Sensors / Steps (Was Stopped by B5.4)
+      O(    ;
+      A     #SERVICE_RUN;
+      AN    "B 5.4"; // Service Stops at the Exit Sensor
+      )     ;
       )     ;
       A     "A 43.1";
       AN    "DB UTILITY".Freeze_Sequence_1;

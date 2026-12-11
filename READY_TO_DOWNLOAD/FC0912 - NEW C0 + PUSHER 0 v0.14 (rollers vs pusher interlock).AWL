@@ -43,12 +43,10 @@ TITLE =NEW FC912 (was FC1012) - Conveyor 0 & Pusher 0
 //Same for auto, hand feed (F18) and service. Start from standstill unchanged
 //(timer not running). Delay = S5T#1S in this block (2 places).
 NAME : 'Pos.1'
-//v0.13 2026-12-12: SERVICE moves (maintenance, Service 1) no longer blocked by the
-//timeout faults M30.1 (rollers) / M30.2 (pusher 0) or the platform packet memory
-//(ELEVATOR_PACKET_ON); overloads E35.0 / E35.1, end prox, elevator at bottom kept.
-//C0 rollers (K62.0 / K62.1) NEVER while pusher 0 extends (K62.2) and pusher 0 never
-//extends while the rollers run, all modes.
-VERSION : 0.13
+//v0.14 2026-12-12 (v0.13 withdrawn, never loaded): C0 rollers (K62.0 / K62.1) NEVER
+//while pusher 0 extends (K62.2), pusher 0 never extends while the rollers run, all
+//modes. Service logic unchanged.
+VERSION : 0.14
 
 
 VAR_TEMP
@@ -522,11 +520,11 @@ TITLE =Elevator - Conveyor 0 - FWD
       A     "M 132.0";
       A     "M 153.7";
       AN    #MAIN_SERVICE_1_SW;
-      AN    "M 30.1"; // v0.13: Rollers Fault Stops Auto Only
-      O     #CONV_0_SERVICE_FWD; // v0.13: SERVICE (Maintenance): Not Blocked by Sensors / Steps
+      O     #CONV_0_SERVICE_FWD;
       )     ;
       AN    "E 35.0";
-      AN    "K 62.2"; // v0.13: NEVER While Pusher 0 Extends
+      AN    "M 30.1";
+      AN    "K 62.2"; // v0.14: NEVER While Pusher 0 Extends
       AN    "K 62.1";
       AN    "Timer 32"; // v0.12: REV Off for 1 s (Motor Run Down)
       =     "K 62.0";
@@ -543,11 +541,11 @@ TITLE =Elevator - Conveyor 0 - REV
       )     ;
       A     "M 132.0";
       AN    #MAIN_SERVICE_1_SW;
-      AN    "M 30.1"; // v0.13: Rollers Fault Stops Auto Only
-      O     #CONV_0_SERVICE_REV; // v0.13: SERVICE (Maintenance): Not Blocked by Sensors / Steps
+      O     #CONV_0_SERVICE_REV;
       )     ;
       AN    "E 35.0";
-      AN    "K 62.2"; // v0.13: NEVER While Pusher 0 Extends
+      AN    "M 30.1";
+      AN    "K 62.2"; // v0.14: NEVER While Pusher 0 Extends
       AN    "K 62.0";
       AN    "Timer 29"; // v0.12: FWD Off for 1 s (Motor Run Down)
       =     "K 62.1";
@@ -573,18 +571,13 @@ TITLE =Elevator - Pusher 0 - FWD
       A     "P 35.6";
       AN    "E 35.1";
       AN    "M 11.1"; // VFD NOT All Ready !
-      A(    ; // v0.13: Fault + Platform Memory Block Auto / LAUER, NOT the SERVICE Push
       AN    "M 30.2";
       A(    ; // v0.6: No NEW Push With a Packet on the Platform
       AN    "HMI_DB".ELEVATOR_PACKET_ON; // Platform Empty
       O     "P 35.5"; // or Pusher 0 Already Out (NOT Home): Finish the Push
       )     ;
-      O     ;
-      A     #MAIN_SERVICE_1_SW;
-      A     #PUSHER_PUSH;
-      )     ;
       AN    "P 4.0"; // v0.8: Elevator at Bottom - ALWAYS (Also During a Push)
-      AN    "K 62.0"; // v0.13: NEVER While the C0 Rollers Run
+      AN    "K 62.0"; // v0.14: NEVER While the C0 Rollers Run
       AN    "K 62.1";
       =     "K 62.2";
 NETWORK
@@ -605,12 +598,7 @@ TITLE =Elevator - Pusher 0 - REV
       A     "P 35.5";
       AN    "K 62.2";
       AN    "E 35.1";
-      A(    ; // v0.13: Fault Blocks Auto / LAUER, NOT the SERVICE Return
       AN    "M 30.2";
-      O     ;
-      A     #MAIN_SERVICE_1_SW;
-      AN    #PUSHER_PUSH;
-      )     ;
       =     "K 62.3";
 NETWORK
 TITLE =Conveyor 0 - Fault
