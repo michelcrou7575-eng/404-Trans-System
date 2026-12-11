@@ -17887,7 +17887,10 @@ NAME : POS_12
 //v1.5 2026-12-12: the C10 belt (A48.0 release / A48.1 fast) NEVER runs while the pivot
 //moves (K53.0 down / K53.1 up), all modes. The actuators already need the belt
 //stopped (A48.0): both ways now.
-VERSION : 1.5
+//v1.6 2026-12-12 (v1.6 "service belt run" withdrawn, never loaded): C10 also starts
+//collating (11N2) after a SERVICE push of pusher 2 (M133.7 + B10.3), not only after
+//an auto push (M51.7): a packet pushed by hand is collated / counted like any other.
+VERSION : 1.6
 
 
 VAR_TEMP
@@ -18294,8 +18297,13 @@ NETWORK
 TITLE =Step 11N2 - Conveyor 10 - Run
 
       A     "B 10.3"; // C10 Start - Sens Trigger
+      A(    ; // v1.6: Auto Push OR Service Push (FC950 One Stroke Test)
       A     "M 51.7"; // Pusher 2 FWD
       AN    "M 52.1"; // Pusher 2 Not Done
+      O     ;
+      A     "M 133.7"; // Service Stroke - OUT Phase (FC950)
+      AN    "M 55.5"; // Not While Transfering
+      )     ;
       A     "M 54.0";
       A     "M 55.0";
       S     "M 55.1"; // C10 Start - Step Set

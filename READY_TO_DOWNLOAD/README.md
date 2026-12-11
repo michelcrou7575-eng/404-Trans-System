@@ -154,6 +154,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 | 2026-12-12 | LOADED in PLC: FC912 v0.14, FC918 v0.2, FC922 v0.4, FC925 v0.4, FC942 v1.7, FC948 v1.1, FC950 v1.6, FC954 v1.5. PLC = ALL261211_LINE_HOLD.AWL | Testing |
 | 2026-12-12 | FC950 v1.7: FIX C9 Disable: steps were reset then set again in the same scan (rollers kept running, T51 loop, packet forgotten, no restart). Disable now freezes C9 (no infeed, no push, auto rollers off, steps kept); service pusher test still resets | Load FC950 (C9 idle) |
 | 2026-12-12 | FC950 v1.8: auto push of pusher 2 no longer blocked by the C8 Disable (now only by the C9 roller service test) | ✅ loaded 2026-12-12, testing |
+| 2026-12-12 | FC954 v1.6 (collate after service push): C10 starts collating (11N2) after a SERVICE push of pusher 2 too (M133.7 + B10.3, not while transfering) | Load FC954 (C10 idle) |
 | 2026-12-10 | DB30 v1.0 + FC1210 v1.1 loaded (user) | DB30.DBW20 = calibrated C10 width for the NS12 (DB0030_DBW00020) |
 | 2026-12-10 | C10 width calibration (DB30.DBW32 = 527 set live by user) -> DB30 v1.0 + FC1210 v1.1 | Width 402 mm vs 410 real (was 479 / 435). C10 real speed 472 mm/s, not 510. See 7u |
 | 2026-12-10 | C10 width by interrupt ON (DB40 v0.5, OB40 v0.7, FC1210 v1.0, HW ch 4-5) | First reading at a transfer start (counts reset): last widths S5 482 / S6 461 mm |
