@@ -103,3 +103,8 @@ FC1230 v0.2: falling edge of the SERVICE 1 / 2 / 3 button (HMI_DB.SERVICE_SW_x_S
 edge memories DB45.DBX0.4 / 0.5 / 0.6) resets all Disable switches (DB1) of that
 screen. Also when the PLC switches the service off itself (FC1100, 10 s on the main
 screen). Independent of DB45.DBX0.0.
+
+
+## v0.3 (2026-12-12) - FC1230
+
+Test: SERVICE 2 ON (sections C11 / C21 selected) and no Disable -> all OK FALSE, C10 ... C22 held. User: "Service 2 ON, with No Disabled should not stop anything!". The service sections are removed from the OK bits; a station is held only by its Disable (power), VFD fault, C13 / C23 fault or loader not ready. DB45.DBX0.1 / 0.2 / 0.3 still written, info only.

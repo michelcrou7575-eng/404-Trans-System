@@ -25292,7 +25292,10 @@ TITLE =LINE HOLD - Station OK / Transfer GO / NS12 HOLD Bits (DB45)
 //Line Hold Enable. Service 1: Pusher 0, Elevator, Pusher 1, C1, C2, C3, C4.
 //Service 2: C4 ... C9, Pusher 2, C10, Pivot, C11 ... C13, C21 ... C23.
 //Service 3: Loader lift, Loader fingers.
-VERSION : 0.2
+//v0.3 2026-12-12: SERVICE ON alone no longer holds anything (user: "Service 2 ON, with
+//no Disabled should not stop anything"). OK = Power (incl. Disable) + no VFD fault
+//(+ C13 / C23 fault, loader ready). DB45.DBX0.1 / 0.2 / 0.3 kept as info only.
+VERSION : 0.3
 
 BEGIN
 NETWORK
@@ -25341,7 +25344,7 @@ TITLE =v0.2 SERVICE 3 Switched OFF -> Reset All Disable Switches of That Screen
       R     "DB UTILITY".Loader_Fingers_disable; 
 S3X: NOP   0; 
 NETWORK
-TITLE =Service Sections (Same Switches as the Conveyor Blocks)
+TITLE =Service Sections (Info Only Since v0.3, Not Used for OK)
 
       A     "HMI_DB".ALL_SERVICE_ENABLE_SW;
       A     "HMI_DB".CONVEYOR_11_SERVICE_SW;
@@ -25358,69 +25361,63 @@ TITLE =Service Sections (Same Switches as the Conveyor Blocks)
       A     "HMI_DB".SERVICE_SW_3_STATUS;
       =     DB45.DBX    0.3; // Svc_Loader
 NETWORK
-TITLE =C11 OK: Power (incl. Disable) + No VFD Fault U48.3 + No Service
+TITLE =C11 OK: Power (incl. Disable) + No VFD Fault U48.3
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
       O(    ; 
       A     "M 58.0"; 
       AN    "M 4.2"; 
-      AN    DB45.DBX    0.1; 
       )     ; 
       =     DB45.DBX    1.0; 
 NETWORK
-TITLE =C12 OK: Power (incl. Disable) + No VFD Fault U48.6 + No Service
+TITLE =C12 OK: Power (incl. Disable) + No VFD Fault U48.6
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
       O(    ; 
       A     "M 62.0"; 
       AN    "M 4.3"; 
-      AN    DB45.DBX    0.1; 
       )     ; 
       =     DB45.DBX    1.1; 
 NETWORK
-TITLE =C13 OK: Power (incl. Disable) + No VFD Fault U49.0 + No C13 Fault + No Service
+TITLE =C13 OK: Power (incl. Disable) + No VFD Fault U49.0 + No C13 Fault
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
       O(    ; 
       A     "M 66.0"; 
       AN    "M 4.4"; 
       AN    "M 66.7"; 
-      AN    DB45.DBX    0.1; 
       )     ; 
       =     DB45.DBX    1.2; 
 NETWORK
-TITLE =C21 OK: Power (incl. Disable) + No VFD Fault U53.2 + No Service
+TITLE =C21 OK: Power (incl. Disable) + No VFD Fault U53.2
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
       O(    ; 
       A     "M 78.0"; 
       AN    "M 4.5"; 
-      AN    DB45.DBX    0.2; 
       )     ; 
       =     DB45.DBX    1.3; 
 NETWORK
-TITLE =C22 OK: Power (incl. Disable) + No VFD Fault U53.4 + No Service
+TITLE =C22 OK: Power (incl. Disable) + No VFD Fault U53.4
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
       O(    ; 
       A     "M 82.0"; 
       AN    "M 4.6"; 
-      AN    DB45.DBX    0.2; 
       )     ; 
       =     DB45.DBX    1.4; 
 NETWORK
-TITLE =C23 OK: Power (incl. Disable) + No VFD Fault U54.0 + No C23 Fault + No Service
+TITLE =C23 OK: Power (incl. Disable) + No VFD Fault U54.0 + No C23 Fault
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
       O(    ; 
       A     "M 86.0"; 
       AN    "M 4.7"; 
       AN    "M 86.7"; 
-      AN    DB45.DBX    0.2; 
       )     ; 
       =     DB45.DBX    1.5; 
 NETWORK
-TITLE =Loader OK: Feeder Power + Lift Ready + No Disable + No VFD Fault U50 / U51 + No Service
+TITLE =Loader OK: Feeder Power + Lift Ready + No Disable + No VFD Fault U50 / U51
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
       O(    ; 
@@ -25431,7 +25428,6 @@ TITLE =Loader OK: Feeder Power + Lift Ready + No Disable + No VFD Fault U50 / U5
       AN    "M 7.0"; 
       AN    "M 7.1"; 
       AN    "M 7.2"; 
-      AN    DB45.DBX    0.3; 
       )     ; 
       =     DB45.DBX    1.6; 
 NETWORK
