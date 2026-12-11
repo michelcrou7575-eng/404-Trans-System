@@ -17682,11 +17682,7 @@ NAME : POS_12
 //C10 transfers to C11 / C21 only with DB45 GO (receiver OK and filling): start 11N6
 //and the belt during the transfer (pauses, T55 / T57 / T109 count only with the belt on).
 //Built from the PLC copy ALL261211 (v0.7). v0.8 / v0.9 (pivot manual moves) NOT included.
-//v1.1 2026-12-12: FIX service C10 TEST (NS12 DB12.DBX25.6) looped forever: the
-//switch stayed ON and re-armed C10 right after every T55 20 s transfer timeout
-//(T109 restarted each time). Now the switch is reset at the end of the transfer
-//(11N7: done or T55) and by T109: one switch ON = one test cycle.
-VERSION : 1.1
+VERSION : 1.0
 
 
 VAR_TEMP
@@ -18181,7 +18177,6 @@ TITLE =Step 11N7 - Conveyor 10 - Steps Register - Reset
       A     "M 55.5"; // Transfer Step
       S     "M 55.6"; // C10 Step Register Reset - Set
       S     "M 58.3"; // C10 All Steps - Reset Memory - Set
-      R     "HMI_DB".HMI_CONVEYOR_10_TEST_SSW; // v1.1: Service Test = 1 Cycle Only
 NETWORK
 TITLE =Pivot Conveyor 10 - VFD Release
 
@@ -18233,7 +18228,6 @@ TITLE =Pivot Conveyor VFD - Master TimeOut
       S     "M 55.6"; // Step Register - Reset Flag Set
       R     "M 10.0"; // Clearing CMD - Reset
       R     "M 12.1"; // Packet ON - Reset
-      R     "HMI_DB".HMI_CONVEYOR_10_TEST_SSW; // v1.1: Service Test = 1 Cycle Only
 NETWORK
 TITLE =Pivot Action
 //Pivot Action
@@ -18430,7 +18424,11 @@ NAME : POS_13_L
 //waiting-while-filling timeout paused while this conveyor is not OK, RESYNC: if C10
 //is transfering here and the steps were lost (disable resets them), fill again.
 //Built from the PLC copy ALL261211.
-VERSION : 0.2
+//v0.3 2026-12-12: FIX endless loop (C10 manual trigger, no packet): C11 TimeOut
+//T59 reset the steps, the v0.2 RESYNC re-armed the filling at once, C10 transfer
+//restarted after every T55: never stopped. RESYNC now only after a C11 Disable
+//during a C10 transfer here (request latch DB45.DBX1.7, DB45 unchanged).
+VERSION : 0.3
 
 
 VAR_TEMP
@@ -18514,6 +18512,24 @@ TITLE =Step 12N1 - Power ON
       A     "M 58.0";
       S     "M 59.0";
 NETWORK
+TITLE =v0.3 LINE HOLD RESYNC Request (DB45.DBX1.7): C11 Disabled During a C10 Transfer Here
+//Set: line hold ON + C10 transfering to C11 + C11 Disabled (its steps get reset).
+//Cleared: when C11 fills again, or C10 transfer ended. A C11 TimeOut alone
+//(no Disable) does NOT re-arm the filling any more (v0.2 looped forever).
+      A     DB45.DBX    0.0; // Line Hold ON
+      A     "M 55.5"; // C10 Transfering
+      A     "P 15.1"; // ... to This Level
+      A     "DB UTILITY".Conveyor_11_Disable;
+      S     DB45.DBX    1.7; // Resync Request - Set
+//;
+      A(    ;
+      ON    "M 55.5"; // C10 Transfer Ended
+      O     "M 59.1"; // C11 Filling Again
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      )     ;
+      AN    "DB UTILITY".Conveyor_11_Disable;
+      R     DB45.DBX    1.7; // Resync Request - Reset
+NETWORK
 TITLE =Step 12N2 - Conveyor 11 - Packet Filling & Trig Conveyor 10
 //Flag M 8.4 Holds the Conveyor 11 Belt until New Order Confirm
       A(    ;
@@ -18530,8 +18546,8 @@ TITLE =Step 12N2 - Conveyor 11 - Packet Filling & Trig Conveyor 10
       O     ;
       A     "M 9.3"; // C10 Clearing - Transfer Trigger
       A     "P 15.1"; // Fix: Only if the Pivot is LOW (C10 can only transfer to C11)
-      O     ; // v0.2: LINE HOLD RESYNC - C10 Is Transfering Here but This
-      A     DB45.DBX    0.0; //        Conveyor Lost Its Steps (Disabled / Reset): Fill Again
+      O     ; // v0.3: LINE HOLD RESYNC - Only After a Disable During a C10
+      A     DB45.DBX    1.7; //        Transfer Here (Request), Not After Own TimeOut
       A     "M 55.5";
       A     "P 15.1";
       AN    "M 59.1";
@@ -19965,7 +19981,11 @@ NAME : POS_13_H
 //waiting-while-filling timeout paused while this conveyor is not OK, RESYNC: if C10
 //is transfering here and the steps were lost (disable resets them), fill again.
 //Built from the PLC copy ALL261211.
-VERSION : 0.2
+//v0.3 2026-12-12: FIX endless loop (C10 manual trigger, no packet): C21 TimeOut
+//T79 reset the steps, the v0.2 RESYNC re-armed the filling at once, C10 transfer
+//restarted after every T55: never stopped. RESYNC now only after a C21 Disable
+//during a C10 transfer here (request latch DB45.DBX0.7, DB45 unchanged).
+VERSION : 0.3
 
 
 VAR_TEMP
@@ -20052,6 +20072,24 @@ TITLE =Step 22N1 - Power ON
       A     "M 78.0";
       S     "M 79.0";
 NETWORK
+TITLE =v0.3 LINE HOLD RESYNC Request (DB45.DBX0.7): C21 Disabled During a C10 Transfer Here
+//Set: line hold ON + C10 transfering to C21 + C21 Disabled (its steps get reset).
+//Cleared: when C21 fills again, or C10 transfer ended. A C21 TimeOut alone
+//(no Disable) does NOT re-arm the filling any more (v0.2 looped forever).
+      A     DB45.DBX    0.0; // Line Hold ON
+      A     "M 55.5"; // C10 Transfering
+      A     "P 15.0"; // ... to This Level
+      A     "DB UTILITY".Conveyor_21_Disable;
+      S     DB45.DBX    0.7; // Resync Request - Set
+//;
+      A(    ;
+      ON    "M 55.5"; // C10 Transfer Ended
+      O     "M 79.1"; // C21 Filling Again
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      )     ;
+      AN    "DB UTILITY".Conveyor_21_Disable;
+      R     DB45.DBX    0.7; // Resync Request - Reset
+NETWORK
 TITLE =Step 22N2 - Conveyor 21 - Packet Filling & Trig Conveyor 10
 //Flag M 8.4 Holds the Conveyor 21 Belt until New Order Confirm
       A(    ;
@@ -20068,8 +20106,8 @@ TITLE =Step 22N2 - Conveyor 21 - Packet Filling & Trig Conveyor 10
       O     ;
       A     "M 9.3"; // C10 Clearing - Transfer Trigger
       A     "P 15.0"; // Fix: Only if the Pivot is HIGH (C10 can only transfer to C21)
-      O     ; // v0.2: LINE HOLD RESYNC - C10 Is Transfering Here but This
-      A     DB45.DBX    0.0; //        Conveyor Lost Its Steps (Disabled / Reset): Fill Again
+      O     ; // v0.3: LINE HOLD RESYNC - Only After a Disable During a C10
+      A     DB45.DBX    0.7; //        Transfer Here (Request), Not After Own TimeOut
       A     "M 55.5";
       A     "P 15.0";
       AN    "M 79.1";

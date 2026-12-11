@@ -108,3 +108,7 @@ screen). Independent of DB45.DBX0.0.
 ## v0.3 (2026-12-12) - FC1230
 
 Test: SERVICE 2 ON (sections C11 / C21 selected) and no Disable -> all OK FALSE, C10 ... C22 held. User: "Service 2 ON, with No Disabled should not stop anything!". The service sections are removed from the OK bits; a station is held only by its Disable (power), VFD fault, C13 / C23 fault or loader not ready. DB45.DBX0.1 / 0.2 / 0.3 still written, info only.
+
+## FC958 / FC978 v0.3 (2026-12-12) - RESYNC loop fix
+
+Test: C10 manual trigger with no packet never stopped (T109 reset every 20 s). Cause: C11 TimeOut T59 reset the steps, the v0.2 RESYNC (C10 transfering here + not filling) re-armed the filling at once, C10 11N6 restarted the transfer after every T55. Fix: RESYNC only with a request latched when C11 / C21 is Disabled during a C10 transfer there (DB45.DBX1.7 C11 / DBX0.7 C21, spare bits). Expected now: as before line hold, the C10 test stops after about 40 s (T55 + T59).
