@@ -56,7 +56,10 @@ NAME : POS_12
 //Service 2 + Pivot Service switch = maintenance) moves the pivot even with a packet
 //at the C10 exit (B10.6) or Pivot_Disable. Auto, lock and LAUER jog (operators)
 //keep both checks. ALL modes keep end prox, C10 belt stopped, up / down interlock.
-VERSION : 1.4
+//v1.5 2026-12-12: the C10 belt (A48.0 release / A48.1 fast) NEVER runs while the pivot
+//moves (K53.0 down / K53.1 up), all modes. The actuators already need the belt
+//stopped (A48.0): both ways now.
+VERSION : 1.5
 
 
 VAR_TEMP
@@ -587,6 +590,8 @@ TITLE =Pivot Conveyor 10 - VFD Release
       AN    "M 98.2";
       AN    "DB UTILITY".Conveyor_10_Disable; // C11 / C21 in Service Test
       AN    "M 11.1"; // VFD NOT All Ready !
+      AN    "K 53.0"; // v1.5: NEVER While the Pivot Goes Down (All Modes)
+      AN    "K 53.1"; // v1.5: NEVER While the Pivot Goes Up (All Modes)
       =     "A 48.0"; // C10 Belt VFD - Release
       R     "M 58.3"; // C10 All Steps - Reset Memory - Reset
 NETWORK
@@ -598,6 +603,8 @@ TITLE =Pivot Conveyor VFD - Fast
       AN    "M 98.2";
       AN    "DB UTILITY".Conveyor_10_Disable; // C11 / C21 in Service Test
       AN    "M 11.1"; // VFD NOT All Ready !
+      AN    "K 53.0"; // v1.5: NEVER While the Pivot Moves
+      AN    "K 53.1";
       =     "A 48.1"; // C10 Belt VFD - Fast
 NETWORK
 TITLE =Pivot Conveyor VFD - Master TimeOut
