@@ -17514,7 +17514,10 @@ NAME : POS_11
 //(T51 loop) and the packet on C9 was forgotten (no restart). Now Disable FREEZES C9:
 //no new infeed (10N3), no push (10N8), auto rollers off; steps kept, C9 resumes by
 //itself. In SERVICE (pusher test sets the Disable) the steps are still reset.
-VERSION : 1.7
+//v1.8 2026-12-12: the AUTO push no longer needs C8 enabled (was AN Conveyor_8_Disable:
+//a disabled C8 blocked pusher 2 -> C9 held for nothing). Blocked instead only during
+//the C9 roller service test (#CONVEYOR_9_RUN, which also sets the C8 Disable).
+VERSION : 1.8
 
 
 VAR_TEMP
@@ -17787,7 +17790,7 @@ TITLE =Pusher 2 - Forward
       O     "P 15.0";
       O     "P 15.1";
       )     ;
-      AN    "DB UTILITY".Conveyor_8_Disable;
+      AN    #CONVEYOR_9_RUN; // v1.8: Not During the C9 Roller Test (Was C8 Disable)
       O     ;
       A     "M 190.7";
       A     "M 161.0";
