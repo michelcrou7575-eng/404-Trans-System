@@ -1,0 +1,115 @@
+DATA_BLOCK DB 45
+TITLE =LINE HOLD - Upstream Transfers Held When a Station Has a Problem
+//v0.1 2026-12-11: written by FC1230 "LINE HOLD" every scan (OB1, before C10).
+//Enable (DBX0.0) = 0: all OK / GO bits = 1 -> machine exactly as before.
+//OK = station can take packets: power enable (incl. NS12 Disable switch), no VFD
+//fault, no conveyor fault, not in service. GO = the conveyor feeding it may run its
+//transfer (OK AND receiver in its filling step). HOLD = for the NS12 (upstream held).
+//Symbol: DB 45 "LINE HOLD DB".
+//v0.2 2026-12-11: DBX0.4 / 0.5 / 0.6 = edge memories of Service 1 / 2 / 3 (FC1230 v0.2:
+//switching a service screen OFF resets all the Disable switches of that screen).
+//v0.3 2026-12-12: LINE HOLD phase 2 (C4 ... C10): DBB4 = OK bits C5 ... C10,
+//DBB5 = NS12 HOLD signs C4 ... C9. DBX0.7 / 1.7 = C21 / C11 resync requests (FC978 /
+//FC958 v0.3, were spare). Reload resets Enable to 0: set DBX0.0 = 1 again.
+VERSION : 0.3
+
+  STRUCT
+   Enable : BOOL ;	//DBX0.0 1 = Line Hold Active
+   Svc_Low : BOOL ;	//DBX0.1 Service C11 / C12 / C13 Section
+   Svc_High : BOOL ;	//DBX0.2 Service C21 / C22 / C23 Section
+   Svc_Loader : BOOL ;	//DBX0.3 Service Loader
+   FN_Svc1 : BOOL ;	//DBX0.4 v0.2: Service 1 OFF Edge Memory
+   FN_Svc2 : BOOL ;	//DBX0.5 v0.2: Service 2 OFF Edge Memory
+   FN_Svc3 : BOOL ;	//DBX0.6 v0.2: Service 3 OFF Edge Memory
+   C21_Resync_Req : BOOL ;	//DBX0.7 FC978 v0.3: C21 Disabled During a C10 Transfer
+   C11_OK : BOOL ;	//DBX1.0
+   C12_OK : BOOL ;	//DBX1.1
+   C13_OK : BOOL ;	//DBX1.2
+   C21_OK : BOOL ;	//DBX1.3
+   C22_OK : BOOL ;	//DBX1.4
+   C23_OK : BOOL ;	//DBX1.5
+   Loader_OK : BOOL ;	//DBX1.6
+   C11_Resync_Req : BOOL ;	//DBX1.7 FC958 v0.3: C11 Disabled During a C10 Transfer
+   C10_Go_Low : BOOL ;	//DBX2.0 C10 -> C11 Transfer May Run
+   C10_Go_High : BOOL ;	//DBX2.1 C10 -> C21 Transfer May Run
+   C11_Go : BOOL ;	//DBX2.2 C11 -> C12
+   C12_Go : BOOL ;	//DBX2.3 C12 -> C13
+   C21_Go : BOOL ;	//DBX2.4 C21 -> C22
+   C22_Go : BOOL ;	//DBX2.5 C22 -> C23
+   C13_Go : BOOL ;	//DBX2.6 C13 -> Loader
+   C23_Go : BOOL ;	//DBX2.7 C23 -> Loader
+   C10_Hold_Low : BOOL ;	//DBX3.0 NS12: C10 Held (C11 Problem)
+   C10_Hold_High : BOOL ;	//DBX3.1 NS12: C10 Held (C21 Problem)
+   C11_Hold : BOOL ;	//DBX3.2 NS12: C11 Held (C12 Problem)
+   C12_Hold : BOOL ;	//DBX3.3 NS12: C12 Held (C13 Problem)
+   C21_Hold : BOOL ;	//DBX3.4 NS12: C21 Held (C22 Problem)
+   C22_Hold : BOOL ;	//DBX3.5 NS12: C22 Held (C23 Problem)
+   C13_Hold : BOOL ;	//DBX3.6 NS12: C13 Held (Loader Problem)
+   C23_Hold : BOOL ;	//DBX3.7 NS12: C23 Held (Loader Problem)
+   C5_OK : BOOL ;	//DBX4.0 C5 Can Take Packets (Power incl. Disable, No VFD Fault U45.0)
+   C6_OK : BOOL ;	//DBX4.1 C6 (Power incl. Disable, No VFD Fault U45.3)
+   C7_OK : BOOL ;	//DBX4.2 C7 Flipper (Power + Door, No Disable, No VFD U45.6 / U46.0, No Obstruct)
+   C8_OK : BOOL ;	//DBX4.3 C8 TurnTable (Enable M46.3 incl. Disable, No VFD Fault U46.4)
+   C9_OK : BOOL ;	//DBX4.4 C9 (Power, No Disable, No VFD Fault U47.5)
+   C10_OK : BOOL ;	//DBX4.5 C10 (Power, No Disable, No VFD Fault U48.0, No C10 Fault)
+   Spare_4_6 : BOOL ;	//DBX4.6
+   Spare_4_7 : BOOL ;	//DBX4.7
+   C4_Hold : BOOL ;	//DBX5.0 NS12: C4 Held (C5 Problem)
+   C5_Hold : BOOL ;	//DBX5.1 NS12: C5 Held (C6 Problem)
+   C6_Hold : BOOL ;	//DBX5.2 NS12: C6 Held (C7 Problem)
+   C7_Hold : BOOL ;	//DBX5.3 NS12: C7 Held (C8 Problem)
+   C8_Hold : BOOL ;	//DBX5.4 NS12: C8 Held (C9 Problem)
+   C9_Hold : BOOL ;	//DBX5.5 NS12: C9 Held (C10 Problem)
+   Spare_5_6 : BOOL ;	//DBX5.6
+   Spare_5_7 : BOOL ;	//DBX5.7
+  END_STRUCT ;
+BEGIN
+   Enable := FALSE;
+   Svc_Low := FALSE;
+   Svc_High := FALSE;
+   Svc_Loader := FALSE;
+   FN_Svc1 := FALSE;
+   FN_Svc2 := FALSE;
+   FN_Svc3 := FALSE;
+   C21_Resync_Req := FALSE;
+   C11_OK := FALSE;
+   C12_OK := FALSE;
+   C13_OK := FALSE;
+   C21_OK := FALSE;
+   C22_OK := FALSE;
+   C23_OK := FALSE;
+   Loader_OK := FALSE;
+   C11_Resync_Req := FALSE;
+   C10_Go_Low := FALSE;
+   C10_Go_High := FALSE;
+   C11_Go := FALSE;
+   C12_Go := FALSE;
+   C21_Go := FALSE;
+   C22_Go := FALSE;
+   C13_Go := FALSE;
+   C23_Go := FALSE;
+   C10_Hold_Low := FALSE;
+   C10_Hold_High := FALSE;
+   C11_Hold := FALSE;
+   C12_Hold := FALSE;
+   C21_Hold := FALSE;
+   C22_Hold := FALSE;
+   C13_Hold := FALSE;
+   C23_Hold := FALSE;
+   C5_OK := FALSE;
+   C6_OK := FALSE;
+   C7_OK := FALSE;
+   C8_OK := FALSE;
+   C9_OK := FALSE;
+   C10_OK := FALSE;
+   Spare_4_6 := FALSE;
+   Spare_4_7 := FALSE;
+   C4_Hold := FALSE;
+   C5_Hold := FALSE;
+   C6_Hold := FALSE;
+   C7_Hold := FALSE;
+   C8_Hold := FALSE;
+   C9_Hold := FALSE;
+   Spare_5_6 := FALSE;
+   Spare_5_7 := FALSE;
+END_DATA_BLOCK

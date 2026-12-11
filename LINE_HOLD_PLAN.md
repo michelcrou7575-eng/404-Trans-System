@@ -161,3 +161,12 @@ C5 / C6 / C7 Disabled: clean (steps reset, sender waits).
 ### Step A (no code): user test
 Disable C8 with packets flowing, watch C7 ... C3: which one faults / times out.
 Then code only what is needed.
+
+### Phase 2 C4 ... C10 - coded 2026-12-12 (row 7w)
+DB45 v0.3 (DBB4 OK C5 ... C10, DBB5 HOLD C4 ... C9), FC1230 v0.4, FC932 v1.8,
+FC934 v0.3, FC938 v0.2, FC942 v1.6, FC948 v0.9, FC950 v1.5, FC954 v1.3.
+Start of each hand-over needs receiver OK; running transfer pauses while receiver
+NOT OK (as phase 1 v0.4). No resync in phase 2: a Disable in the middle of a
+hand-over resets the receiver steps (C5, C6, C7, C9), on re-enable the sender
+finishes by its own exit timeout as before line hold. C8 / C10 keep their steps
+(frozen) and simply continue. C0 ... C3 (Service 1) still to do.

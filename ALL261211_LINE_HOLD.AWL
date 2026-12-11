@@ -14756,7 +14756,10 @@ TITLE =FC 932 > NEW FC931 (was FC1031) - Collator Conveyor 4 Pos.6
 //came in late and stayed "valid": the NEXT packet could then use this old front
 //(length = 2 packets + gap). Now a latched front lives for one packet only.
 NAME : POS_6
-VERSION : 1.7
+//v1.8 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): transfer to C5
+//starts (5N7) and runs (VFD release) only while C5 is OK (DB45.DBX4.0: power incl.
+//Disable, no VFD fault U45.0). Paused transfer: T32 restarts on resume.
+VERSION : 1.8
 
 
 VAR_TEMP
@@ -15518,6 +15521,10 @@ TITLE =Step 5N7  - Collator Conveyor 4 - Transfering
       A     "M 35.1";
       AN    "M 35.2";
       AN    "M 37.2"; // Not Auto Resync ON
+      A(    ; // v1.8: LINE HOLD - C5 OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.0;
+      )     ;
       A     "M 0.3";
       A     "M 31.5";
       S     "M 31.6";
@@ -15581,6 +15588,10 @@ TITLE =Conveyor 4 - VFD Release
       O     ;
       A     "M 31.6";
       AN    "M 31.7";
+      A(    ; // v1.8: LINE HOLD - Transfer Pauses if C5 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.0;
+      )     ;
       O     "M 30.5";
       )     ;
       AN    "DB UTILITY".Conveyor_4_Disable;
@@ -15610,7 +15621,10 @@ TITLE =NEW FC934 (was FC1034) - Conveyor 5 - Link Pos.7
 //with C5
 //DISABLED (e.g. C6 service test). Whole OR now in brackets.
 NAME : POS_7
-VERSION : 0.2
+//v0.3 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): transfer to C6
+//starts (6N4) and runs only while C6 is OK (DB45.DBX4.1: power incl. Disable, no
+//VFD fault U45.3). Automatic re-sync run only while C6 is OK. Paused: T35 restarts.
+VERSION : 0.3
 
 
 VAR_TEMP
@@ -15714,6 +15728,10 @@ TITLE =Step 6N4 - Conveyor 5 - Transfer to 6
 
       A     "M 39.1";
       AN    "M 39.2";
+      A(    ; // v0.3: LINE HOLD - C6 OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.1;
+      )     ;
       A     "M 0.3";
       A(    ;
       O     "M 35.2";
@@ -15811,6 +15829,10 @@ ARS1: NOP   0;
       AN    "A 45.0"; // wait end of run
       A     "M 35.0"; // power ON
       AN    "M 35.4"; // not in reset/stop
+      A(    ; // v0.3: LINE HOLD - Re-Sync Only if C6 OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.1;
+      )     ;
       JNB   ARS2;
 //;
       L     "HMI_DB".CONV_4_COUNT; // Conveyor 4 Must be <= 2
@@ -15877,12 +15899,20 @@ TITLE =Link Conveyor 5 - VFD Release
       O     ;
       A     "M 35.3";
       AN    "M 35.4";
+      A(    ; // v0.3: LINE HOLD - Transfer Pauses if C6 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.1;
+      )     ;
       )     ;
       O     ;
       A(    ;
       A     "M 37.2"; // Automatic Re-Synchronization Run
       A     "M 35.0"; // Power ON
       AN    "M 35.4"; // Not in Stop/Reset
+      A(    ; // v0.3: LINE HOLD - Re-Sync Run Pauses if C6 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.1;
+      )     ;
       )     ;
       )     ; // v0.2
       AN    "DB UTILITY".Conveyor_5_Disable;
@@ -15897,7 +15927,10 @@ TITLE =NEW FC938 (was FC1038) - Conveyor 6 - Delivery to Flipper Pos.8
 //old DB read by
 //nobody).
 NAME : POS_8
-VERSION : 0.1
+//v0.2 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): delivery to C7
+//starts (7N5) and runs only while C7 is OK (DB45.DBX4.2: power + door, no Disable,
+//no VFD fault U45.6 / U46.0, no flip obstruct). T39 last delivery 5 s paused too.
+VERSION : 0.2
 
 
 VAR_TEMP
@@ -16056,6 +16089,10 @@ TITLE =Step 7N5 - Conveyor 6 - Packet Delivering
       ON    "B 7.3";
       )     ;
       AN    "M 38.7";
+      A(    ; // v0.2: LINE HOLD - C7 OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.2;
+      )     ;
       A     "M 0.3";
       A     "M 39.3";
       S     "M 39.4";
@@ -16084,6 +16121,10 @@ TITLE =Flipper Delivery Conveyor 6 - Last Delivery TimeOut 5s
       A     "M 39.5";
       AN    "M 39.6";
       A     "M 0.3";
+      A(    ; // v0.2: LINE HOLD - Paused if C7 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.2;
+      )     ;
       L     S5T#5S;
       SD    "Timer 39";
 NETWORK
@@ -16102,6 +16143,10 @@ TITLE =Delivery Conveyor - VFD Release
       O     ;
       A     "M 39.4"; // 6 Delivering
       AN    "M 39.6"; // Delivered
+      A(    ; // v0.2: LINE HOLD - Delivery Pauses if C7 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.2;
+      )     ;
       )     ;
       AN    "DB UTILITY".Conveyor_6_Disable;
       A     "M 39.0";
@@ -16133,7 +16178,11 @@ TITLE =NEW FC942 (was FC1042) - Flipper Pos.9
 //42 / DB15
 //since v1.0) removed. DELAY_DISPLAY_7 (NS12) kept.
 NAME : POS_9
-VERSION : 1.5
+//v1.6 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): transfer to C8
+//starts (8N9) and the exit run (T45) runs only while C8 is OK (DB45.DBX4.3: C8
+//enable M46.3 incl. Disable / door / jam / turn VFD, no belt VFD fault U46.4).
+//C8 frozen "home" while Disabled no longer looks ready. Paused: T44 restarts.
+VERSION : 1.6
 
 
 VAR_TEMP
@@ -16448,6 +16497,10 @@ TITLE =Step 8N9 - Flipper Conveyor 7 - Transfer to 8
 
       A     "M 47.2";
       AN    "M 47.3";
+      A(    ; // v1.6: LINE HOLD - C8 OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.3;
+      )     ;
       A     "M 42.2";
       A     "M 43.7";
       S     "M 44.0";
@@ -16492,7 +16545,12 @@ TITLE =Flipper Conveyor - VFD Release
       A(    ;
       A     "M 43.2";
       AN    "M 43.5";
-      O     "Timer 45";
+      O     ;
+      A     "Timer 45";
+      A(    ; // v1.6: LINE HOLD - Exit Run Pauses if C8 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.3;
+      )     ;
       O     #CONVEYOR_7_RUN;
       )     ;
       AN    #FLIPPER_SERVICE_SW;
@@ -16667,7 +16725,10 @@ TITLE =NEW FC948 (was FC1048) - Turn Table Pos.10
 //n
 //brackets. Rebuilt on the PLC upload ALL5 (keeps MW176 for the REV time).
 NAME : POS_10
-VERSION : 0.8
+//v0.9 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): delivery to C9
+//starts (9N9) and the belt delivers (FWD / REV) only while C9 is OK (DB45.DBX4.4:
+//power, no C9 Disable, no VFD fault U47.5). T48 5 s paused too.
+VERSION : 0.9
 
 
 VAR_TEMP
@@ -17031,6 +17092,10 @@ TITLE =Step 9N9 - TurnTable Belt - Delivery
 
       A     "M 51.2";
       AN    "M 51.3";
+      A(    ; // v0.9: LINE HOLD - C9 OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.4;
+      )     ;
       A     "M 46.3";
       A     "M 47.7";
       S     "M 48.0";
@@ -17041,6 +17106,10 @@ TITLE =TurnTable Belt  - Max Run Time  5s
       AN    "M 48.1";
       A     "M 0.3";
       A     "M 46.3";
+      A(    ; // v0.9: LINE HOLD - Paused if C9 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.4;
+      )     ;
       L     S5T#5S;
       SD    "Timer 48";
 NETWORK
@@ -17118,6 +17187,10 @@ TITLE =TurnTable Belt - VFD Release Forward
       A     "M 48.0";
       AN    "M 48.2";
       AN    "M 7.3";
+      A(    ; // v0.9: LINE HOLD - Delivery Pauses if C9 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.4;
+      )     ;
       )     ;
       O     #CONV_FWD;
       O     "Timer 49";
@@ -17133,6 +17206,10 @@ TITLE =TurnTable Belt - VFD Release Reverse
       A     "M 48.0";
       AN    "M 48.2";
       A     "M 7.3";
+      A(    ; // v0.9: LINE HOLD - Delivery Pauses if C9 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.4;
+      )     ;
       O     #CONV_REV;
       )     ;
       A     "M 46.3";
@@ -17339,7 +17416,10 @@ TITLE =NEW FC950 (was FC1050) - Conveyor 9 / Pusher 2 Pos.11
 // - rollers K47.5 network between SFC41 / SFC42 (interrupts delayed a few uS), so
 //   OB20 can never land between reading M51.6 and writing K47.5.
 NAME : POS_11
-VERSION : 1.4
+//v1.5 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): pusher 2 starts
+//(10N8) only while C10 is OK (DB45.DBX4.5: power, no C10 Disable, no VFD fault
+//U48.0, no C10 fault M54.7). A started stroke always finishes.
+VERSION : 1.5
 
 
 VAR_TEMP
@@ -17532,6 +17612,10 @@ TITLE =Step 10N8 - Conveyor 9 - Pusher FWD
       AN    "M 167.3"; // C10 Step Reset - Mem
       AN    "M 55.1";
       AN    "M 55.5"; // Not while Transfering !
+      A(    ; // v1.5: LINE HOLD - C10 OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.5;
+      )     ;
       A     "M 0.3";
       A     "M 51.6";
       S     "M 51.7";
@@ -17687,7 +17771,10 @@ NAME : POS_12
 //transfer, this one stayed paused forever (its timeout counts only with the motor
 //on). Now the running transfer pauses only while the next conveyor is NOT OK
 //(DB45.DBX1.0 C11 / 1.3 C21); the start still needs GO (2.0 / 2.1).
-VERSION : 1.2
+//v1.3 2026-12-12: LINE HOLD phase 2: infeed timeout T54 (6 s) and exit stuck T116
+//(3 s) paused while C10 is not OK (DB45.DBX4.5, e.g. Disabled or in C11 / C21
+//service test): belt stopped on purpose is not a stuck packet.
+VERSION : 1.3
 
 
 VAR_TEMP
@@ -18005,6 +18092,10 @@ NETWORK
 TITLE =Pivot Conveyor 10 - Exit Monitor TimeOut  3s
 
       A     "B 10.6"; // Exit Sensor - Only Pass-By
+      A(    ; // v1.3: LINE HOLD - Paused if C10 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.5;
+      )     ;
       L     S5T#3S;
       SD    "Timer 116"; // Packet is Stuck !
 NETWORK
@@ -18013,6 +18104,10 @@ TITLE =Pivot Conveyor 10 - Infeed TimeOut  6s
       A     "M 55.2";
       AN    "M 55.3"; // Collating Stop
       A     "M 54.0";
+      A(    ; // v1.3: LINE HOLD - Paused if C10 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.5;
+      )     ;
       L     S5T#6S; // Collating TimeOut 6s
       SD    "Timer 54";
 NETWORK
@@ -25277,7 +25372,10 @@ TITLE =LINE HOLD - Upstream Transfers Held When a Station Has a Problem
 //Symbol: DB 45 "LINE HOLD DB".
 //v0.2 2026-12-11: DBX0.4 / 0.5 / 0.6 = edge memories of Service 1 / 2 / 3 (FC1230 v0.2:
 //switching a service screen OFF resets all the Disable switches of that screen).
-VERSION : 0.2
+//v0.3 2026-12-12: LINE HOLD phase 2 (C4 ... C10): DBB4 = OK bits C5 ... C10,
+//DBB5 = NS12 HOLD signs C4 ... C9. DBX0.7 / 1.7 = C21 / C11 resync requests (FC978 /
+//FC958 v0.3, were spare). Reload resets Enable to 0: set DBX0.0 = 1 again.
+VERSION : 0.3
 
   STRUCT
    Enable : BOOL ;	//DBX0.0 1 = Line Hold Active
@@ -25287,7 +25385,7 @@ VERSION : 0.2
    FN_Svc1 : BOOL ;	//DBX0.4 v0.2: Service 1 OFF Edge Memory
    FN_Svc2 : BOOL ;	//DBX0.5 v0.2: Service 2 OFF Edge Memory
    FN_Svc3 : BOOL ;	//DBX0.6 v0.2: Service 3 OFF Edge Memory
-   Spare_0_7 : BOOL ;	//DBX0.7
+   C21_Resync_Req : BOOL ;	//DBX0.7 FC978 v0.3: C21 Disabled During a C10 Transfer
    C11_OK : BOOL ;	//DBX1.0
    C12_OK : BOOL ;	//DBX1.1
    C13_OK : BOOL ;	//DBX1.2
@@ -25295,7 +25393,7 @@ VERSION : 0.2
    C22_OK : BOOL ;	//DBX1.4
    C23_OK : BOOL ;	//DBX1.5
    Loader_OK : BOOL ;	//DBX1.6
-   Spare_1_7 : BOOL ;	//DBX1.7
+   C11_Resync_Req : BOOL ;	//DBX1.7 FC958 v0.3: C11 Disabled During a C10 Transfer
    C10_Go_Low : BOOL ;	//DBX2.0 C10 -> C11 Transfer May Run
    C10_Go_High : BOOL ;	//DBX2.1 C10 -> C21 Transfer May Run
    C11_Go : BOOL ;	//DBX2.2 C11 -> C12
@@ -25312,41 +25410,74 @@ VERSION : 0.2
    C22_Hold : BOOL ;	//DBX3.5 NS12: C22 Held (C23 Problem)
    C13_Hold : BOOL ;	//DBX3.6 NS12: C13 Held (Loader Problem)
    C23_Hold : BOOL ;	//DBX3.7 NS12: C23 Held (Loader Problem)
+   C5_OK : BOOL ;	//DBX4.0 C5 Can Take Packets (Power incl. Disable, No VFD Fault U45.0)
+   C6_OK : BOOL ;	//DBX4.1 C6 (Power incl. Disable, No VFD Fault U45.3)
+   C7_OK : BOOL ;	//DBX4.2 C7 Flipper (Power + Door, No Disable, No VFD U45.6 / U46.0, No Obstruct)
+   C8_OK : BOOL ;	//DBX4.3 C8 TurnTable (Enable M46.3 incl. Disable, No VFD Fault U46.4)
+   C9_OK : BOOL ;	//DBX4.4 C9 (Power, No Disable, No VFD Fault U47.5)
+   C10_OK : BOOL ;	//DBX4.5 C10 (Power, No Disable, No VFD Fault U48.0, No C10 Fault)
+   Spare_4_6 : BOOL ;	//DBX4.6
+   Spare_4_7 : BOOL ;	//DBX4.7
+   C4_Hold : BOOL ;	//DBX5.0 NS12: C4 Held (C5 Problem)
+   C5_Hold : BOOL ;	//DBX5.1 NS12: C5 Held (C6 Problem)
+   C6_Hold : BOOL ;	//DBX5.2 NS12: C6 Held (C7 Problem)
+   C7_Hold : BOOL ;	//DBX5.3 NS12: C7 Held (C8 Problem)
+   C8_Hold : BOOL ;	//DBX5.4 NS12: C8 Held (C9 Problem)
+   C9_Hold : BOOL ;	//DBX5.5 NS12: C9 Held (C10 Problem)
+   Spare_5_6 : BOOL ;	//DBX5.6
+   Spare_5_7 : BOOL ;	//DBX5.7
   END_STRUCT ;
 BEGIN
-   Enable := FALSE; 
-   Svc_Low := FALSE; 
-   Svc_High := FALSE; 
-   Svc_Loader := FALSE; 
-   FN_Svc1 := FALSE; 
-   FN_Svc2 := FALSE; 
-   FN_Svc3 := FALSE; 
-   Spare_0_7 := FALSE; 
-   C11_OK := FALSE; 
-   C12_OK := FALSE; 
-   C13_OK := FALSE; 
-   C21_OK := FALSE; 
-   C22_OK := FALSE; 
-   C23_OK := FALSE; 
-   Loader_OK := FALSE; 
-   Spare_1_7 := FALSE; 
-   C10_Go_Low := FALSE; 
-   C10_Go_High := FALSE; 
-   C11_Go := FALSE; 
-   C12_Go := FALSE; 
-   C21_Go := FALSE; 
-   C22_Go := FALSE; 
-   C13_Go := FALSE; 
-   C23_Go := FALSE; 
-   C10_Hold_Low := FALSE; 
-   C10_Hold_High := FALSE; 
-   C11_Hold := FALSE; 
-   C12_Hold := FALSE; 
-   C21_Hold := FALSE; 
-   C22_Hold := FALSE; 
-   C13_Hold := FALSE; 
-   C23_Hold := FALSE; 
+   Enable := FALSE;
+   Svc_Low := FALSE;
+   Svc_High := FALSE;
+   Svc_Loader := FALSE;
+   FN_Svc1 := FALSE;
+   FN_Svc2 := FALSE;
+   FN_Svc3 := FALSE;
+   C21_Resync_Req := FALSE;
+   C11_OK := FALSE;
+   C12_OK := FALSE;
+   C13_OK := FALSE;
+   C21_OK := FALSE;
+   C22_OK := FALSE;
+   C23_OK := FALSE;
+   Loader_OK := FALSE;
+   C11_Resync_Req := FALSE;
+   C10_Go_Low := FALSE;
+   C10_Go_High := FALSE;
+   C11_Go := FALSE;
+   C12_Go := FALSE;
+   C21_Go := FALSE;
+   C22_Go := FALSE;
+   C13_Go := FALSE;
+   C23_Go := FALSE;
+   C10_Hold_Low := FALSE;
+   C10_Hold_High := FALSE;
+   C11_Hold := FALSE;
+   C12_Hold := FALSE;
+   C21_Hold := FALSE;
+   C22_Hold := FALSE;
+   C13_Hold := FALSE;
+   C23_Hold := FALSE;
+   C5_OK := FALSE;
+   C6_OK := FALSE;
+   C7_OK := FALSE;
+   C8_OK := FALSE;
+   C9_OK := FALSE;
+   C10_OK := FALSE;
+   Spare_4_6 := FALSE;
+   Spare_4_7 := FALSE;
+   C4_Hold := FALSE;
+   C5_Hold := FALSE;
+   C6_Hold := FALSE;
+   C7_Hold := FALSE;
+   C8_Hold := FALSE;
+   C9_Hold := FALSE;
+   Spare_5_6 := FALSE;
+   Spare_5_7 := FALSE;
 END_DATA_BLOCK
+
 
 FUNCTION FC 1230 : VOID
 TITLE =LINE HOLD - Station OK / Transfer GO / NS12 HOLD Bits (DB45)
@@ -25364,54 +25495,56 @@ TITLE =LINE HOLD - Station OK / Transfer GO / NS12 HOLD Bits (DB45)
 //v0.3 2026-12-12: SERVICE ON alone no longer holds anything (user: "Service 2 ON, with
 //no Disabled should not stop anything"). OK = Power (incl. Disable) + no VFD fault
 //(+ C13 / C23 fault, loader ready). DB45.DBX0.1 / 0.2 / 0.3 kept as info only.
-VERSION : 0.3
+//v0.4 2026-12-12: LINE HOLD phase 2: OK bits C5 ... C10 (DBB4) and NS12 HOLD signs
+//C4 ... C9 (DBB5). Read by FC932 / 934 / 938 / 942 / 948 / 950 / 954 (C4 ... C10).
+VERSION : 0.4
 
 BEGIN
 NETWORK
 TITLE =v0.2 SERVICE 1 Switched OFF -> Reset All Disable Switches of That Screen
 
-      A     "HMI_DB".SERVICE_SW_1_STATUS; 
+      A     "HMI_DB".SERVICE_SW_1_STATUS;
       FN    DB45.DBX    0.4; // Falling Edge = Service 1 OFF
-      JCN   S1X; 
-      R     "DB UTILITY".Pusher_0_Disable; 
-      R     "DB UTILITY".Elevator_Disable; 
-      R     "DB UTILITY".Pusher_1_Disable; 
-      R     "DB UTILITY".Conveyor_1_Disable; 
-      R     "DB UTILITY".Conveyor_2_Disable; 
-      R     "DB UTILITY".Conveyor_3_Disable; 
-      R     "DB UTILITY".Conveyor_4_Disable; 
-S1X: NOP   0; 
+      JCN   S1X;
+      R     "DB UTILITY".Pusher_0_Disable;
+      R     "DB UTILITY".Elevator_Disable;
+      R     "DB UTILITY".Pusher_1_Disable;
+      R     "DB UTILITY".Conveyor_1_Disable;
+      R     "DB UTILITY".Conveyor_2_Disable;
+      R     "DB UTILITY".Conveyor_3_Disable;
+      R     "DB UTILITY".Conveyor_4_Disable;
+S1X: NOP   0;
 NETWORK
 TITLE =v0.2 SERVICE 2 Switched OFF -> Reset All Disable Switches of That Screen
 
-      A     "HMI_DB".SERVICE_SW_2_STATUS; 
+      A     "HMI_DB".SERVICE_SW_2_STATUS;
       FN    DB45.DBX    0.5; // Falling Edge = Service 2 OFF
-      JCN   S2X; 
-      R     "DB UTILITY".Conveyor_4_Disable; 
-      R     "DB UTILITY".Conveyor_5_Disable; 
-      R     "DB UTILITY".Conveyor_6_Disable; 
-      R     "DB UTILITY".Conveyor_7_Disable; 
-      R     "DB UTILITY".Conveyor_8_Disable; 
-      R     "DB UTILITY".Conveyor_9_Disable; 
-      R     "DB UTILITY".Pusher_2_Disable; 
-      R     "DB UTILITY".Conveyor_10_Disable; 
-      R     "DB UTILITY".Pivot_Disable; 
-      R     "DB UTILITY".Conveyor_11_Disable; 
-      R     "DB UTILITY".Conveyor_12_Disable; 
-      R     "DB UTILITY".Conveyor_13_Disable; 
-      R     "DB UTILITY".Conveyor_21_Disable; 
-      R     "DB UTILITY".Conveyor_22_Disable; 
-      R     "DB UTILITY".Conveyor_23_Disable; 
-S2X: NOP   0; 
+      JCN   S2X;
+      R     "DB UTILITY".Conveyor_4_Disable;
+      R     "DB UTILITY".Conveyor_5_Disable;
+      R     "DB UTILITY".Conveyor_6_Disable;
+      R     "DB UTILITY".Conveyor_7_Disable;
+      R     "DB UTILITY".Conveyor_8_Disable;
+      R     "DB UTILITY".Conveyor_9_Disable;
+      R     "DB UTILITY".Pusher_2_Disable;
+      R     "DB UTILITY".Conveyor_10_Disable;
+      R     "DB UTILITY".Pivot_Disable;
+      R     "DB UTILITY".Conveyor_11_Disable;
+      R     "DB UTILITY".Conveyor_12_Disable;
+      R     "DB UTILITY".Conveyor_13_Disable;
+      R     "DB UTILITY".Conveyor_21_Disable;
+      R     "DB UTILITY".Conveyor_22_Disable;
+      R     "DB UTILITY".Conveyor_23_Disable;
+S2X: NOP   0;
 NETWORK
 TITLE =v0.2 SERVICE 3 Switched OFF -> Reset All Disable Switches of That Screen
 
-      A     "HMI_DB".SERVICE_SW_3_STATUS; 
+      A     "HMI_DB".SERVICE_SW_3_STATUS;
       FN    DB45.DBX    0.6; // Falling Edge = Service 3 OFF
-      JCN   S3X; 
-      R     "DB UTILITY".Loader_Lift_disable; 
-      R     "DB UTILITY".Loader_Fingers_disable; 
-S3X: NOP   0; 
+      JCN   S3X;
+      R     "DB UTILITY".Loader_Lift_disable;
+      R     "DB UTILITY".Loader_Fingers_disable;
+S3X: NOP   0;
 NETWORK
 TITLE =Service Sections (Info Only Since v0.3, Not Used for OK)
 
@@ -25433,176 +25566,258 @@ NETWORK
 TITLE =C11 OK: Power (incl. Disable) + No VFD Fault U48.3
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     "M 58.0"; 
-      AN    "M 4.2"; 
-      )     ; 
-      =     DB45.DBX    1.0; 
+      O(    ;
+      A     "M 58.0";
+      AN    "M 4.2";
+      )     ;
+      =     DB45.DBX    1.0;
 NETWORK
 TITLE =C12 OK: Power (incl. Disable) + No VFD Fault U48.6
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     "M 62.0"; 
-      AN    "M 4.3"; 
-      )     ; 
-      =     DB45.DBX    1.1; 
+      O(    ;
+      A     "M 62.0";
+      AN    "M 4.3";
+      )     ;
+      =     DB45.DBX    1.1;
 NETWORK
 TITLE =C13 OK: Power (incl. Disable) + No VFD Fault U49.0 + No C13 Fault
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     "M 66.0"; 
-      AN    "M 4.4"; 
-      AN    "M 66.7"; 
-      )     ; 
-      =     DB45.DBX    1.2; 
+      O(    ;
+      A     "M 66.0";
+      AN    "M 4.4";
+      AN    "M 66.7";
+      )     ;
+      =     DB45.DBX    1.2;
 NETWORK
 TITLE =C21 OK: Power (incl. Disable) + No VFD Fault U53.2
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     "M 78.0"; 
-      AN    "M 4.5"; 
-      )     ; 
-      =     DB45.DBX    1.3; 
+      O(    ;
+      A     "M 78.0";
+      AN    "M 4.5";
+      )     ;
+      =     DB45.DBX    1.3;
 NETWORK
 TITLE =C22 OK: Power (incl. Disable) + No VFD Fault U53.4
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     "M 82.0"; 
-      AN    "M 4.6"; 
-      )     ; 
-      =     DB45.DBX    1.4; 
+      O(    ;
+      A     "M 82.0";
+      AN    "M 4.6";
+      )     ;
+      =     DB45.DBX    1.4;
 NETWORK
 TITLE =C23 OK: Power (incl. Disable) + No VFD Fault U54.0 + No C23 Fault
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     "M 86.0"; 
-      AN    "M 4.7"; 
-      AN    "M 86.7"; 
-      )     ; 
-      =     DB45.DBX    1.5; 
+      O(    ;
+      A     "M 86.0";
+      AN    "M 4.7";
+      AN    "M 86.7";
+      )     ;
+      =     DB45.DBX    1.5;
 NETWORK
 TITLE =Loader OK: Feeder Power + Lift Ready + No Disable + No VFD Fault U50 / U51
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     "M 70.0"; 
-      A     "M 74.0"; 
-      AN    "DB UTILITY".Loader_Lift_disable; 
-      AN    "DB UTILITY".Loader_Fingers_disable; 
-      AN    "M 7.0"; 
-      AN    "M 7.1"; 
-      AN    "M 7.2"; 
-      )     ; 
-      =     DB45.DBX    1.6; 
+      O(    ;
+      A     "M 70.0";
+      A     "M 74.0";
+      AN    "DB UTILITY".Loader_Lift_disable;
+      AN    "DB UTILITY".Loader_Fingers_disable;
+      AN    "M 7.0";
+      AN    "M 7.1";
+      AN    "M 7.2";
+      )     ;
+      =     DB45.DBX    1.6;
 NETWORK
 TITLE =C10 -> C11 GO: C11 OK and C11 Filling
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     DB45.DBX    1.0; 
-      A     "M 59.1"; 
-      AN    "M 59.2"; 
-      )     ; 
-      =     DB45.DBX    2.0; 
+      O(    ;
+      A     DB45.DBX    1.0;
+      A     "M 59.1";
+      AN    "M 59.2";
+      )     ;
+      =     DB45.DBX    2.0;
 NETWORK
 TITLE =C10 -> C21 GO: C21 OK and C21 Filling
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     DB45.DBX    1.3; 
-      A     "M 79.1"; 
-      AN    "M 79.2"; 
-      )     ; 
-      =     DB45.DBX    2.1; 
+      O(    ;
+      A     DB45.DBX    1.3;
+      A     "M 79.1";
+      AN    "M 79.2";
+      )     ;
+      =     DB45.DBX    2.1;
 NETWORK
 TITLE =C11 -> C12 GO: C12 OK and C12 Filling
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     DB45.DBX    1.1; 
-      A     "M 63.1"; 
-      AN    "M 63.2"; 
-      )     ; 
-      =     DB45.DBX    2.2; 
+      O(    ;
+      A     DB45.DBX    1.1;
+      A     "M 63.1";
+      AN    "M 63.2";
+      )     ;
+      =     DB45.DBX    2.2;
 NETWORK
 TITLE =C12 -> C13 GO: C13 OK and C13 Filling
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     DB45.DBX    1.2; 
-      A     "M 67.1"; 
-      AN    "M 67.2"; 
-      )     ; 
-      =     DB45.DBX    2.3; 
+      O(    ;
+      A     DB45.DBX    1.2;
+      A     "M 67.1";
+      AN    "M 67.2";
+      )     ;
+      =     DB45.DBX    2.3;
 NETWORK
 TITLE =C21 -> C22 GO: C22 OK and C22 Filling
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     DB45.DBX    1.4; 
-      A     "M 83.1"; 
-      AN    "M 83.2"; 
-      )     ; 
-      =     DB45.DBX    2.4; 
+      O(    ;
+      A     DB45.DBX    1.4;
+      A     "M 83.1";
+      AN    "M 83.2";
+      )     ;
+      =     DB45.DBX    2.4;
 NETWORK
 TITLE =C22 -> C23 GO: C23 OK and C23 Filling
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     DB45.DBX    1.5; 
-      A     "M 87.1"; 
-      AN    "M 87.2"; 
-      )     ; 
-      =     DB45.DBX    2.5; 
+      O(    ;
+      A     DB45.DBX    1.5;
+      A     "M 87.1";
+      AN    "M 87.2";
+      )     ;
+      =     DB45.DBX    2.5;
 NETWORK
 TITLE =C13 -> Loader GO: Loader OK
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     DB45.DBX    1.6; 
-      )     ; 
-      =     DB45.DBX    2.6; 
+      O(    ;
+      A     DB45.DBX    1.6;
+      )     ;
+      =     DB45.DBX    2.6;
 NETWORK
 TITLE =C23 -> Loader GO: Loader OK
 
       ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
-      O(    ; 
-      A     DB45.DBX    1.6; 
-      )     ; 
-      =     DB45.DBX    2.7; 
+      O(    ;
+      A     DB45.DBX    1.6;
+      )     ;
+      =     DB45.DBX    2.7;
 NETWORK
 TITLE =NS12 HOLD Bits (Upstream Held Because the Next Station Is Not OK)
 
-      A     DB45.DBX    0.0; 
-      AN    DB45.DBX    1.0; 
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    1.0;
       =     DB45.DBX    3.0; // C10 held: C11
-      A     DB45.DBX    0.0; 
-      AN    DB45.DBX    1.3; 
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    1.3;
       =     DB45.DBX    3.1; // C10 held: C21
-      A     DB45.DBX    0.0; 
-      AN    DB45.DBX    1.1; 
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    1.1;
       =     DB45.DBX    3.2; // C11 held: C12
-      A     DB45.DBX    0.0; 
-      AN    DB45.DBX    1.2; 
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    1.2;
       =     DB45.DBX    3.3; // C12 held: C13
-      A     DB45.DBX    0.0; 
-      AN    DB45.DBX    1.4; 
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    1.4;
       =     DB45.DBX    3.4; // C21 held: C22
-      A     DB45.DBX    0.0; 
-      AN    DB45.DBX    1.5; 
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    1.5;
       =     DB45.DBX    3.5; // C22 held: C23
-      A     DB45.DBX    0.0; 
-      AN    DB45.DBX    1.6; 
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    1.6;
       =     DB45.DBX    3.6; // C13 held: loader
-      A     DB45.DBX    0.0; 
-      AN    DB45.DBX    1.6; 
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    1.6;
       =     DB45.DBX    3.7; // C23 held: loader
+NETWORK
+TITLE =v0.4 C5 OK: Power (incl. Disable) + No VFD Fault U45.0
+
+      ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
+      O(    ;
+      A     "M 35.0";
+      AN    "M 3.1";
+      )     ;
+      =     DB45.DBX    4.0;
+NETWORK
+TITLE =v0.4 C6 OK: Power (incl. Disable) + No VFD Fault U45.3
+
+      ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
+      O(    ;
+      A     "M 39.0";
+      AN    "M 3.2";
+      )     ;
+      =     DB45.DBX    4.1;
+NETWORK
+TITLE =v0.4 C7 OK: Power + Door, No Disable, No VFD Fault U45.6 / U46.0, No Flip Obstruct
+
+      ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
+      O(    ;
+      A     "M 42.2";
+      AN    "DB UTILITY".Conveyor_7_Disable;
+      AN    "M 3.3";
+      AN    "M 3.4";
+      AN    "M 42.7";
+      )     ;
+      =     DB45.DBX    4.2;
+NETWORK
+TITLE =v0.4 C8 OK: TurnTable Enable M46.3 (Power, Disable, Door, Jam, U47.0) + No Belt VFD Fault U46.4
+
+      ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
+      O(    ;
+      A     "M 46.3";
+      AN    "M 3.5";
+      )     ;
+      =     DB45.DBX    4.3;
+NETWORK
+TITLE =v0.4 C9 OK: Power + No Disable + No VFD Fault U47.5
+
+      ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
+      O(    ;
+      A     "M 0.3";
+      AN    "DB UTILITY".Conveyor_9_Disable;
+      AN    "M 3.7";
+      )     ;
+      =     DB45.DBX    4.4;
+NETWORK
+TITLE =v0.4 C10 OK: Power + No Disable + No VFD Fault U48.0 + No C10 Fault
+
+      ON    DB45.DBX    0.0; // Line Hold OFF -> Always OK
+      O(    ;
+      A     "M 54.0";
+      AN    "DB UTILITY".Conveyor_10_Disable;
+      AN    "M 4.1";
+      AN    "M 54.7";
+      )     ;
+      =     DB45.DBX    4.5;
+NETWORK
+TITLE =v0.4 NS12 HOLD Bits C4 ... C9 (Next Station Not OK)
+
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    4.0;
+      =     DB45.DBX    5.0; // C4 held: C5
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    4.1;
+      =     DB45.DBX    5.1; // C5 held: C6
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    4.2;
+      =     DB45.DBX    5.2; // C6 held: C7
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    4.3;
+      =     DB45.DBX    5.3; // C7 held: C8
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    4.4;
+      =     DB45.DBX    5.4; // C8 held: C9
+      A     DB45.DBX    0.0;
+      AN    DB45.DBX    4.5;
+      =     DB45.DBX    5.5; // C9 held: C10
 END_FUNCTION
+
 
 ORGANIZATION_BLOCK "CYCLIC"
 TITLE =Main Cycle
