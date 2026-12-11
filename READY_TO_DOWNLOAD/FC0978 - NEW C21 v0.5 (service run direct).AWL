@@ -1,0 +1,195 @@
+FUNCTION "NEW C21 - LINK 1 HI" : VOID
+TITLE =NEW FC978 (was FC1078) - Conveyor 21 - Link 1H Pos. 13 High Leve
+//
+//v0.1 2026-11-19: clearing trigger M9.3 only if pivot HIGH (P15.0).
+NAME : POS_13_H
+//v0.2 2026-12-11: LINE HOLD phase 1 (FC1230 / DB45, active with DB45.DBX0.0):
+//transfer to the next conveyor only with DB45 GO (start + motor during the transfer),
+//waiting-while-filling timeout paused while this conveyor is not OK, RESYNC: if C10
+//is transfering here and the steps were lost (disable resets them), fill again.
+//Built from the PLC copy ALL261211.
+//v0.3 2026-12-12: FIX endless loop (C10 manual trigger, no packet): C21 TimeOut
+//T79 reset the steps, the v0.2 RESYNC re-armed the filling at once, C10 transfer
+//restarted after every T55: never stopped. RESYNC now only after a C21 Disable
+//during a C10 transfer here (request latch DB45.DBX0.7, DB45 unchanged).
+//v0.4 2026-12-12: FIX deadlock: the transfer motor paused on GO (= next OK + next
+//filling). When the next conveyor timed out / lost its filling step during the
+//transfer, this one stayed paused forever (its timeout counts only with the motor
+//on). Now the running transfer pauses only while the next conveyor is NOT OK
+//(DB45.DBX1.4 C22); the start still needs GO (2.4).
+//v0.5 2026-12-12: SERVICE TEST (maintenance) runs the belt directly while held, not
+//stopped any more by the exit sensor through the steps.
+VERSION : 0.5
+
+
+VAR_TEMP
+  MAIN_SERVICE_2_SW : BOOL ;
+  SERVICE_RUN : BOOL ;
+  INITIALISATION : BOOL ;
+  BARRIER_BLINKER : BOOL ;
+END_VAR
+BEGIN
+NETWORK
+TITLE =Conveyor 21 - Service
+
+      A     "HMI_DB".ALL_SERVICE_ENABLE_SW;
+      A     "HMI_DB".CONVEYOR_21_SERVICE_SW;
+      A     "HMI_DB".SERVICE_SW_2_STATUS;
+      =     #MAIN_SERVICE_2_SW;
+//;
+      A     #MAIN_SERVICE_2_SW;
+      O     "M 78.7";
+      JNB   CO21;
+//;
+      A     "HMI_DB".HMI_CONVEYOR_21_TEST_SSW;
+      AN    "A 48.0";
+      =     #SERVICE_RUN;
+      S     "DB UTILITY".Conveyor_10_Disable;
+      S     "DB UTILITY".Pivot_Disable;
+//;
+      A     "HMI_DB".SERVICE_INIT_PB;
+      =     #INITIALISATION;
+//;
+      AN    #MAIN_SERVICE_2_SW;
+      R     "HMI_DB".HMI_CONVEYOR_21_TEST_SSW;
+      R     "DB UTILITY".Conveyor_10_Disable;
+      R     "DB UTILITY".Pivot_Disable;
+
+CO21: R     #SERVICE_RUN;
+      R     #INITIALISATION; // Fix: temp not written when service is off
+      FP    "FP 148.3";
+      =     "M 78.7";
+NETWORK
+TITLE =Power Enable
+
+      A     "M 0.3";
+      AN    "DB UTILITY".Conveyor_21_Disable;
+      =     "M 78.0";
+NETWORK
+TITLE =Conveyor 21- Running TimeOut  30s
+
+      A(    ;
+      A     "M 79.1";
+      AN    "M 79.2";
+      A     DB45.DBX    1.3; // v0.2: LINE HOLD - Waiting Paused While This Conveyor Is Not OK
+      O     ;
+      A     "M 79.3";
+      AN    "M 79.4";
+      A     "A 53.4";
+      )     ;
+      A     "M 78.0";
+      L     S5T#30S;
+      SD    "Timer 79"; // C21 TimeOut
+NETWORK
+TITLE =Steps Register - Reset
+
+      A(    ;
+      A     "M 79.1"; // Filling Step
+      AN    "M 79.2"; // Filling Step - Done
+      A     "Timer 79"; // C21 TimeOut
+      O     "M 79.4";
+      O     #INITIALISATION;
+      O     "DB UTILITY".Conveyor_21_Disable;
+      )     ;
+      A     "M 78.0";
+      JC    M001;
+      JU    M002;
+
+M001: L     W#16#0;
+      T     "MW 79"; // Step Register - Reset
+      T     "MB 81"; // Step Register - Reset
+
+M002: NOP   0;
+NETWORK
+TITLE =Step 22N1 - Power ON
+
+      A     "M 78.0";
+      S     "M 79.0";
+NETWORK
+TITLE =v0.3 LINE HOLD RESYNC Request (DB45.DBX0.7): C21 Disabled During a C10 Transfer Here
+//Set: line hold ON + C10 transfering to C21 + C21 Disabled (its steps get reset).
+//Cleared: when C21 fills again, or C10 transfer ended. A C21 TimeOut alone
+//(no Disable) does NOT re-arm the filling any more (v0.2 looped forever).
+      A     DB45.DBX    0.0; // Line Hold ON
+      A     "M 55.5"; // C10 Transfering
+      A     "P 15.0"; // ... to This Level
+      A     "DB UTILITY".Conveyor_21_Disable;
+      S     DB45.DBX    0.7; // Resync Request - Set
+//;
+      A(    ;
+      ON    "M 55.5"; // C10 Transfer Ended
+      O     "M 79.1"; // C21 Filling Again
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      )     ;
+      AN    "DB UTILITY".Conveyor_21_Disable;
+      R     DB45.DBX    0.7; // Resync Request - Reset
+NETWORK
+TITLE =Step 22N2 - Conveyor 21 - Packet Filling & Trig Conveyor 10
+//Flag M 8.4 Holds the Conveyor 21 Belt until New Order Confirm
+      A(    ;
+      A     "P 15.0"; // Pivot Position HIGH OK
+      A(    ;
+      O     "M 55.4"; // C10 Collator Full - Step - C21 Trigger
+      O     "M 58.2"; // C10 Clearing - UpStream Cleared - C21 Trigger
+      )     ;
+      AN    "M 55.5"; // C10 Not Tranfering
+      AN    "M 8.4"; // Not Wait After Clearing
+      O     ;
+      A     "B 15.4"; // Re-Trigger...
+      AN    "M 79.1"; // If Not Filling
+      O     ;
+      A     "M 9.3"; // C10 Clearing - Transfer Trigger
+      A     "P 15.0"; // Fix: Only if the Pivot is HIGH (C10 can only transfer to C21)
+      O     ; // v0.3: LINE HOLD RESYNC - Only After a Disable During a C10
+      A     DB45.DBX    0.7; //        Transfer Here (Request), Not After Own TimeOut
+      A     "M 55.5";
+      A     "P 15.0";
+      AN    "M 79.1";
+      )     ;
+      O     #SERVICE_RUN; // Drive Test - Logic : DON'T CARE!
+      A     "M 78.0";
+      A     "M 79.0";
+      S     "M 79.1"; // C21 Filling Step - Set
+NETWORK
+TITLE =Step 22N3 - Conveyor 21 - Stop Filling
+
+      A     "B 15.4"; // C21 Exit Sens
+      A     "M 78.0";
+      A     "M 79.1"; // C21 Filling Step
+      S     "M 79.2"; // Filling Stop Step - Set
+NETWORK
+TITLE =Step 22N4 - Conveyor 21 - Transfering
+
+      A     "M 83.1"; // Called by C22
+      AN    "M 83.2"; // C22 Not Full Yet!
+      A     "M 78.0";
+      A     "M 79.2"; // C21 Filling Stop Step - Done
+      A     DB45.DBX    2.4; // v0.2: LINE HOLD - Next Conveyor OK (GO)
+      S     "M 79.3"; // C21 Transfering Step - Set
+NETWORK
+TITLE =Step 22N5 - Conveyor 21 - Steps Register - Reset
+
+      A(    ;
+      O     "B 15.5"; // C22 Full -> Stop C21
+      O     "Timer 79"; // C21 TimeOut
+      )     ;
+      A     "M 78.0";
+      A     "M 79.3"; // Transfering Step
+      S     "M 79.4"; // Register Reset - Trigger Set
+NETWORK
+TITLE =Conveyor  21 VFD - Release
+
+      A(    ;
+      A     "M 79.1"; // Filling Step
+      AN    "M 79.2"; // Filling Step - Done
+      O     ;
+      A     "M 79.3"; // Transfering Step
+      AN    "M 79.4"; // Transfering Done - Register Reset
+      A     DB45.DBX    1.4; // v0.4: LINE HOLD - Transfer Pauses if C22 Is Not OK
+      O     #SERVICE_RUN; // v0.5: SERVICE (Maintenance): Not Blocked by Sensors / Steps
+      )     ;
+      A     "M 78.0";
+      AN    "M 11.1"; // VFD NOT All Ready !
+      =     "A 53.4";
+      =     "A 53.5";
+END_FUNCTION
