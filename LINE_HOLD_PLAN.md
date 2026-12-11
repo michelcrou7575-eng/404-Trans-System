@@ -116,3 +116,43 @@ Test: C10 manual trigger with no packet never stopped (T109 reset every 20 s). C
 ## v1.2 / v0.4 (2026-12-12) - pause on OK, not GO
 
 After FC958 v0.3: C10 stuck (would not service run). The transfer motor paused on GO = next OK + next filling. C11 T59 reset C11 during the C10 transfer -> GO FALSE -> C10 paused forever with M55.5 set (T55 counts only with the belt), and C11 12N2 needs C10 not transfering -> deadlock. Same risk C11->C12, C12->C13, C21->C22, C22->C23. Fix: the running transfer pauses only while the next conveyor is NOT OK (DB45.DBX1.0 / 1.3 for C10, 1.1, 1.2, 1.4, 1.5); start still needs GO. Behaviour after a timeout = as before line hold.
+
+## PHASE 2 (C0 ... C9) - analysis 2026-12-12 (GO given), NO code yet
+
+### Finding: C4 ... C9 already hold natively (pull handshake)
+Every sender waits in a "ready to deliver" step until the RECEIVER is in its
+"waiting for a packet" step. A Disable resets the receiver's steps, so it never
+becomes ready -> the sender waits with its motor off, and its timeouts are reset
+while waiting (they count only while filling / transfering with the motor on).
+
+| Hand-over | Sender waits at | Needs receiver step | Sender timeout while waiting |
+|---|---|---|---|
+| C4 -> C5 | M31.5 full (5N6) | C5 filling M35.1 & /M35.2 (5N7) | none (T32 counts in M31.6 only) |
+| C5 -> C6 | M35.2 end reached | C6 filling M39.1 & /M39.2 (6N4) | none (T35 only filling / transfer + belt) |
+| C6 -> C7 | M39.3 in position | C7 runs in M43.2 & /M43.3 (7N5) | none (T40 only while filling) |
+| C7 -> C8 | M43.7 flip done | C8 home M47.2 & /M47.3 (8N9) | none (T41 only belt on) |
+| C8 -> C9 | M47.7 at delivery | C9 run M51.2 & /M51.3 (9N9) | none (T48 only in M48.0) |
+| C9 -> C10 | M51.6 in position | C10 M55.0 & /M55.1 & /M55.5 (10N8) | none |
+
+Example C8 Disabled: C7 finishes its packet then waits flipped, C6 waits with a
+packet in position, C5 waits full at its end, C4 waits full (collator stops
+accepting) -> fill up then hold, resume by itself. To be CONFIRMED by a test.
+
+### Gaps to code (phase 2)
+1. Disable DURING a hand-over: the sender keeps pushing on a stopped receiver
+   until its exit timeout (C4 T32 20 s, C5 T35 30 s, C6 T38 5 s / T39 5 s,
+   C7 T44 4 s, C8 T48 5 s, C9 T51 5 s) then resets -> packet half across.
+   Fix (as phase 1): running transfer motor + its timeout pause while the
+   receiver is NOT OK.
+2. C10 Disabled: Conveyor_10_Disable only stops the belt, C10 steps stay "ready"
+   -> C9 pushes onto a stopped C10 -> T54 infeed 6 s fault. Fix: pusher 2 FWD
+   (10N8) needs C10 OK; T54 paused while C10 not OK.
+3. NS12 HOLD signs C4 ... C9 (DB45 new bytes).
+4. C0 ... C3 (Service 1: pusher 0, elevator, pusher 1, C1, C2, C3 slat): not read
+   yet. Existing "Freeze_Sequence_1 / 2" (catwalk light curtains) already freezes
+   motors + soft timers there: reuse the same idea.
+5. C5 auto re-sync (M37.2, 13 s run) must not run into a C6 that is not OK.
+
+### Step A (no code): user test
+Disable C8 with packets flowing, watch C7 ... C3: which one faults / times out.
+Then code only what is needed.
