@@ -69,7 +69,9 @@ NAME : POS_6
 //v1.8 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): transfer to C5
 //starts (5N7) and runs (VFD release) only while C5 is OK (DB45.DBX4.0: power incl.
 //Disable, no VFD fault U45.0). Paused transfer: T32 restarts on resume.
-VERSION : 1.8
+//v1.9 2026-12-12: LINE HOLD: the CLEARING run (M30.5) also pauses while C5 is not OK
+//(DB45.DBX4.0); T33 clearing timeout counts only with the belt on (restarts).
+VERSION : 1.9
 
 
 VAR_TEMP
@@ -902,7 +904,12 @@ TITLE =Conveyor 4 - VFD Release
       ON    DB45.DBX    0.0; // Line Hold OFF
       O     DB45.DBX    4.0;
       )     ;
-      O     "M 30.5";
+      O     ;
+      A     "M 30.5"; // Clearing Run
+      A(    ; // v1.9: LINE HOLD - Clearing Run Pauses if C5 Not OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.0;
+      )     ;
       )     ;
       AN    "DB UTILITY".Conveyor_4_Disable;
       AN    "DB UTILITY".Freeze_Sequence_2;
