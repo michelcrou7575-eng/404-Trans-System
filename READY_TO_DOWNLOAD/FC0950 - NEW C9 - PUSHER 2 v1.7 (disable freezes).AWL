@@ -1,0 +1,339 @@
+FUNCTION "NEW C9 - PUSHER 2" : VOID
+TITLE =NEW FC950 (was FC1050) - Conveyor 9 / Pusher 2 Pos.11
+//
+//v1.0 2026-11-24: OMRON HMI positioning time (Timer 62) per packet length class
+//from DB15 "PACKET POSITION DB".C9_Stop_S5T (FC1215 "PACKET POSITIONING", called
+//by FC942). Class without time = "HMI_DB".CONV_9_POS_mS x 10 as before.
+//v1.1 2026-11-24: DB15 symbol renamed "PACKET POSITION DB" - no code change.
+//v1.2 2026-11-26: dead MW184 conversion (CONV_9_POS_mS x 10, not used since v1.0)
+//removed, with its temps ZOOLOO / POSITION_TIME. Timer 62 / Timer 50 unchanged.
+//v1.3 2026-12-04: SERVICE pusher 2 test = ONE full stroke (like pusher 0, FC912): one
+//press of the NS12 pusher 2 button (HMI_PUSHER_2_TEST_SSW) = OUT to extended (P10.1 = 0)
+//then back HOME by itself (service retract). Only from home with the pivot at a level
+//(P15.0 or P15.1). Memory M133.7, edge FP 157.4 (free). Button reset by the PLC.
+//Stopped by service OFF, pivot conflict M98.2 or Pusher_2_Disable.
+//v1.4 2026-12-07: C9 STOP BY INTERRUPT (with "INTERRUPT DB".Enable_C9 = 1, OB40 / OB20):
+// - step 10N7: the NS12 Timer 62 waits while OB20 is pending (C9_Armed): OB20 stops
+//   the rollers C9_Time + C9_Offset after the real B9.7 edge (I16.3). Timer 62 is
+//   still the backup if no interrupt came (wire off, Enable_C9 = 0: as before).
+// - rollers K47.5 network between SFC41 / SFC42 (interrupts delayed a few uS), so
+//   OB20 can never land between reading M51.6 and writing K47.5.
+NAME : POS_11
+//v1.5 2026-12-12: LINE HOLD phase 2 (DB45, active with DB45.DBX0.0): pusher 2 starts
+//(10N8) only while C10 is OK (DB45.DBX4.5: power, no C10 Disable, no VFD fault
+//U48.0, no C10 fault M54.7). A started stroke always finishes.
+//v1.6 2026-12-12: C9 rollers (K47.5) NEVER run while pusher 2 moves (K47.6 FWD /
+//K47.7 back), all modes (pusher FWD already needs the rollers stopped).
+//v1.7 2026-12-12: FIX C9 Disable (DB1.DBX21.3): it reset the steps at the top of the
+//block but they were set again below in the same scan, so the rollers kept running
+//(T51 loop) and the packet on C9 was forgotten (no restart). Now Disable FREEZES C9:
+//no new infeed (10N3), no push (10N8), auto rollers off; steps kept, C9 resumes by
+//itself. In SERVICE (pusher test sets the Disable) the steps are still reset.
+VERSION : 1.7
+
+
+VAR_TEMP
+  MAIN_SERVICE_2_SW : BOOL ;
+  CONVEYOR_9_RUN : BOOL ;
+  PUSHER_PUSH : BOOL ;
+  INITIALISATION : BOOL ;
+  AIRT_RET : INT ;	//v1.4: SFC41 / SFC42 Return
+END_VAR
+BEGIN
+NETWORK
+TITLE =Pusher 2 - Service
+
+      A     "HMI_DB".ALL_SERVICE_ENABLE_SW;
+      A     "HMI_DB".CONVEYOR_9_SERVICE_SW;
+      A     "HMI_DB".SERVICE_SW_2_STATUS;
+      =     #MAIN_SERVICE_2_SW;
+//;
+      A     #MAIN_SERVICE_2_SW;
+      O     "M 50.1";
+      JNB   CON9;
+      A     "HMI_DB".HMI_CONVEYOR_9_TEST_SSW;
+      =     #CONVEYOR_9_RUN;
+//;
+      A     "HMI_DB".HMI_PUSHER_2_TEST_SSW;
+      =     #PUSHER_PUSH;
+//;
+      A     "HMI_DB".SERVICE_INIT_PB;
+      =     #INITIALISATION;
+//;
+      A     #CONVEYOR_9_RUN;
+      S     "DB UTILITY".Conveyor_8_Disable;
+//;
+      A     #PUSHER_PUSH;
+      S     "DB UTILITY".Conveyor_9_Disable;
+//;
+      AN    #MAIN_SERVICE_2_SW;
+      R     "HMI_DB".HMI_CONVEYOR_9_TEST_SSW;
+      R     "HMI_DB".HMI_PUSHER_2_TEST_SSW;
+      R     "DB UTILITY".Conveyor_8_Disable;
+      R     "DB UTILITY".Conveyor_9_Disable;
+
+CON9: R     #CONVEYOR_9_RUN;
+      R     #PUSHER_PUSH;
+      R     #INITIALISATION;
+      FP    "FP 169.1";
+      =     "M 50.1";
+NETWORK
+TITLE =Service - Pusher 2 Test = One Full Stroke Out and Back (v1.3)
+//One press: OUT until extended, then the normal service retract (PUSHER_PUSH = 0)
+//brings it HOME. Proxes active low: P10.0 = 0 home, P10.1 = 0 extended.
+      A     "HMI_DB".HMI_PUSHER_2_TEST_SSW; // NS12 Pusher 2 Test
+      FP    "FP 157.4";
+      A     #MAIN_SERVICE_2_SW;
+      AN    "P 10.0"; // Pusher 2 Home
+      A(    ;
+      O     "P 15.0"; // Pivot HIGH
+      O     "P 15.1"; // or LOW (Not Moving)
+      )     ;
+      S     "M 133.7"; // Service Stroke - OUT Phase
+//;
+      A     "HMI_DB".HMI_PUSHER_2_TEST_SSW; // Button Reset by the PLC
+      R     "HMI_DB".HMI_PUSHER_2_TEST_SSW;
+//;
+      AN    "P 10.1"; // Extended: Go Back
+      ON    #MAIN_SERVICE_2_SW; // Service OFF
+      O     "M 98.2"; // Pivot / Conveyor Conflict
+      O     "DB UTILITY".Pusher_2_Disable;
+      R     "M 133.7";
+//;
+      A     "M 133.7";
+      =     #PUSHER_PUSH; // OUT Phase -> Pusher 2 FWD, Else Service Retract (Home)
+NETWORK
+TITLE =Pusher Rollers - Max Run Time
+
+      A     "M 51.2";
+      AN    "M 51.3";
+      A     "M 0.3";
+      L     S5T#5S;
+      SD    "Timer 51";
+NETWORK
+TITLE =Conveyor 9 - Pusher Steps Register - Reset
+
+      A(    ;
+      A     "M 52.1";
+      O     "Timer 51";
+      O     #INITIALISATION;
+      O(    ; // v1.7: Disable Resets the Steps Only in SERVICE (Pusher Test)
+      A     "DB UTILITY".Conveyor_9_Disable;
+      A     #MAIN_SERVICE_2_SW;
+      )     ;
+      )     ;
+      A     "M 0.3";
+      JC    M001;
+      JU    M002;
+
+M001: L     W#16#0;
+      T     "MW 51";
+      T     "MB 53";
+
+M002: NOP   0;
+NETWORK
+TITLE =Step 10N1 - Power ON
+
+      A     "M 0.3";
+      S     "M 51.0";
+NETWORK
+TITLE =Step 10N2 - Conveyor 9 - Ready for InFeed
+
+      AN    "P 10.0";
+      A     "M 0.3";
+      A     "M 51.0";
+      S     "M 51.1";
+NETWORK
+TITLE =Step 10N3 - Conveyor 9 - Start Run
+
+      A     "M 47.7";
+      AN    "M 48.0";
+      A     "M 0.3";
+      AN    "DB UTILITY".Conveyor_9_Disable; // v1.7: No New Infeed While Disabled
+      A     "M 51.1";
+      S     "M 51.2";
+NETWORK
+TITLE =Step 10N4 - Conveyor 9 - Packet Runs IN
+
+      A     "B 9.6";
+      A     "M 0.3";
+      A     "M 51.2";
+      S     "M 51.3";
+NETWORK
+TITLE =Step 10N5 - Conveyor 9 - Packet IN
+
+      AN    "B 9.6";
+      A     "M 0.3";
+      A     "M 51.3";
+      S     "M 51.4";
+NETWORK
+TITLE =Step 10N6 - Conveyor 9 - Packet Edge Sens
+
+      A     "B 9.7";
+      A     "M 0.3";
+      A     "M 51.4";
+      S     "M 51.5";
+NETWORK
+TITLE =Conveyor 9 - Lateral Packet Position to Feeder - NS12 Time (DB15, T
+
+      A     "M 140.3";
+      A     "M 51.5";
+      AN    "M 51.6";
+      A     "M 0.3";
+      L     "PACKET POSITION DB".C9_Stop_S5T; // Per Length Class (DB15, FC1215)
+      SD    "Timer 62"; // OMRON HMI
+NETWORK
+TITLE =Conveyor 9 - Lateral Packet Position to Feeder - Adj.(HMI)
+
+      AN    "M 140.3";
+      AN    "M 6.7";
+      FP    "FP 149.5";
+      JNB   BYP2;
+      OPN   "DB LAUER";
+      CALL "LAUER TIME" (
+           QUEL                     := DBW  248,
+           _TIME                    := "MW 124");
+
+BYP2: NOP   0;
+
+      AN    "M 140.3";
+      A     "M 51.5";
+      AN    "M 51.6";
+      A     "M 0.3";
+      L     "MW 124";
+      SD    "Timer 50"; // LAUER HMI
+NETWORK
+TITLE =Step 10N7 - Conveyor 9 - Packet in Position - Stop
+
+      A(    ;
+      O(    ;
+      A     "Timer 50"; // LAUER HMI
+      AN    "M 140.3";
+      )     ;
+      O(    ;
+      A     "Timer 62"; // OMRON HMI
+      A     "M 140.3";
+      AN    "INTERRUPT DB".C9_Armed; // v1.4: Not While OB20 Pending
+      )     ;
+      )     ;
+      A     "M 0.3";
+      A     "M 51.5";
+      S     "M 51.6";
+NETWORK
+TITLE =Step 10N8 - Conveyor 9 - Pusher FWD
+
+      A     "M 55.0";
+      AN    "M 167.3"; // C10 Step Reset - Mem
+      AN    "M 55.1";
+      AN    "M 55.5"; // Not while Transfering !
+      AN    "DB UTILITY".Conveyor_9_Disable; // v1.7: No Push While Disabled
+      A(    ; // v1.5: LINE HOLD - C10 OK
+      ON    DB45.DBX    0.0; // Line Hold OFF
+      O     DB45.DBX    4.5;
+      )     ;
+      A     "M 0.3";
+      A     "M 51.6";
+      S     "M 51.7";
+NETWORK
+TITLE =Step 10N9 - Conveyor 9 - Pushing Packet
+
+      AN    "P 10.0";
+      A     "M 0.3";
+      A     "M 51.7";
+      S     "M 52.0";
+NETWORK
+TITLE =Step 10N10 - Conveyor 9 - Pusher Steps Register - Reset
+
+      AN    "P 10.1";
+      A     "M 0.3";
+      A     "M 52.0";
+      S     "M 52.1";
+NETWORK
+TITLE =Pusher Roller Conveyor - Run
+
+      CALL "DIS_AIRT" (// DIS_AIRT - v1.4: OB20 Waits Until K47.5 Written
+           RET_VAL                  := #AIRT_RET);
+      A     "M 51.2";
+      AN    "M 51.6";
+      A     "M 0.3";
+      AN    "DB UTILITY".Conveyor_9_Disable; // v1.7: Auto Rollers Stopped While Disabled
+      O     #CONVEYOR_9_RUN;
+      AN    "M 11.1"; // VFD NOT All Ready !
+      AN    "K 47.6"; // v1.6: NEVER While Pusher 2 Moves (All Modes)
+      AN    "K 47.7";
+      =     "K 47.5";
+      CALL "EN_AIRT" (// EN_AIRT - v1.4
+           RET_VAL                  := #AIRT_RET);
+NETWORK
+TITLE =Pusher 2 - Retract (Home) After Steps Reset
+
+      A(    ;
+      A     "M 51.0";
+      AN    "M 51.1";
+      A     "M 0.3";
+      O     ;
+      A     "M 190.7";
+      A     "M 161.1";
+      O     ;
+      A     #MAIN_SERVICE_2_SW;
+      AN    #PUSHER_PUSH;
+      )     ;
+      A     "P 10.0";
+      AN    "K 47.6";
+      =     "K 47.7";
+NETWORK
+TITLE =Events UpDate - Pusher 2 - Forward
+
+      A     "M 51.7";
+      AN    "M 52.1";
+      A     "M 0.3";
+      AN    "M 54.7";
+      AN    "M 98.1";
+      A     "P 10.1";
+      AN    "K 47.7";
+      =     "M 9.0";
+NETWORK
+TITLE =Pusher 2 - Forward
+
+      A(    ;
+      A     "M 9.0";
+      AN    "M 98.2";
+      A(    ;
+      O     "P 15.0";
+      O     "P 15.1";
+      )     ;
+      AN    "DB UTILITY".Conveyor_8_Disable;
+      O     ;
+      A     "M 190.7";
+      A     "M 161.0";
+      O     ;
+      A     #MAIN_SERVICE_2_SW;
+      A     #PUSHER_PUSH;
+      )     ;
+      AN    "DB UTILITY".Pusher_2_Disable;
+      AN    "M 11.1"; // VFD NOT All Ready !
+      AN    "K 47.5";
+      A     "P 10.1";
+      AN    "K 47.7";
+      =     "K 47.6";
+NETWORK
+TITLE =Position Data Return
+
+      OPN   "DB LAUER";
+//;
+      ON    "P 10.0";
+      ON    "P 10.1";
+      JC    M003;
+      L     W#16#0;
+      T     DBW  220;
+      BEC   ;
+
+M003: AN    "P 10.0";
+      JC    M004;
+      L     W#16#1;
+      T     DBW  220;
+      BEC   ;
+
+M004: L     W#16#2;
+      T     DBW  220;
+END_FUNCTION
