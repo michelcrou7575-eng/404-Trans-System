@@ -1,0 +1,569 @@
+567
+Counter({'Rectangle': 238, 'Bit Lamp': 124, 'ON/OFF Button': 102, 'Word Lamp': 57, 'Label': 25, 'Multifunction': 10, 'Command Button': 6, 'Circle/Oval': 2, 'Alarm/Event Display': 2, 'Straight Line': 1})
+0 Rectangle 0000 XYWH 404 360 376 185 |  |  | 
+1 Rectangle 0001 XYWH 699 384 32 50 |  |  | 
+2 Rectangle 0002 XYWH 577 384 32 50 |  |  | 
+3 Circle/Oval 0003 XYWH 682 93 47 49 |  |  | 
+4 Circle/Oval 0004 XYWH 682 93 46 46 |  |  | 
+5 Word Lamp PLW0005 XYWH 655 102 100 30 | TURN TABLE BELT - STATUS | Display Address=SERIALA:DB0012_DBW00056 ; Display=SERIALA:DB0012_DBX00017.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+6 Rectangle 0006 XYWH 111 82 200 68 |  |  | 
+7 Word Lamp PLW0007 XYWH 115 92 194 50 | SLAT CONVEYOR 3 STATUS | Display Address=SERIALA:DB0012_DBW00044 | Flicker No.=No Flicker ; Flicker Timing=Always
+8 Rectangle 0008 XYWH 290 435 80 6 |  |  | 
+9 Rectangle 0009 XYWH 290 444 80 5 |  |  | 
+10 Rectangle 0010 XYWH 289 453 80 54 |  |  | 
+11 Word Lamp PLW0011 XYWH 469 202 90 40 | CONVEYOR 21 STATUS | Display Address=SERIALA:DB0012_DBW00072 | Flicker No.=No Flicker ; Flicker Timing=Always
+12 Word Lamp PLW0012 XYWH 469 294 90 40 | CONVEYOR 11 STATUS | Display Address=SERIALA:DB0012_DBW00066 | Flicker No.=No Flicker ; Flicker Timing=Always
+13 Word Lamp PLW0013 XYWH 568 250 100 40 | CONVEYOR 10 STATUS | Display Address=SERIALA:DB0012_DBW00064 | Flicker No.=No Flicker ; Flicker Timing=Always
+14 Word Lamp PLW0014 XYWH 674 174 64 69 |  | Display Address=SERIALA:DB0012_DBW00060 ; Address=SERIALA:DB0012_DBW00126 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker No.=No Flicker ; Flicker Timing=Always
+15 Rectangle 0016 XYWH 399 355 386 195 |  |  | 
+16 Word Lamp PLW0017 XYWH 529 102 120 30 | CONVEYOR 7 STATUS | Display Address=SERIALA:DB0012_DBW00052 | Flicker No.=No Flicker ; Flicker Timing=Always
+17 Word Lamp PLW0018 XYWH 454 97 72 40 | SLAT CONVEYOR 3 STATUS LAMP | Display Address=SERIALA:DB0012_DBW00050 | Flicker No.=No Flicker ; Flicker Timing=Always
+18 Word Lamp PLW0019 XYWH 411 97 40 40 | CONVEYOR 5 STATUS | Display Address=SERIALA:DB0012_DBW00048 | Flicker No.=No Flicker ; Flicker Timing=Always
+19 Word Lamp PLW0020 XYWH 318 97 90 40 | CONVEYOR 4 STATUS | Display Address=SERIALA:DB0012_DBW00046 | Flicker No.=No Flicker ; Flicker Timing=Always
+20 Word Lamp PLW0021 XYWH 38 79 70 72 | LIFT STATUS LAMP | Display Address=SERIALA:DB0012_DBW00040 | Flicker No.=No Flicker ; Flicker Timing=Always
+21 Word Lamp PLW0022 XYWH 43 83 60 64 | CONVEYOR 2 BELT STATUS | Display Address=SERIALA:DB0012_DBW00038 | Flicker No.=No Flicker ; Flicker Timing=Always
+22 Word Lamp PLW0023 XYWH 43 153 60 93 | CONVEYOR 1 STATUS LAMP | Display Address=SERIALA:DB0012_DBW00036 | Flicker No.=No Flicker ; Flicker Timing=Always
+23 Bit Lamp PL0024 XYWH 122 25 46 26 | Compressed Air Lamp | Display Address=SERIALA:DB0012_DBX00000.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+24 Rectangle 0025 XYWH 52 152 4 93 |  |  | 
+25 Rectangle 0026 XYWH 65 152 4 93 |  |  | 
+26 Rectangle 0027 XYWH 90 152 4 93 |  |  | 
+27 Rectangle 0028 XYWH 77 152 4 93 |  |  | 
+28 Rectangle 0029 XYWH 46 310 10 10 |  |  | 
+29 Rectangle 0030 XYWH 90 310 10 10 |  |  | 
+30 Rectangle 0032 XYWH 115 229 4 92 |  |  | 
+31 Rectangle 0033 XYWH 110 229 4 92 |  |  | 
+32 Rectangle 0035 XYWH 32 229 4 92 |  |  | 
+33 Rectangle 0036 XYWH 27 229 4 92 |  |  | 
+34 Rectangle 0038 XYWH 29 329 88 4 |  |  | 
+35 Rectangle 0039 XYWH 29 324 88 4 |  |  | 
+36 Rectangle 0040 XYWH 48 304 50 4 |  |  | 
+37 Rectangle 0041 XYWH 48 296 50 4 |  |  | 
+38 Rectangle 0042 XYWH 48 288 50 4 |  |  | 
+39 Rectangle 0043 XYWH 48 280 50 4 |  |  | 
+40 Rectangle 0044 XYWH 48 272 50 4 |  |  | 
+41 Rectangle 0045 XYWH 48 264 50 4 |  |  | 
+42 ON/OFF Button PB0046 XYWH 47 303 52 6 | Pusher 1 - Position 1  - TopMain | Display=SERIALA:DB0012_DBX00006.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+43 ON/OFF Button PB0047 XYWH 47 295 52 6 | Pusher 1 - Position 2  - TopMain | Display=SERIALA:DB0012_DBX00006.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+44 ON/OFF Button PB0048 XYWH 47 287 52 6 | Pusher 1 - Position 3  - TopMain | Display=SERIALA:DB0012_DBX00006.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+45 ON/OFF Button PB0049 XYWH 47 279 52 6 | Pusher 1 - Position 4  - TopMain | Display=SERIALA:DB0012_DBX00006.03 | Flicker No.=No Flicker ; Flicker Timing=Always
+46 ON/OFF Button PB0050 XYWH 47 271 52 6 | Pusher 1 - Position 5  - TopMain | Display=SERIALA:DB0012_DBX00006.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+47 ON/OFF Button PB0051 XYWH 36 247 56 5 |  | Display=SERIALA:DB0012_DBX00006.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+48 Bit Lamp PL0052 XYWH 29 171 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+49 Bit Lamp PL0053 XYWH 29 152 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+50 Bit Lamp PL0054 XYWH 174 278 46 26 | E-Stop Lamp - Feeder | Display Address=SERIALA:DB0012_DBX00002.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+51 Bit Lamp PL0055 XYWH 77 253 20 15 | S4.5 | Display Address=SERIALA:DB0012_DBX00018.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+52 Bit Lamp PL0056 XYWH 77 297 20 15 | S4.4 | Display Address=SERIALA:DB0012_DBX00018.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+53 Rectangle 0057 XYWH 272 92 8 50 |  |  | 
+54 Rectangle 0058 XYWH 282 92 8 50 |  |  | 
+55 Rectangle 0059 XYWH 292 92 8 50 |  |  | 
+56 Rectangle 0060 XYWH 302 92 8 50 |  |  | 
+57 Rectangle 0061 XYWH 232 92 8 50 |  |  | 
+58 Rectangle 0062 XYWH 242 92 8 50 |  |  | 
+59 Rectangle 0063 XYWH 252 92 8 50 |  |  | 
+60 Rectangle 0064 XYWH 262 92 8 50 |  |  | 
+61 Rectangle 0065 XYWH 222 92 8 50 |  |  | 
+62 Rectangle 0066 XYWH 182 92 8 50 |  |  | 
+63 Rectangle 0067 XYWH 192 92 8 50 |  |  | 
+64 Rectangle 0068 XYWH 202 92 8 50 |  |  | 
+65 Rectangle 0069 XYWH 212 92 8 50 |  |  | 
+66 Rectangle 0070 XYWH 142 92 8 50 |  |  | 
+67 Rectangle 0071 XYWH 152 92 8 50 |  |  | 
+68 Rectangle 0072 XYWH 162 92 8 50 |  |  | 
+69 Rectangle 0073 XYWH 172 92 8 50 |  |  | 
+70 Rectangle 0074 XYWH 112 92 8 50 |  |  | 
+71 Rectangle 0075 XYWH 122 92 8 50 |  |  | 
+72 Rectangle 0076 XYWH 132 92 8 50 |  |  | 
+73 Bit Lamp PL0077 XYWH 284 75 20 15 | B6.4 | Display Address=SERIALA:DB0012_DBX00003.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+74 Bit Lamp PL0078 XYWH 124 75 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+75 Bit Lamp PL0079 XYWH 318 83 20 15 | B6.7 | Display Address=SERIALA:DB0012_DBX00011.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+76 Bit Lamp PL0080 XYWH 384 82 20 15 | B7.0 | Display Address=SERIALA:DB0012_DBX00011.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+77 Rectangle 0081 XYWH 529 109 120 16 |  |  | 
+78 Rectangle 0082 XYWH 625 94 4 44 |  |  | 
+79 Rectangle 0083 XYWH 548 94 4 44 |  |  | 
+80 ON/OFF Button PB0084 XYWH 292 456 7 48 | Pusher 0 - Position 8 | Display=SERIALA:DB0012_DBX00004.07 | Flicker No.=No Flicker ; Flicker Timing=Always
+81 Rectangle 0085 XYWH 454 123 72 2 |  |  | 
+82 Rectangle 0086 XYWH 411 123 40 2 |  |  | 
+83 Rectangle 0087 XYWH 411 110 40 2 |  |  | 
+84 Rectangle 0088 XYWH 454 110 72 2 |  |  | 
+85 Bit Lamp PL0089 XYWH 25 393 20 15 |  | Display Address=SERIALA:DB0012_DBX00018.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+86 Bit Lamp PL0090 XYWH 25 418 20 15 |  | Display Address=SERIALA:DB0012_DBX00018.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+87 Bit Lamp PL0091 XYWH 25 508 20 15 |  | Display Address=SERIALA:DB0012_DBX00018.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+88 Bit Lamp PL0092 XYWH 25 533 20 15 | S4.0 | Display Address=SERIALA:DB0012_DBX00018.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+89 Rectangle 0093 XYWH 79 511 95 10 |  |  | 
+90 Rectangle 0094 XYWH 71 520 64 10 |  |  | 
+91 Rectangle 0095 XYWH 79 491 95 10 |  |  | 
+92 Rectangle 0096 XYWH 71 500 64 10 |  |  | 
+93 Rectangle 0097 XYWH 79 471 95 10 |  |  | 
+94 Rectangle 0098 XYWH 71 480 64 10 |  |  | 
+95 Rectangle 0099 XYWH 79 451 95 10 |  |  | 
+96 Rectangle 0100 XYWH 71 460 64 10 |  |  | 
+97 Rectangle 0101 XYWH 79 431 95 10 |  |  | 
+98 Rectangle 0102 XYWH 71 440 64 10 |  |  | 
+99 Rectangle 0103 XYWH 79 531 95 10 |  |  | 
+100 Rectangle 0104 XYWH 71 540 64 10 |  |  | 
+101 Rectangle 0105 XYWH 79 411 95 10 |  |  | 
+102 Rectangle 0106 XYWH 71 420 64 10 |  |  | 
+103 Rectangle 0107 XYWH 79 391 95 10 |  |  | 
+104 Rectangle 0108 XYWH 71 400 64 10 |  |  | 
+105 ON/OFF Button PB0109 XYWH 70 391 104 19 | Elevator Platform - Position 8 M | Display=SERIALA:DB0012_DBX00005.07 | Flicker No.=No Flicker ; Flicker Timing=Always
+106 ON/OFF Button PB0110 XYWH 70 411 104 19 | Elevator Platform - Position 7 M | Display=SERIALA:DB0012_DBX00005.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+107 ON/OFF Button PB0111 XYWH 70 431 104 19 | Elevator Platform - Position 6 M | Display=SERIALA:DB0012_DBX00005.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+108 ON/OFF Button PB0112 XYWH 70 451 104 19 | Elevator Platform - Position 5 M | Display=SERIALA:DB0012_DBX00005.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+109 ON/OFF Button PB0113 XYWH 70 471 104 19 | Elevator Platform - Position 4 M | Display=SERIALA:DB0012_DBX00005.03 | Flicker No.=No Flicker ; Flicker Timing=Always
+110 ON/OFF Button PB0114 XYWH 70 491 104 19 | Elevator Platform - Position 3 M | Display=SERIALA:DB0012_DBX00005.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+111 ON/OFF Button PB0115 XYWH 70 511 104 19 | Elevator Platform - Position 2 M | Display=SERIALA:DB0012_DBX00005.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+112 Rectangle 0116 XYWH 173 391 38 10 |  |  | 
+113 Rectangle 0117 XYWH 174 531 55 10 |  |  | 
+114 Rectangle 0118 XYWH 469 307 90 2 |  |  | 
+115 Command Button PBC0119 XYWH 738 10 50 50 | Next Screen -> 1 | Address=SERIALA:DB0012_DBW00152 | Flicker No.=No Flicker ; Flicker Timing=Always
+116 Rectangle 0120 XYWH 469 320 90 2 |  |  | 
+117 Bit Lamp PL0121 XYWH 648 235 20 15 | B10.4 | Display Address=SERIALA:DB0012_DBX00012.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+118 Bit Lamp PL0122 XYWH 588 235 20 15 | B10.5 | Display Address=SERIALA:DB0012_DBX00012.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+119 Rectangle 0123 XYWH 302 458 5 46 |  |  | 
+120 Rectangle 0124 XYWH 311 458 5 46 |  |  | 
+121 Rectangle 0125 XYWH 320 457 5 46 |  |  | 
+122 Rectangle 0126 XYWH 674 176 63 6 |  |  | 
+123 Rectangle 0127 XYWH 674 185 63 5 |  |  | 
+124 Rectangle 0128 XYWH 674 193 63 6 |  |  | 
+125 Rectangle 0129 XYWH 674 202 63 5 |  |  | 
+126 Rectangle 0130 XYWH 674 210 63 6 |  |  | 
+127 Rectangle 0131 XYWH 674 219 63 5 |  |  | 
+128 Rectangle 0132 XYWH 674 227 63 6 |  |  | 
+129 Rectangle 0133 XYWH 674 236 63 5 |  |  | 
+130 Bit Lamp PL0134 XYWH 654 69 20 15 | P8.5 | Display Address=SERIALA:DB0012_DBX00014.03 ; Display=SERIALA:DB0012_DBX00020.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+131 Bit Lamp PL0135 XYWH 654 86 20 15 | P8.6 | Display Address=SERIALA:DB0012_DBX00014.04 ; Display=SERIALA:DB0012_DBX00020.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+132 ON/OFF Button PB0136 XYWH 730 248 6 42 | Pusher 2 - Position 1  - TopMain | Display=SERIALA:DB0012_DBX00007.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+133 Rectangle 0137 XYWH 677 249 4 40 |  |  | 
+134 Rectangle 0138 XYWH 686 249 4 40 |  |  | 
+135 Rectangle 0139 XYWH 695 249 4 40 |  |  | 
+136 Rectangle 0140 XYWH 704 249 4 40 |  |  | 
+137 Rectangle 0141 XYWH 329 457 5 46 |  |  | 
+138 Label LBL0142 XYWH 353 84 19 11 |  | Address=SERIALA:DB0015_DBW00000 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker No.=No Flicker ; Flicker Timing=Always
+139 Bit Lamp PL0144 XYWH 431 82 20 15 | B7.1 | Display Address=SERIALA:DB0012_DBX00011.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+140 Bit Lamp PL0145 XYWH 483 82 20 15 | B7.2 | Display Address=SERIALA:DB0012_DBX00011.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+141 Word Lamp PLW0146 XYWH 47 388 15 164 | ELEVATOR STATUS LAMP | Display Address=SERIALA:DB0012_DBW00032 | Flicker No.=No Flicker ; Flicker Timing=Always
+142 Word Lamp PLW0147 XYWH 48 83 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+143 Word Lamp PLW0148 XYWH 57 83 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+144 Word Lamp PLW0149 XYWH 66 83 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+145 Word Lamp PLW0150 XYWH 75 83 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+146 Word Lamp PLW0151 XYWH 84 83 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+147 Word Lamp PLW0152 XYWH 93 83 5 64 | CONVEYOR 2 ROLLER STATUS | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+148 Bit Lamp PL0153 XYWH 503 82 20 15 | B7.3 | Display Address=SERIALA:DB0012_DBX00011.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+149 Bit Lamp PL0154 XYWH 525 82 20 15 | B7.4 | Display Address=SERIALA:DB0012_DBX00011.06 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+150 Bit Lamp PL0155 XYWH 632 82 20 15 | B8.2 | Display Address=SERIALA:DB0012_DBX00011.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+151 Bit Lamp PL0156 XYWH 83 75 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+152 Bit Lamp PL0157 XYWH 66 110 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+153 Rectangle 0158 XYWH 469 215 90 2 |  |  | 
+154 Rectangle 0159 XYWH 469 228 90 2 |  |  | 
+155 Word Lamp PLW0160 XYWH 377 294 90 40 | CONVEYOR 12 STATUS | Display Address=SERIALA:DB0012_DBW00068 | Flicker No.=No Flicker ; Flicker Timing=Always
+156 Rectangle 0161 XYWH 377 307 90 2 |  |  | 
+157 Rectangle 0162 XYWH 377 320 90 2 |  |  | 
+158 Word Lamp PLW0163 XYWH 377 202 90 40 | CONVEYOR 22 STATUS | Display Address=SERIALA:DB0012_DBW00074 | Flicker No.=No Flicker ; Flicker Timing=Always
+159 Rectangle 0164 XYWH 377 215 90 2 |  |  | 
+160 Rectangle 0165 XYWH 377 228 90 2 |  |  | 
+161 Word Lamp PLW0166 XYWH 285 294 90 40 | CONVEYOR 13 STATUS | Display Address=SERIALA:DB0012_DBW00070 | Flicker No.=No Flicker ; Flicker Timing=Always
+162 Rectangle 0167 XYWH 285 307 90 2 |  |  | 
+163 Rectangle 0168 XYWH 285 320 90 2 |  |  | 
+164 Rectangle 0169 XYWH 338 457 5 46 |  |  | 
+165 Rectangle 0170 XYWH 347 457 5 46 |  |  | 
+166 Rectangle 0171 XYWH 356 457 5 46 |  |  | 
+167 Word Lamp PLW0172 XYWH 285 202 90 40 | CONVEYOR 23 STATUS | Display Address=SERIALA:DB0012_DBW00076 | Flicker No.=No Flicker ; Flicker Timing=Always
+168 Rectangle 0173 XYWH 285 215 90 2 |  |  | 
+169 Rectangle 0174 XYWH 285 228 90 2 |  |  | 
+170 ON/OFF Button PB0175 XYWH 346 455 7 48 | Pusher 0 - Position 2 | Display=SERIALA:DB0012_DBX00004.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+171 Command Button PBC0176 XYWH 10 10 50 50 | Previous Screen -> 3 | Address=SERIALA:DB0012_DBW00152 | Flicker No.=No Flicker ; Flicker Timing=Always
+172 ON/OFF Button PB0177 XYWH 337 455 7 48 | Pusher 0 - Position 3 | Display=SERIALA:DB0012_DBX00004.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+173 ON/OFF Button PB0178 XYWH 355 455 7 48 | Pusher 0 - Position 1 | Display=SERIALA:DB0012_DBX00004.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+174 ON/OFF Button PB0179 XYWH 328 455 7 48 | Pusher 0 - Position 4 | Display=SERIALA:DB0012_DBX00004.03 | Flicker No.=No Flicker ; Flicker Timing=Always
+175 ON/OFF Button PB0180 XYWH 319 455 7 48 | Pusher 0 - Position 5 | Display=SERIALA:DB0012_DBX00004.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+176 ON/OFF Button PB0181 XYWH 310 456 7 48 | Pusher 0 - Position 6 | Display=SERIALA:DB0012_DBX00004.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+177 Bit Lamp PL0182 XYWH 579 69 20 15 | P8.0 | Display Address=SERIALA:DB0012_DBX00018.06 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+178 Bit Lamp PL0183 XYWH 579 149 20 15 |  | Display Address=SERIALA:DB0012_DBX00018.07 ; Address=SERIALA:DB0012_DBW00090 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting) ; Flic
+179 Label LBL0185 XYWH 387 114 20 10 |  | Address=SERIALA:DB0012_DBW00094 ; Address=SERIALA:DB0012_DBW00096 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker No.=No Flicker
+180 Bit Lamp PL0188 XYWH 567 235 20 15 |  | Display Address=SERIALA:DB0012_DBX00012.05 ; Address=SERIALA:DB0012_DBW00106 ; Address=SERIALA:DB0012_DBW00108 ; Address=SERIALA:DB0012_DBW00110 ; Address=SERIALA:DB0012_DBW00100 ; Address=SERIALA:DB0012_DBW00102 ; Address=SERIALA | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting) ; Flic
+181 Bit Lamp PL0195 XYWH 734 177 20 15 | B9.6 | Display Address=SERIALA:DB0012_DBX00012.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+182 Bit Lamp PL0196 XYWH 704 263 20 15 | B9.7 | Display Address=SERIALA:DB0012_DBX00012.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+183 Bit Lamp PL0197 XYWH 671 235 20 15 | B10.3 | Display Address=SERIALA:DB0012_DBX00012.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+184 Rectangle 0198 XYWH 668 249 4 40 |  |  | 
+185 ON/OFF Button PB0199 XYWH 668 248 4 42 | Pusher 2 - Position 8  - TopMain | Display=SERIALA:DB0012_DBX00007.07 | Flicker No.=No Flicker ; Flicker Timing=Always
+186 Label LBL0200 XYWH 613 237 28 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+187 Bit Lamp PL0201 XYWH 469 278 20 15 | B10.7 | Display Address=SERIALA:DB0012_DBX00012.06 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+188 Bit Lamp PL0202 XYWH 377 278 20 15 | B11.0 | Display Address=SERIALA:DB0012_DBX00012.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+189 Bit Lamp PL0203 XYWH 305 278 20 15 | B11.1 | Display Address=SERIALA:DB0012_DBX00013.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+190 Bit Lamp PL0204 XYWH 284 278 20 15 | B11.2 | Display Address=SERIALA:DB0012_DBX00013.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+191 Bit Lamp PL0205 XYWH 468 187 20 15 | B15.4 | Display Address=SERIALA:DB0012_DBX00013.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+192 Bit Lamp PL0206 XYWH 376 187 20 15 | B15.5 | Display Address=SERIALA:DB0012_DBX00013.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+193 Bit Lamp PL0207 XYWH 304 187 20 15 | B15.6 | Display Address=SERIALA:DB0012_DBX00013.06 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+194 Bit Lamp PL0208 XYWH 283 187 20 15 | B15.7 | Display Address=SERIALA:DB0012_DBX00013.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+195 Bit Lamp PL0209 XYWH 182 199 20 15 | B12.3 | Display Address=SERIALA:DB0012_DBX00013.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+196 Bit Lamp PL0210 XYWH 165 343 20 15 | B13.0 | Display Address=SERIALA:DB0012_DBX00013.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+197 Bit Lamp PL0211 XYWH 744 150 20 15 | P9.3 | Display Address=SERIALA:DB0012_DBX00014.06 ; Display=SERIALA:DB0012_DBX00020.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+198 Bit Lamp PL0212 XYWH 723 150 20 15 | P9.2 | Display Address=SERIALA:DB0012_DBX00014.05 ; Display=SERIALA:DB0012_DBX00020.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+199 Bit Lamp PL0213 XYWH 654 150 20 15 | P8.5 | Display Address=SERIALA:DB0012_DBX00014.03 ; Display=SERIALA:DB0012_DBX00020.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+200 Bit Lamp PL0214 XYWH 654 134 20 15 | P8.6 | Display Address=SERIALA:DB0012_DBX00014.04 ; Display=SERIALA:DB0012_DBX00020.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+201 Bit Lamp PL0215 XYWH 725 293 20 15 | P10.0 | Display Address=SERIALA:DB0012_DBX00014.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+202 Bit Lamp PL0216 XYWH 693 293 20 15 | P10.1 | Display Address=SERIALA:DB0012_DBX00015.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+203 Bit Lamp PL0217 XYWH 560 214 20 15 | P15.0 | Display Address=SERIALA:DB0012_DBX00015.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+204 Bit Lamp PL0218 XYWH 559 307 20 15 | P15.1 | Display Address=SERIALA:DB0012_DBX00015.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+205 ON/OFF Button PB0219 XYWH 412 366 110 80 | Flipper SW | Write Address=SERIALA:DB0012_DBX00021.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+206 ON/OFF Button PB0220 XYWH 664 457 110 80 | Roller SW | Write Address=SERIALA:DB0012_DBX00021.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+207 ON/OFF Button PB0221 XYWH 624 377 60 60 | TurnTable Sens Rotation Select | Write Address=SERIALA:DB0012_DBX00020.06 ; Display Address1=SERIALA:DB0012_DBX00020.07 | Flicker No.=No Flicker ; Flicker Timing=Always
+208 ON/OFF Button PB0222 XYWH 412 457 110 80 | Clearing SW | Write Address=SERIALA:DB0012_DBX00020.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+209 Word Lamp PLW0223 XYWH 289 388 80 65 | CONVEYOR 0 STATUS | Display Address=SERIALA:DB0012_DBW00030 | Flicker No.=No Flicker ; Flicker Timing=Always
+210 Rectangle 0224 XYWH 290 392 80 6 |  |  | 
+211 Rectangle 0225 XYWH 290 401 80 6 |  |  | 
+212 Rectangle 0226 XYWH 290 410 80 5 |  |  | 
+213 Rectangle 0227 XYWH 290 418 80 6 |  |  | 
+214 Rectangle 0228 XYWH 290 427 80 5 |  |  | 
+215 ON/OFF Button PB0229 XYWH 301 456 7 48 | Pusher 0 - Position 7 | Display=SERIALA:DB0012_DBX00004.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+216 Rectangle 0230 XYWH 293 458 5 46 |  |  | 
+217 ON/OFF Button PB0231 XYWH 587 196 65 28 | Lock UP SW | Write Address=SERIALA:DB0012_DBX00025.02 ; Display=SERIALA:DB0012_DBX00025.02 | Flicker No.=10 ; Flicker Timing=Always
+218 Bit Lamp PL0232 XYWH 632 25 46 26 | E-Stop Flipper - Lamp | Display Address=SERIALA:DB0012_DBX00002.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+219 ON/OFF Button PB0233 XYWH 186 11 60 40 | ON - OFF Power / Lamp | Display Address1=SERIALA:DB0012_DBX00000.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+220 ON/OFF Button PB0234 XYWH 299 365 60 20 | 2145 Exit - Lamp | Display Address1=SERIALA:DB0012_DBX00001.07 ; Address=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+221 Bit Lamp PL0235 XYWH 295 519 69 32 | HandFeed Arrow | Display Address=SERIALA:DB0012_DBX00002.04 ; Address=SERIALA:DB0012_DBX00002.04 | Flicker No.=2 ; Flicker Timing=When Address ON ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+222 ON/OFF Button PB0236 XYWH 538 457 110 80 | Hand Feed SW | Write Address=SERIALA:DB0012_DBX00020.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+223 Bit Lamp PL0237 XYWH 318 458 20 15 | B35.3 | Display Address=SERIALA:DB0012_DBX00014.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+224 Bit Lamp PL0238 XYWH 318 484 20 15 | B35.2 | Display Address=SERIALA:DB0012_DBX00014.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+225 Bit Lamp PL0239 XYWH 175 511 20 19 | B35.4 | Display Address=SERIALA:DB0012_DBX00014.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+226 Word Lamp PLW0240 XYWH 239 195 15 182 | FEEDER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00078 | Flicker No.=No Flicker ; Flicker Timing=Always
+227 Bit Lamp PL0241 XYWH 655 109 100 16 |  | Display=SERIALA:DB0012_DBX00017.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+228 Straight Line 0242 XYWH 235 209 None None |  |  | 
+229 Word Lamp PLW0243 XYWH 690 67 30 100 | TURN TABLE BELT - STATUS | Display Address=SERIALA:DB0012_DBW00056 ; Display=SERIALA:DB0012_DBX00017.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+230 Bit Lamp PL0244 XYWH 697 67 16 100 |  | Display=SERIALA:DB0012_DBX00017.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+231 Bit Lamp PL0245 XYWH 658 110 10 14 | TurnTable Sens Arrow Left | Display Address=SERIALA:DB0012_DBX00017.01 ; Display=SERIALA:DB0012_DBX00017.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+232 Bit Lamp PL0246 XYWH 742 110 10 14 | TurnTable Sens Arrow Right | Display Address=SERIALA:DB0012_DBX00017.01 ; Display=SERIALA:DB0012_DBX00017.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+233 Bit Lamp PL0247 XYWH 256 202 20 15 | P 13.2 | Display Address=SERIALA:DB0012_DBX00015.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+234 Bit Lamp PL0248 XYWH 256 224 20 15 | P 13.1 | Display Address=SERIALA:DB0012_DBX00015.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+235 Bit Lamp PL0249 XYWH 256 293 20 15 | P 11.4 | Display Address=SERIALA:DB0012_DBX00015.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+236 Bit Lamp PL0250 XYWH 256 315 20 15 | P 11.5 | Display Address=SERIALA:DB0012_DBX00015.06 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+237 Bit Lamp PL0251 XYWH 218 219 20 15 | P 12.0 | Display Address=SERIALA:DB0012_DBX00016.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+238 Bit Lamp PL0252 XYWH 183 228 20 15 | P 12.1 | Display Address=SERIALA:DB0012_DBX00016.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+239 Bit Lamp PL0253 XYWH 584 391 20 35 | TurnTable Sens Arrow Left | Display Address=SERIALA:DB0012_DBX00017.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+240 Bit Lamp PL0254 XYWH 706 391 20 35 | TurnTable Sens Arrow Right | Display Address=SERIALA:DB0012_DBX00017.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+241 Bit Lamp PL0255 XYWH 256 340 20 15 | P 11.6 | Display Address=SERIALA:DB0012_DBX00015.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+242 Bit Lamp PL0256 XYWH 256 361 20 15 | P 11.7 | Display Address=SERIALA:DB0012_DBX00016.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+243 Rectangle 0257 XYWH 381 12 193 40 |  |  | 
+244 ON/OFF Button PB0258 XYWH 70 531 104 19 | Elevator Platform - Position 1 M | Display=SERIALA:DB0012_DBX00005.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+245 Bit Lamp PL0259 XYWH 678 25 46 26 |  | Display Address=SERIALA:DB0012_DBX00002.06 ; Address=SERIALA:DB0030_DBW00020 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting) ; Flic
+246 Rectangle 0261 XYWH 713 249 4 40 |  |  | 
+247 Rectangle 0262 XYWH 722 249 4 40 |  |  | 
+248 Rectangle 0263 XYWH 731 249 4 40 |  |  | 
+249 ON/OFF Button PB0264 XYWH 721 248 6 42 | Pusher 2 - Position 2  - TopMain | Display=SERIALA:DB0012_DBX00007.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+250 ON/OFF Button PB0265 XYWH 712 248 6 42 | Pusher 2 - Position 3  - TopMain | Display=SERIALA:DB0012_DBX00007.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+251 ON/OFF Button PB0266 XYWH 703 248 6 42 | Pusher 2 - Position 4  - TopMain | Display=SERIALA:DB0012_DBX00007.03 | Flicker No.=No Flicker ; Flicker Timing=Always
+252 ON/OFF Button PB0267 XYWH 694 248 6 42 | Pusher 2 - Position 5  - TopMain | Display=SERIALA:DB0012_DBX00007.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+253 ON/OFF Button PB0268 XYWH 685 248 6 42 | Pusher 2 - Position 6  - TopMain | Display=SERIALA:DB0012_DBX00007.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+254 ON/OFF Button PB0269 XYWH 676 248 6 42 | Pusher 2 - Position 7  - TopMain | Display=SERIALA:DB0012_DBX00007.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+255 Label LBL0270 XYWH 647 267 20 10 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+256 Rectangle 0271 XYWH 675 246 63 46 |  |  | 
+257 Rectangle 0272 XYWH 48 256 50 4 |  |  | 
+258 Rectangle 0273 XYWH 40 248 50 4 |  |  | 
+259 ON/OFF Button PB0274 XYWH 47 263 52 6 | Pusher 1 - Position 6  - TopMain | Display=SERIALA:DB0012_DBX00006.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+260 ON/OFF Button PB0275 XYWH 47 255 52 6 | Pusher 1 - Position 7  - TopMain | Display=SERIALA:DB0012_DBX00006.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+261 ON/OFF Button PB0276 XYWH 39 247 52 6 | Pusher 1 - Position 8  - TopMain | Display=SERIALA:DB0012_DBX00006.07 | Flicker No.=No Flicker ; Flicker Timing=Always
+262 Bit Lamp PL0277 XYWH 697 67 16 100 |  | Display Address=SERIALA:DB0012_DBX00017.02 ; Display=SERIALA:DB0012_DBX00017.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+263 Rectangle 0278 XYWH 163 340 69 36 |  |  | 
+264 Label LBL0279 XYWH 186 345 41 28 |  | Address=SERIALA:DB0012_DBW00128 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker No.=No Flicker ; Flicker Timing=Always
+265 Bit Lamp PL0281 XYWH 73 341 46 26 | Door Elevator - Lamp | Display Address=SERIALA:DB0012_DBX00002.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+266 ON/OFF Button PB0282 XYWH 263 11 60 40 | TEST SW | Write Address=SERIALA:DB0012_DBX00001.04 ; Display Address1=SERIALA:DB0012_DBX00001.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+267 Word Lamp PLW0283 XYWH 552 92 73 19 | CONVEYOR 7 STATUS CW | Display Address=SERIALA:DB0012_DBW00112 | Flicker No.=No Flicker ; Flicker Timing=Always
+268 Word Lamp PLW0284 XYWH 552 122 73 19 | CONVEYOR 7 STATUS CCW | Display Address=SERIALA:DB0012_DBW00114 | Flicker No.=No Flicker ; Flicker Timing=Always
+269 Bit Lamp PL0285 XYWH 174 304 46 26 |  | Display Address=SERIALA:DB0012_DBX00002.07 ; Address=SERIALA:DB0012_DBW00124 ; Address=SERIALA:DB0012_DBW00122 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting) ; Flic
+270 Label LBL0288 XYWH 203 69 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+271 Label LBL0289 XYWH 48 70 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+272 Label LBL0290 XYWH 63 198 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+273 Rectangle 0291 XYWH 318 123 90 2 |  |  | 
+274 Label LBL0292 XYWH 410 84 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+275 Label LBL0293 XYWH 458 84 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+276 Label LBL0294 XYWH 552 72 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+277 Label LBL0295 XYWH 721 134 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+278 Label LBL0296 XYWH 654 174 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+279 Rectangle 0297 XYWH 569 263 100 2 |  |  | 
+280 Label LBL0298 XYWH 500 189 28 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+281 Label LBL0299 XYWH 408 189 28 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+282 Label LBL0300 XYWH 330 189 28 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+283 Label LBL0301 XYWH 330 281 28 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+284 Label LBL0302 XYWH 407 281 28 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+285 Label LBL0303 XYWH 499 281 28 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+286 Word Lamp PLW0304 XYWH 545 85 87 62 | TURN TABLE BELT - STATUS | Display Address=SERIALA:DB0012_DBW00120 | Flicker No.=No Flicker ; Flicker Timing=Always
+287 Bit Lamp PL0305 XYWH 723 69 20 15 | P9.2 | Display Address=SERIALA:DB0012_DBX00014.05 ; Display=SERIALA:DB0012_DBX00020.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+288 Bit Lamp PL0306 XYWH 744 69 20 15 | P9.3 | Display Address=SERIALA:DB0012_DBX00014.06 ; Display=SERIALA:DB0012_DBX00020.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+289 Rectangle 0307 XYWH -1 -1 800 600 |  |  | Flicker Type=Use the flicker common setting ; Flicker No.=8
+290 Multifunction MF0308 XYWH 817 20 194 72 | MultiFunction - Call Screen 0 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+291 Word Lamp PLW0309 XYWH 41 254 64 57 | ELEVATOR STATUS LAMP | Display Address=SERIALA:DB0012_DBW00032 | Flicker No.=No Flicker ; Flicker Timing=Always
+292 Bit Lamp PL0310 XYWH 27 341 46 26 | E-Stop Elevator - Lamp | Display Address=SERIALA:DB0012_DBX00002.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+293 Multifunction MF0311 XYWH 817 105 194 72 | MultiFunction - Call Screen 1 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+294 Multifunction MF0312 XYWH 817 190 194 72 | MultiFunction - Call Screen 2 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+295 Multifunction MF0313 XYWH 817 275 194 72 | MultiFunction - Call Screen 3 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+296 Multifunction MF0314 XYWH 817 360 194 72 | MultiFunction - Call Screen 4 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+297 Label LBL0315 XYWH 384 15 187 34 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+298 Alarm/Event Display ALM0316 XYWH -1 556 800 40 | Alarm Bar | Display=SERIALA:DB0013_DBX00009.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+299 Command Button PBC0317 XYWH -1 556 800 40 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+300 Bit Lamp PL0318 XYWH 76 25 46 26 | E-Stop Lamp - General | Display Address=SERIALA:DB0012_DBX00002.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+301 ON/OFF Button PB0319 XYWH 587 306 65 28 | Lock UP SW | Write Address=SERIALA:DB0012_DBX00025.03 ; Display=SERIALA:DB0012_DBX00025.03 | Flicker No.=10 ; Flicker Timing=Always
+302 Rectangle 0320 XYWH 318 110 90 2 |  | Address=SERIALA:DB0012_DBW00092 | Flicker No.=No Flicker ; Flicker Timing=Always
+303 Rectangle 0322 XYWH 569 276 100 2 |  | Address=SERIALA:DB0012_DBW00098 ; Address for switching contents=SERIALA:DB0012_DBW00005 | Flicker No.=No Flicker ; Flicker Timing=Always
+304 Rectangle 0000 XYWH 245 172 37 15 |  |  | 
+305 Word Lamp PLW0001 XYWH 82 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+306 Word Lamp PLW0002 XYWH 90 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+307 Word Lamp PLW0003 XYWH 98 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+308 Word Lamp PLW0004 XYWH 106 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+309 Word Lamp PLW0005 XYWH 114 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+310 Word Lamp PLW0006 XYWH 122 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+311 Word Lamp PLW0007 XYWH 130 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+312 Word Lamp PLW0008 XYWH 138 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+313 Word Lamp PLW0009 XYWH 146 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+314 Word Lamp PLW0010 XYWH 154 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+315 Word Lamp PLW0011 XYWH 162 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+316 Word Lamp PLW0012 XYWH 170 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+317 Word Lamp PLW0013 XYWH 178 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+318 Word Lamp PLW0014 XYWH 186 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+319 Word Lamp PLW0015 XYWH 194 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+320 Word Lamp PLW0016 XYWH 77 125 135 60 | CONVEYOR 2 BELT STATUS | Display Address=SERIALA:DB0012_DBW00038 | Flicker No.=No Flicker ; Flicker Timing=Always
+321 Rectangle 0017 XYWH 218 121 200 68 |  |  | 
+322 Label LBL0018 XYWH 83 126 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+323 Word Lamp PLW0019 XYWH 621 130 140 50 | CONVEYOR 4 STATUS | Display Address=SERIALA:DB0012_DBW00046 | Flicker No.=No Flicker ; Flicker Timing=Always
+324 Rectangle 0020 XYWH 622 145 140 2 |  |  | 
+325 Rectangle 0021 XYWH 373 170 33 19 |  |  | 
+326 Rectangle 0022 XYWH 621 162 140 2 |  |  | 
+327 Bit Lamp PL0023 XYWH 480 142 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+328 Bit Lamp PL0024 XYWH 529 142 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+329 Rectangle 0025 XYWH 416 121 200 68 |  |  | 
+330 Word Lamp PLW0026 XYWH 420 131 189 50 | SLAT CONVEYOR 3 STATUS | Display Address=SERIALA:DB0012_DBW00044 | Flicker No.=No Flicker ; Flicker Timing=Always
+331 ON/OFF Button PB0027 XYWH 542 515 90 25 | Pusher 0 - Test SW | Write Address=SERIALA:DB0012_DBX00022.00 ; Address=SERIALA:DB0012_DBX00001.01 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+332 ON/OFF Button PB0028 XYWH 643 86 90 25 | Conv 4 - Test SW | Write Address=SERIALA:DB0012_DBX00023.04 ; Address=SERIALA:DB0012_DBX00001.06 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+333 Bit Lamp PL0029 XYWH 593 115 20 15 | B6.4 | Display Address=SERIALA:DB0012_DBX00003.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+334 Rectangle 0030 XYWH 572 131 8 50 |  |  | 
+335 Rectangle 0031 XYWH 582 131 8 50 |  |  | 
+336 Rectangle 0032 XYWH 592 131 8 50 |  |  | 
+337 Rectangle 0033 XYWH 602 131 8 50 |  |  | 
+338 Rectangle 0034 XYWH 532 131 8 50 |  |  | 
+339 Rectangle 0035 XYWH 542 131 8 50 |  |  | 
+340 Rectangle 0036 XYWH 552 131 8 50 |  |  | 
+341 Rectangle 0037 XYWH 562 131 8 50 |  |  | 
+342 Rectangle 0038 XYWH 522 131 8 50 |  |  | 
+343 Rectangle 0039 XYWH 482 131 8 50 |  |  | 
+344 Rectangle 0040 XYWH 492 131 8 50 |  |  | 
+345 Rectangle 0041 XYWH 502 131 8 50 |  |  | 
+346 Rectangle 0042 XYWH 512 131 8 50 |  |  | 
+347 Rectangle 0043 XYWH 442 131 8 50 |  |  | 
+348 Rectangle 0044 XYWH 452 131 8 50 |  |  | 
+349 Rectangle 0045 XYWH 462 131 8 50 |  |  | 
+350 Rectangle 0046 XYWH 472 131 8 50 |  |  | 
+351 Bit Lamp PL0047 XYWH 621 115 20 15 | B6.7 | Display Address=SERIALA:DB0012_DBX00011.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+352 Rectangle 0048 XYWH 422 131 8 50 |  |  | 
+353 Rectangle 0049 XYWH 432 131 8 50 |  |  | 
+354 Bit Lamp PL0050 XYWH 739 115 20 15 | B7.0 | Display Address=SERIALA:DB0012_DBX00011.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+355 Bit Lamp PL0051 XYWH 713 347 20 15 | B35.3 | Display Address=SERIALA:DB0012_DBX00014.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+356 Bit Lamp PL0052 XYWH 192 115 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+357 Bit Lamp PL0053 XYWH 728 162 45 45 | M 44.3 - Conveyor 4 - Motor | Display Address=SERIALA:DB0012_DBX00008.06 ; Display=SERIALA:DB0012_DBX00008.06 | Flicker No.=1 ; Flicker Timing=Always ; Flicker Pattern=Display ON and OFF Color Alternately
+358 Bit Lamp PL0054 XYWH 136 149 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+359 Bit Lamp PL0055 XYWH 673 378 20 15 | B35.2 | Display Address=SERIALA:DB0012_DBX00014.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+360 Bit Lamp PL0056 XYWH 673 418 20 19 | B35.4 | Display Address=SERIALA:DB0012_DBX00014.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+361 ON/OFF Button PB0057 XYWH 372 449 96 19 | Elevator Platform - Position 1 | Display=SERIALA:DB0012_DBX00005.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+362 Word Lamp PLW0058 XYWH 69 116 149 76 | LIFT STATUS LAMP | Display Address=SERIALA:DB0012_DBW00040 | Flicker No.=No Flicker ; Flicker Timing=Always
+363 Word Lamp PLW0059 XYWH 202 123 5 64 | CONVEYOR 2 ROLLER STATUS LAMP | Display Address=SERIALA:DB0012_DBW00042 | Flicker No.=No Flicker ; Flicker Timing=Always
+364 Bit Lamp PL0060 XYWH 74 348 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.07 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+365 Bit Lamp PL0061 XYWH 74 412 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.06 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+366 Rectangle 0062 XYWH 639 362 86 8 |  |  | 
+367 Word Lamp PLW0063 XYWH 639 354 86 122 | CONVEYOR 0 STATUS | Display Address=SERIALA:DB0012_DBW00030 | Flicker No.=No Flicker ; Flicker Timing=Always
+368 Rectangle 0064 XYWH 639 375 86 8 |  |  | 
+369 Word Lamp PLW0065 XYWH 78 193 135 150 | CONVEYOR 1 STATUS LAMP | Display Address=SERIALA:DB0012_DBW00036 | Flicker No.=No Flicker ; Flicker Timing=Always
+370 Rectangle 0066 XYWH 104 193 4 150 |  |  | 
+371 Rectangle 0067 XYWH 91 192 4 150 |  |  | 
+372 Rectangle 0068 XYWH 117 193 4 150 |  |  | 
+373 Rectangle 0069 XYWH 142 192 4 150 |  |  | 
+374 Rectangle 0070 XYWH 129 191 4 150 |  |  | 
+375 Rectangle 0071 XYWH 155 192 4 150 |  |  | 
+376 Rectangle 0072 XYWH 180 192 4 150 |  |  | 
+377 Rectangle 0073 XYWH 167 191 4 150 |  |  | 
+378 Rectangle 0074 XYWH 193 192 4 150 |  |  | 
+379 Word Lamp PLW0075 XYWH 225 131 194 50 | SLAT CONVEYOR 3 STATUS | Display Address=SERIALA:DB0012_DBW00044 | Flicker No.=No Flicker ; Flicker Timing=Always
+380 Word Lamp PLW0076 XYWH 475 449 144 10 | CONVEYOR 0 STATUS | Display Address=SERIALA:DB0012_DBW00030 | Flicker No.=No Flicker ; Flicker Timing=Always
+381 Rectangle 0077 XYWH 475 309 47 10 |  | Address=SERIALA:DB0012_DBW00090 | Flicker No.=No Flicker ; Flicker Timing=Always
+382 Rectangle 0079 XYWH 367 265 115 5 |  |  | 
+383 Rectangle 0080 XYWH 373 271 4 36 |  |  | 
+384 Bit Lamp PL0081 XYWH 298 241 45 45 | M 42.0 - Elevator - Motor | Display Address=SERIALA:DB0012_DBX00008.00 ; Display=SERIALA:DB0012_DBX00008.00 | Flicker No.=1 ; Flicker Timing=Always ; Flicker Pattern=Display ON and OFF Color Alternately
+385 Rectangle 0082 XYWH 373 429 95 10 |  |  | 
+386 Rectangle 0083 XYWH 373 438 64 10 |  |  | 
+387 Rectangle 0084 XYWH 373 409 95 10 |  |  | 
+388 Rectangle 0085 XYWH 373 418 64 10 |  |  | 
+389 Rectangle 0086 XYWH 373 389 95 10 |  |  | 
+390 Rectangle 0087 XYWH 98 426 10 20 |  |  | 
+391 Rectangle 0088 XYWH 227 296 4 150 |  |  | 
+392 Rectangle 0089 XYWH 178 426 10 20 |  |  | 
+393 Rectangle 0090 XYWH 232 296 4 150 |  |  | 
+394 Rectangle 0093 XYWH 56 296 4 150 |  |  | 
+395 Rectangle 0094 XYWH 61 296 4 150 |  |  | 
+396 Rectangle 0096 XYWH 55 449 181 4 |  |  | 
+397 Rectangle 0097 XYWH 55 454 181 4 |  |  | 
+398 Rectangle 0098 XYWH 87 397 114 6 |  |  | 
+399 ON/OFF Button PB0099 XYWH 636 240 90 30 | 2145 Exit - Lamp | Display Address1=SERIALA:DB0012_DBX00001.07 ; Address=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+400 Rectangle 0100 XYWH 373 398 64 10 |  |  | 
+401 ON/OFF Button PB0101 XYWH 99 312 90 25 | Conv 1 - Test SW | Write Address=SERIALA:DB0012_DBX00022.07 ; Address=SERIALA:DB0012_DBX00001.02 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+402 Command Button PBC0102 XYWH 10 10 50 50 | Previous Screen -> 0 | Address=SERIALA:DB0012_DBW00152 | Flicker No.=No Flicker ; Flicker Timing=Always
+403 ON/OFF Button PB0103 XYWH 152 86 90 25 | Lift 2 - Test SW | Write Address=SERIALA:DB0012_DBX00023.01 ; Address=SERIALA:DB0012_DBX00001.03 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+404 Command Button PBC0104 XYWH 738 10 50 50 | Next Screen -> 2 | Address=SERIALA:DB0012_DBW00152 | Flicker No.=No Flicker ; Flicker Timing=Always
+405 ON/OFF Button PB0105 XYWH 388 86 90 25 | Conv 3 - Test SW | Write Address=SERIALA:DB0012_DBX00023.03 ; Address=SERIALA:DB0012_DBX00001.06 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+406 ON/OFF Button PB0106 XYWH 62 86 90 25 | Conv 2 Belt - Test SW | Write Address=SERIALA:DB0012_DBX00023.00 ; Address=SERIALA:DB0012_DBX00001.04 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+407 ON/OFF Button PB0107 XYWH 98 517 90 25 | Pusher 1 - Test SW | Write Address=SERIALA:DB0012_DBX00022.06 ; Address=SERIALA:DB0012_DBX00001.01 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+408 ON/OFF Button PB0108 XYWH 376 492 60 50 | Elevator Up  - Test SW | Write Address=SERIALA:DB0012_DBX00022.03 ; Input=SERIALA:DB0012_DBX00022.01 ; Display=SERIALA:DB0012_DBX00022.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+409 Rectangle 0109 XYWH 373 369 95 10 |  |  | 
+410 Rectangle 0110 XYWH 87 386 114 6 |  |  | 
+411 Rectangle 0111 XYWH 373 378 64 10 |  |  | 
+412 Rectangle 0112 XYWH 373 349 95 10 |  |  | 
+413 Rectangle 0113 XYWH 373 358 64 10 |  |  | 
+414 Rectangle 0114 XYWH 373 449 95 10 |  |  | 
+415 Rectangle 0115 XYWH 373 458 64 10 |  |  | 
+416 Rectangle 0116 XYWH 373 329 95 10 |  |  | 
+417 Rectangle 0117 XYWH 373 338 64 10 |  |  | 
+418 Rectangle 0118 XYWH 373 309 95 10 |  |  | 
+419 Rectangle 0119 XYWH 373 318 64 10 |  |  | 
+420 Rectangle 0120 XYWH 388 271 4 36 |  |  | 
+421 Rectangle 0121 XYWH 403 271 4 36 |  |  | 
+422 Rectangle 0122 XYWH 419 271 4 36 |  |  | 
+423 Rectangle 0123 XYWH 435 271 4 36 |  |  | 
+424 Rectangle 0124 XYWH 450 271 4 36 |  |  | 
+425 Rectangle 0125 XYWH 463 271 4 36 |  |  | 
+426 Rectangle 0126 XYWH 476 271 4 36 |  |  | 
+427 ON/OFF Button PB0127 XYWH 372 309 96 19 | Elevator Platform - Top Position | Display=SERIALA:DB0012_DBX00005.07 | Flicker No.=No Flicker ; Flicker Timing=Always
+428 ON/OFF Button PB0128 XYWH 372 329 96 19 | Elevator Platform - Position 7 | Display=SERIALA:DB0012_DBX00005.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+429 ON/OFF Button PB0129 XYWH 372 349 96 19 | Elevator Platform - Position 6 | Display=SERIALA:DB0012_DBX00005.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+430 ON/OFF Button PB0130 XYWH 372 369 96 19 | Elevator Platform - Position 5 | Display=SERIALA:DB0012_DBX00005.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+431 ON/OFF Button PB0131 XYWH 372 389 96 19 | Elevator Platform - Position 4 | Display=SERIALA:DB0012_DBX00005.03 | Flicker No.=No Flicker ; Flicker Timing=Always
+432 ON/OFF Button PB0132 XYWH 372 409 96 19 | Elevator Platform - Position 3 | Display=SERIALA:DB0012_DBX00005.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+433 ON/OFF Button PB0133 XYWH 372 429 96 19 | Elevator Platform - Position 2 | Display=SERIALA:DB0012_DBX00005.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+434 ON/OFF Button PB0134 XYWH 372 449 96 19 |  | Display=SERIALA:DB0012_DBX00005.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+435 ON/OFF Button PB0135 XYWH 474 271 8 36 | Pusher 1 - Position 8 | Display=SERIALA:DB0012_DBX00006.07 | Flicker No.=No Flicker ; Flicker Timing=Always
+436 ON/OFF Button PB0136 XYWH 461 271 8 36 | Pusher 1 - Position 7 | Display=SERIALA:DB0012_DBX00006.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+437 ON/OFF Button PB0137 XYWH 448 271 8 36 | Pusher 1 - Position 6 | Display=SERIALA:DB0012_DBX00006.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+438 ON/OFF Button PB0138 XYWH 433 271 8 36 | Pusher 1 - Position 5 | Display=SERIALA:DB0012_DBX00006.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+439 ON/OFF Button PB0139 XYWH 417 271 8 36 | Pusher 1 - Position 4 | Display=SERIALA:DB0012_DBX00006.03 | Flicker No.=No Flicker ; Flicker Timing=Always
+440 ON/OFF Button PB0140 XYWH 401 271 8 36 | Pusher 1 - Position 3 | Display=SERIALA:DB0012_DBX00006.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+441 ON/OFF Button PB0141 XYWH 386 271 8 36 | Pusher 1 - Position 2 | Display=SERIALA:DB0012_DBX00006.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+442 ON/OFF Button PB0142 XYWH 371 271 8 36 | Pusher 1 - Position 1 | Display=SERIALA:DB0012_DBX00006.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+443 ON/OFF Button PB0143 XYWH 511 231 90 25 | Elevator Service Sw | Write Address=SERIALA:DB0012_DBX00022.01 ; Address=SERIALA:DB0012_DBX00001.00 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+444 Rectangle 0144 XYWH 87 375 114 6 |  |  | 
+445 Rectangle 0145 XYWH 87 364 114 6 |  |  | 
+446 Rectangle 0146 XYWH 87 353 114 6 |  |  | 
+447 Rectangle 0147 XYWH 87 343 114 5 |  |  | 
+448 ON/OFF Button PB0148 XYWH 87 407 116 8 | Pusher 1 - Position 2  - TopView | Display=SERIALA:DB0012_DBX00006.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+449 ON/OFF Button PB0149 XYWH 87 418 116 8 | Pusher 1 - Position 1  - TopView | Display=SERIALA:DB0012_DBX00006.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+450 ON/OFF Button PB0150 XYWH 87 396 116 8 | Pusher 1 - Position 3  - TopView | Display=SERIALA:DB0012_DBX00006.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+451 ON/OFF Button PB0151 XYWH 87 385 116 8 | Pusher 1 - Position 4  - TopView | Display=SERIALA:DB0012_DBX00006.03 | Flicker No.=No Flicker ; Flicker Timing=Always
+452 ON/OFF Button PB0152 XYWH 87 374 116 8 | Pusher 1 - Position 5  - TopView | Display=SERIALA:DB0012_DBX00006.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+453 ON/OFF Button PB0153 XYWH 87 363 116 8 | Pusher 1 - Position 6  - TopView | Display=SERIALA:DB0012_DBX00006.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+454 Rectangle 0154 XYWH 269 204 497 344 |  |  | 
+455 Rectangle 0155 XYWH 639 388 86 8 |  |  | 
+456 ON/OFF Button PB0156 XYWH 276 492 60 50 | Elevator Down  - Test SW | Write Address=SERIALA:DB0012_DBX00022.02 ; Input=SERIALA:DB0012_DBX00022.01 ; Display=SERIALA:DB0012_DBX00022.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+457 Rectangle 0157 XYWH 639 401 86 8 |  |  | 
+458 Rectangle 0158 XYWH 639 414 86 8 |  |  | 
+459 Bit Lamp PL0159 XYWH 74 192 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+460 Bit Lamp PL0160 XYWH 255 172 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+461 Bit Lamp PL0161 XYWH 74 211 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+462 Bit Lamp PL0162 XYWH 290 142 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+463 ON/OFF Button PB0163 XYWH 241 86 90 25 | Conv 2 Roller - Test SW | Write Address=SERIALA:DB0012_DBX00023.02 ; Address=SERIALA:DB0012_DBX00001.05 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+464 Rectangle 0164 XYWH 639 427 86 8 |  |  | 
+465 Rectangle 0165 XYWH 639 440 86 8 |  |  | 
+466 Rectangle 0166 XYWH 639 453 86 8 |  |  | 
+467 Bit Lamp PL0167 XYWH 320 448 20 15 | S4.0 | Display Address=SERIALA:DB0012_DBX00018.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+468 Bit Lamp PL0168 XYWH 320 423 20 15 |  | Display Address=SERIALA:DB0012_DBX00018.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+469 Bit Lamp PL0169 XYWH 320 333 20 15 |  | Display Address=SERIALA:DB0012_DBX00018.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+470 Bit Lamp PL0170 XYWH 320 308 20 15 |  | Display Address=SERIALA:DB0012_DBX00018.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+471 Bit Lamp PL0171 XYWH 375 250 20 15 | S4.4 | Display Address=SERIALA:DB0012_DBX00018.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+472 Bit Lamp PL0172 XYWH 449 250 20 15 | S4.5 | Display Address=SERIALA:DB0012_DBX00018.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+473 Bit Lamp PL0173 XYWH 154 402 20 15 | S4.4 | Display Address=SERIALA:DB0012_DBX00018.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+474 Bit Lamp PL0174 XYWH 154 357 20 15 | S4.5 | Display Address=SERIALA:DB0012_DBX00018.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+475 Bit Lamp PL0175 XYWH 339 142 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+476 Bit Lamp PL0176 XYWH 217 197 45 45 | M 43.4 - Conveyor 2B - Motor | Display Address=SERIALA:DB0012_DBX00008.03 ; Display=SERIALA:DB0012_DBX00008.03 | Flicker No.=1 ; Flicker Timing=Always ; Flicker Pattern=Display ON and OFF Color Alternately
+477 Bit Lamp PL0177 XYWH 541 74 45 45 | M 44.0 - Conveyor 3 - Motor | Display Address=SERIALA:DB0012_DBX00008.05 ; Display=SERIALA:DB0012_DBX00008.05 | Flicker No.=1 ; Flicker Timing=Always ; Flicker Pattern=Display ON and OFF Color Alternately
+478 Bit Lamp PL0178 XYWH 28 124 45 45 | M 43.5 - Conveyor 2R - Motor | Display Address=SERIALA:DB0012_DBX00008.04 ; Display=SERIALA:DB0012_DBX00008.04 | Flicker No.=1 ; Flicker Timing=Always ; Flicker Pattern=Display ON and OFF Color Alternately
+479 Bit Lamp PL0179 XYWH 28 236 45 45 | M 43.0 - Conveyor 1 - Motor | Display Address=SERIALA:DB0012_DBX00008.02 ; Display=SERIALA:DB0012_DBX00008.02 | Flicker No.=1 ; Flicker Timing=Always ; Flicker Pattern=Display ON and OFF Color Alternately
+480 Bit Lamp PL0180 XYWH 28 361 45 45 | M 46.6 - Pusher 1 - Motor | Display Address=SERIALA:DB0012_DBX00008.01 ; Display=SERIALA:DB0012_DBX00008.01 | Flicker No.=1 ; Flicker Timing=Always ; Flicker Pattern=Display ON and OFF Color Alternately
+481 Rectangle 0181 XYWH 639 466 86 8 |  |  | 
+482 Rectangle 0182 XYWH 639 349 86 8 |  |  | 
+483 Word Lamp PLW0183 XYWH 344 235 22 248 | ELEVATOR STATUS LAMP | Display Address=SERIALA:DB0012_DBW00032 | Flicker No.=No Flicker ; Flicker Timing=Always
+484 Rectangle 0184 XYWH 87 408 114 6 |  |  | 
+485 Rectangle 0185 XYWH 87 419 114 6 |  |  | 
+486 ON/OFF Button PB0186 XYWH 87 352 116 8 | Pusher 1 - Position 7  - TopView | Display=SERIALA:DB0012_DBX00006.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+487 ON/OFF Button PB0187 XYWH 87 344 116 4 |  | Display=SERIALA:DB0012_DBX00006.07 ; Address=SERIALA:DB0012_DBW00092 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker No.=No Flicker ; Flicker Timing=Always
+488 ON/OFF Button PB0189 XYWH 266 14 180 42 | Service Enable Toggle 1 | Write Address=SERIALA:DB0012_DBX00001.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+489 ON/OFF Button PB0190 XYWH 659 301 50 40 | Conveyor 0  Fwd - Test SW | Write Address=SERIALA:DB0012_DBX00022.04 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+490 ON/OFF Button PB0191 XYWH 659 486 50 40 | Conveyor 0  Rev - Test SW | Write Address=SERIALA:DB0012_DBX00022.05 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+491 Rectangle 0192 XYWH 476 397 115 5 |  |  | 
+492 Rectangle 0193 XYWH 482 406 4 36 |  |  | 
+493 Rectangle 0194 XYWH 497 406 4 36 |  |  | 
+494 Rectangle 0195 XYWH 512 406 4 36 |  |  | 
+495 Rectangle 0196 XYWH 526 406 4 36 |  |  | 
+496 Rectangle 0197 XYWH 540 406 4 36 |  |  | 
+497 Rectangle 0198 XYWH 555 406 4 36 |  |  | 
+498 Rectangle 0199 XYWH 569 406 4 36 |  |  | 
+499 Rectangle 0200 XYWH 583 406 4 36 |  |  | 
+500 ON/OFF Button PB0201 XYWH 581 406 8 36 |  | Display=SERIALA:DB0012_DBX00004.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+501 ON/OFF Button PB0202 XYWH 567 406 8 36 |  | Display=SERIALA:DB0012_DBX00004.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+502 ON/OFF Button PB0203 XYWH 553 406 8 36 |  | Display=SERIALA:DB0012_DBX00004.02 | Flicker No.=No Flicker ; Flicker Timing=Always
+503 ON/OFF Button PB0204 XYWH 538 406 8 36 |  | Display=SERIALA:DB0012_DBX00004.03 | Flicker No.=No Flicker ; Flicker Timing=Always
+504 ON/OFF Button PB0205 XYWH 524 406 8 36 |  | Display=SERIALA:DB0012_DBX00004.04 | Flicker No.=No Flicker ; Flicker Timing=Always
+505 ON/OFF Button PB0206 XYWH 510 406 8 36 |  | Display=SERIALA:DB0012_DBX00004.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+506 ON/OFF Button PB0207 XYWH 495 406 8 36 |  | Display=SERIALA:DB0012_DBX00004.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+507 ON/OFF Button PB0208 XYWH 480 406 8 36 |  | Display=SERIALA:DB0012_DBX00004.07 | Flicker No.=No Flicker ; Flicker Timing=Always
+508 Word Lamp PLW0209 XYWH 78 349 135 78 | PUSHER 1  STATUS LAMP | Display Address=SERIALA:DB0012_DBW00032 | Flicker No.=No Flicker ; Flicker Timing=Always
+509 Bit Lamp PL0210 XYWH 76 25 46 26 | E-Stop Lamp - General | Display Address=SERIALA:DB0012_DBX00002.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+510 Bit Lamp PL0211 XYWH 99 463 46 26 | E-Stop Elevator - Lamp | Display Address=SERIALA:DB0012_DBX00002.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+511 Bit Lamp PL0212 XYWH 145 463 46 26 | Door Elevator - Lamp | Display Address=SERIALA:DB0012_DBX00002.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+512 Rectangle 0213 XYWH 382 131 8 50 |  |  | 
+513 Rectangle 0214 XYWH 392 131 8 50 |  |  | 
+514 Rectangle 0215 XYWH 402 131 8 50 |  |  | 
+515 Rectangle 0216 XYWH 412 131 8 50 |  |  | 
+516 Rectangle 0217 XYWH 342 131 8 50 |  |  | 
+517 Rectangle 0218 XYWH 352 131 8 50 |  |  | 
+518 Rectangle 0219 XYWH 362 131 8 50 |  |  | 
+519 Rectangle 0220 XYWH 372 131 8 50 |  |  | 
+520 Rectangle 0221 XYWH 332 131 8 50 |  |  | 
+521 Rectangle 0222 XYWH 292 131 8 50 |  |  | 
+522 Rectangle 0223 XYWH 302 131 8 50 |  |  | 
+523 Rectangle 0224 XYWH 312 131 8 50 |  |  | 
+524 Rectangle 0225 XYWH 322 131 8 50 |  |  | 
+525 Rectangle 0226 XYWH 252 131 8 50 |  |  | 
+526 Rectangle 0227 XYWH 262 131 8 50 |  |  | 
+527 Rectangle 0228 XYWH 272 131 8 50 |  |  | 
+528 Rectangle 0229 XYWH 282 131 8 50 |  |  | 
+529 Rectangle 0230 XYWH 222 131 8 50 |  |  | 
+530 Rectangle 0231 XYWH 232 131 8 50 |  |  | 
+531 Rectangle 0232 XYWH 242 131 8 50 |  |  | 
+532 Label LBL0233 XYWH 96 194 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+533 Bit Lamp PL0234 XYWH 222 115 20 15 |  | Display Address=SERIALA:DB0012_DBX00003.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+534 Label LBL0235 XYWH 253 123 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+535 Label LBL0236 XYWH 622 134 18 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+536 Label LBL0237 XYWH 642 353 19 11 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+537 ON/OFF Button PB0238 XYWH 460 14 48 42 | Service Init Switch | Write Address=SERIALA:DB0012_DBX00000.06 ; Input=SERIALA:DB0012_DBX00021.05 ; Display=SERIALA:DB0012_DBX00021.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+538 Bit Lamp PL0239 XYWH 122 25 46 26 | Compressed Air Lamp | Display Address=SERIALA:DB0012_DBX00000.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+539 Bit Lamp PL0240 XYWH 728 364 45 45 | M 62.2 - Pusher 0 - Motor | Display Address=SERIALA:DB0012_DBX00027.07 ; Display=SERIALA:DB0012_DBX00027.07 | Flicker No.=1 ; Flicker Timing=Always ; Flicker Pattern=Display ON and OFF Color Alternately
+540 Bit Lamp PL0241 XYWH 728 445 45 45 | M 62.0 - Conveyor 0 - Motor | Display Address=SERIALA:DB0012_DBX00027.06 ; Display=SERIALA:DB0012_DBX00027.06 | Flicker No.=1 ; Flicker Timing=Always ; Flicker Pattern=Display ON and OFF Color Alternately
+541 ON/OFF Button PB0242 XYWH 465 492 60 50 | Elevator - Round Trip | Write Address=SERIALA:DB0012_DBX00021.04 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=No Flicker ; Flicker Timing=Always
+542 ON/OFF Button PB0243 XYWH 453 480 81 65 | Elevator - Round Trip | Display=SERIALA:DB0012_DBX00022.01 | Flicker No.=No Flicker ; Flicker Timing=Always
+543 Multifunction MF0244 XYWH 817 20 194 72 | MultiFunction - Call Screen 0 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+544 Multifunction MF0245 XYWH 817 105 194 72 | MultiFunction - Call Screen 1 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+545 Multifunction MF0246 XYWH 817 190 194 72 | MultiFunction - Call Screen 2 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+546 Multifunction MF0247 XYWH 817 275 194 72 | MultiFunction - Call Screen 3 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+547 Multifunction MF0248 XYWH 817 360 194 72 | MultiFunction - Call Screen 4 | Write Address=SERIALA:M00000.00 ; Address=SERIALA:DB0012_DBX00131.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+548 Bit Lamp PL0249 XYWH 498 357 75 75 | Disable - Pusher 0 | Display=SERIALA:DB0001_DBX00020.00 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+549 Bit Lamp PL0250 XYWH 678 25 46 26 | Door Flipper - Lamp | Display Address=SERIALA:DB0012_DBX00002.06 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+550 Bit Lamp PL0251 XYWH 632 25 46 26 | E-Stop Flipper - Lamp | Display Address=SERIALA:DB0012_DBX00002.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+551 ON/OFF Button PB0252 XYWH 182 14 60 40 | TEST SW | Write Address=SERIALA:DB0012_DBX00001.04 ; Display Address1=SERIALA:DB0012_DBX00001.05 | Flicker No.=No Flicker ; Flicker Timing=Always
+552 Alarm/Event Display ALM0253 XYWH 0 556 800 40 | Alarm Bar | Display=SERIALA:DB0013_DBX00009.06 | Flicker No.=No Flicker ; Flicker Timing=Always
+553 Command Button PBC0254 XYWH 0 556 800 40 |  |  | Flicker No.=No Flicker ; Flicker Timing=Always
+554 ON/OFF Button PB0255 XYWH 387 64 90 20 | Conveyor 3  - Disable SW | Write Address=SERIALA:DB0001_DBX00020.05 ; Address=SERIALA:DB0012_DBX00001.06 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+555 Bit Lamp PL0256 XYWH 348 288 75 75 | Disable - Elevator | Display=SERIALA:DB0001_DBX00020.01 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+556 ON/OFF Button PB0257 XYWH 151 64 90 20 | Conveyor 2  - Disable SW | Write Address=SERIALA:DB0001_DBX00020.04 ; Address=SERIALA:DB0012_DBX00001.06 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+557 ON/OFF Button PB0258 XYWH 643 64 90 20 | Conveyor 4  - Disable SW | Write Address=SERIALA:DB0001_DBX00020.06 ; Address=SERIALA:DB0012_DBX00001.06 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+558 ON/OFF Button PB0259 XYWH 99 290 90 20 | Conveyor 1  - Disable SW | Write Address=SERIALA:DB0001_DBX00020.03 ; Address=SERIALA:DB0012_DBX00001.06 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+559 Bit Lamp PL0260 XYWH 107 350 75 75 | Disable - Pusher 1 | Display=SERIALA:DB0001_DBX00020.02 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+560 Bit Lamp PL0261 XYWH 109 117 75 75 | Disable - Conveyor 2 | Display=SERIALA:DB0001_DBX00020.04 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+561 Bit Lamp PL0262 XYWH 375 117 75 75 | Disable - Conveyor 3 | Display=SERIALA:DB0001_DBX00020.05 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+562 Bit Lamp PL0263 XYWH 107 206 75 75 | Disable - Conveyor 1 | Display=SERIALA:DB0001_DBX00020.03 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
+563 ON/OFF Button PB0264 XYWH 98 495 90 20 | Pusher1  - Disable SW | Write Address=SERIALA:DB0001_DBX00020.02 ; Address=SERIALA:DB0012_DBX00001.06 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+564 ON/OFF Button PB0265 XYWH 511 209 90 20 | Elevator  - Disable SW | Write Address=SERIALA:DB0001_DBX00020.01 ; Address=SERIALA:DB0012_DBX00001.06 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+565 ON/OFF Button PB0266 XYWH 542 493 90 20 | Pusher 0  - Disable SW | Write Address=SERIALA:DB0001_DBX00020.00 ; Address=SERIALA:DB0012_DBX00001.06 ; Input=SERIALA:DB0012_DBX00001.00 ; Display=SERIALA:DB0012_DBX00001.00 | Flicker No.=1 ; Flicker Timing=When Address ON
+566 Bit Lamp PL0267 XYWH 663 127 55 55 | Disable - Conveyor 4 | Display=SERIALA:DB0001_DBX00020.06 | Flicker No.=No Flicker ; Flicker Timing=Always ; Flicker Pattern=Normal(Flicker according to the flicker setting)
