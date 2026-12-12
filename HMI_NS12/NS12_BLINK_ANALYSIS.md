@@ -45,3 +45,12 @@ the Sensor Check screen).
 
 3. The PLC rewrites the colour words every 100 mS (HMI COMMS) but the NS12 only
    redraws when a value CHANGES: the redraws follow the machine activity, as seen.
+
+## Refresh speed (graphics timing)
+
+Link: NS12 serial port A -> Helmholz SSW7-HMI (700-751-9VK21) -> MPI 187.5 kbit/s.
+CX-Designer Host Setting today: SIMATIC S7-300, 3964(R), **38400**, NS MPI 1, PLC MPI 2.
+The SSW7-HMI RS232 side supports 4.8 ... 115.2 kbit/s (speed follows the panel).
+Test order: 1) delete Rectangle[0307]; 2) Comm. Speed 115200 (fallback 57600, then
+38400), short shielded RS232 cable; 3) optional: one compact DB12 block for the Main
+screen + a 100 mS poll counter (PLC side, HMI COMMS).
