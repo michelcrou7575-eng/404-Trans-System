@@ -21612,7 +21612,13 @@ TITLE =HMI Communications
 //M6.0), was every 100 mS in OB35. Animation ticks doubled so the graphics keep the
 //same speed: TICK2 = every 4th call (200 mS), TICK4 = every 8th call (400 mS).
 NAME : HMI_COMM
-VERSION : 0.6
+//v0.7 2026-12-12: NS12 Main screen compact block + poll counter (DB12 spares, NO
+//DB12 reload): DBW174 POLL counter +1 per call (100 mS, 0...9999); DBB176 / 177 /
+//178 = DB1.DBB20 / 21 / 22 (Disable bits, same bit numbers); DBB132 = DB45.DBB3
+//(HOLD C10...C23), DBB133 = DB45.DBB5 (HOLD C4...C9); DBW134 = DB30.DBW20 (width
+//mm); DBW148 = DB15.DBW0. NS12 objects re-pointed there -> Main screen reads DB12
+//(+ DB13 alarms) only. Write addresses (Disable switches) stay DB1.
+VERSION : 0.7
 
 
 VAR_TEMP
@@ -22779,6 +22785,36 @@ Q500: T     "HMI_DB".LOADER_LIFT_COLOR_WORD;
 
 
 
+NETWORK
+TITLE =v0.7 NS12 Main Screen Compact Block (DB12 Spares) + Poll Counter
+//Poll counter DB12.DBW174 (WORD_SPARE2): +1 every call (100 mS), 0...9999. On the
+//NS12: jumps between two updates x 100 mS = NS12 poll time.
+      L     DB12.DBW  174; // Poll Counter
+      +     1;
+      T     DB12.DBW  174;
+      L     9999;
+      >I    ;
+      JCN   PC01;
+      L     0;
+      T     DB12.DBW  174;
+PC01: NOP   0;
+//;
+      L     DB1.DBW   20; // Disable Bits DBX20.0 ... 21.7
+      T     DB12.DBW  176; // -> DB12.DBX176.0 ... 177.7 (Same Bit Numbers)
+      L     DB1.DBB   22; // Disable Bits DBX22.0 ... 22.6
+      T     DB12.DBB  178; // -> DB12.DBX178.0 ... 178.6
+      L     0;
+      T     DB12.DBB  179; // Spare
+//;
+      L     DB45.DBB  3; // LINE HOLD Signs C10 ... C23 (DBX3.0 ... 3.7)
+      T     DB12.DBB  132; // -> DB12.DBX132.0 ... 132.7
+      L     DB45.DBB  5; // LINE HOLD Signs C4 ... C9 (DBX5.0 ... 5.5)
+      T     DB12.DBB  133; // -> DB12.DBX133.0 ... 133.5
+//;
+      L     DB30.DBW  20; // C10 Packet Width mm
+      T     DB12.DBW  134;
+      L     DB15.DBW  0; // PACKET POSITION DB - First Word (Main Screen Label)
+      T     DB12.DBW  148;
 END_FUNCTION
 
 FUNCTION "HMI PACKET COUNTER  NEW" : VOID
