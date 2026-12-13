@@ -52,3 +52,14 @@ The SSW7-HMI RS232 side supports 4.8 ... 115.2 kbit/s (speed follows the panel).
 Test order: 1) delete Rectangle[0307]; 2) Comm. Speed 115200 (fallback 57600, then
 38400), short shielded RS232 cable; 3) optional: one compact DB12 block for the Main
 screen + a 100 mS poll counter (PLC side, HMI COMMS).
+
+## 2026-12-13 user corrections (Caption export)
+Deleted: the hidden Multifunction objects "Call Screen 0...4" on screens 0, 1, 3, 4
+(MF0308 / MF0311...0314 etc.). They switched the NS12 screen on a rising edge of
+DB12.DBX131.0...131.4 (HMI_DB.SCREEN_CALL_0...4), which the PLC (GENERAL FAULTS)
+writes = fault registers 2 / 3+4 / 5. Each fault edge = a screen switch = full redraw
+(black, then objects one by one) -> possibly a second blinking cause, now gone. The
+NS12 no longer jumps to a section screen on a fault. Also deleted: Loader screen lamps
+PLW0110...0113 (C2 / C3 / lift leftovers). Command buttons PBC renumbered.
+Check: every screen change must still write the screen No. to DB12.DBW152
+(HMI COMMS draws only the graphics of the displayed screen + INIT button).
