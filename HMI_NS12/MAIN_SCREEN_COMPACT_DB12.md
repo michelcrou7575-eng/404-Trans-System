@@ -3,7 +3,12 @@
 Goal: the Main screen reads only DB12 (+ DB13 alarm bar), fewer MPI requests.
 The PLC copies every 100 mS (no DB12 reload, spare addresses only).
 
-## Re-point these Main screen objects (CX-Designer, Display address only)
+## Re-point these objects (CX-Designer, Display address only)
+
+CORRECTED 2026-12-13: the Main screen (0) reads only DB12 + DB13.DBX9.6 (alarm bar) +
+DB15.DBW0 + DB30.DBW20. The 7 DISABLED lamps on DB1 below are on Service screen 1
+(Conveyors 0-4); Service screen 2 (Conveyors 4-23) has 15 more DB1 addresses. With the
+colour words (HMI COMMS v0.9) the DISABLED lamps are optional anyway.
 
 | Object | Comment | Old address | NEW address |
 |---|---|---|---|
