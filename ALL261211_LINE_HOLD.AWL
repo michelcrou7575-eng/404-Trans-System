@@ -21618,12 +21618,15 @@ NAME : HMI_COMM
 //(HOLD C10...C23), DBB133 = DB45.DBB5 (HOLD C4...C9); DBW134 = DB30.DBW20 (width
 //mm); DBW148 = DB15.DBW0. NS12 objects re-pointed there -> Main screen reads DB12
 //(+ DB13 alarms) only. Write addresses (Disable switches) stay DB1.
-//v0.8 2026-12-13: conveyor colour words also show the line state (no new NS12
-//object): 7 = HOLD (waiting, next conveyor has a problem, DB45 DBB3 / DBB5),
-//8 = DISABLED (DB1 Disable switch). Priority: fault 5 > DISABLED 8 > HOLD 7 > as
-//before. Each colour word is written once with its final value (no flash).
-//NS12 Word Lamps: Color8 (Value7) = orange, Color9 (Value8) = black.
-VERSION : 0.8
+//v0.8 2026-12-13 (never loaded): conveyor colour words also show the line state.
+//v0.9 2026-12-13: codes (user): 4 = HOLD (colour 11, already set on the lamps,
+//waiting: next conveyor has a problem, DB45 DBB3 / DBB5), 7 = ACTION (colour 59:
+//flip / turn / push), 8 = DISABLED (black, DB1 Disable switch). Conveyor words:
+//fault 5 > DISABLED 8 > ACTION 7 (C8 turning) > HOLD 4 > as before; each word is
+//written once with its final value (no flash). Pusher 0 / 1 / 2 colour words
+//DBW28 / DBW34 / DBW62 written again: 5 fault > 8 disabled > 7 pushing (FWD or
+//back) > 4 held (pusher 2: C9 held) > 0.
+VERSION : 0.9
 
 
 VAR_TEMP
@@ -22689,12 +22692,16 @@ Q443: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X07C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X07A;
       SET   ;
       A(    ;
       O     DB45.DBX    5.0; // LINE HOLD Sign
       )     ;
       JCN   X07A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X07A: SET   ;
       A     "DB UTILITY".Conveyor_4_Disable;
@@ -22722,12 +22729,16 @@ Q450: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X08C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X08A;
       SET   ;
       A(    ;
       O     DB45.DBX    5.1; // LINE HOLD Sign
       )     ;
       JCN   X08A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X08A: SET   ;
       A     "DB UTILITY".Conveyor_5_Disable;
@@ -22754,12 +22765,16 @@ Q453: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X09C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X09A;
       SET   ;
       A(    ;
       O     DB45.DBX    5.2; // LINE HOLD Sign
       )     ;
       JCN   X09A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X09A: SET   ;
       A     "DB UTILITY".Conveyor_6_Disable;
@@ -22786,12 +22801,16 @@ Q456: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X10C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X10A;
       SET   ;
       A(    ;
       O     DB45.DBX    5.3; // LINE HOLD Sign
       )     ;
       JCN   X10A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X10A: SET   ;
       A     "DB UTILITY".Conveyor_7_Disable;
@@ -22835,12 +22854,16 @@ Q464: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X11C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X11A;
       SET   ;
       A(    ;
       O     DB45.DBX    5.4; // LINE HOLD Sign
       )     ;
       JCN   X11A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X11A: SET   ;
       A     "DB UTILITY".Conveyor_8_Disable;
@@ -22860,12 +22883,16 @@ Q475: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X12C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X12A;
       SET   ;
       A(    ;
       O     DB45.DBX    5.5; // LINE HOLD Sign
       )     ;
       JCN   X12A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X12A: SET   ;
       A     "DB UTILITY".Conveyor_9_Disable;
@@ -22904,13 +22931,17 @@ Q480: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X13C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X13A;
       SET   ;
       A(    ;
       O     DB45.DBX    3.0; // LINE HOLD Sign
       O     DB45.DBX    3.1; // LINE HOLD Sign
       )     ;
       JCN   X13A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X13A: SET   ;
       A     "DB UTILITY".Conveyor_10_Disable;
@@ -22942,12 +22973,16 @@ Q483: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X14C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X14A;
       SET   ;
       A(    ;
       O     DB45.DBX    3.2; // LINE HOLD Sign
       )     ;
       JCN   X14A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X14A: SET   ;
       A     "DB UTILITY".Conveyor_11_Disable;
@@ -22967,12 +23002,16 @@ Q486: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X15C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X15A;
       SET   ;
       A(    ;
       O     DB45.DBX    3.3; // LINE HOLD Sign
       )     ;
       JCN   X15A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X15A: SET   ;
       A     "DB UTILITY".Conveyor_12_Disable;
@@ -22999,12 +23038,16 @@ Q490: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X16C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X16A;
       SET   ;
       A(    ;
       O     DB45.DBX    3.6; // LINE HOLD Sign
       )     ;
       JCN   X16A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X16A: SET   ;
       A     "DB UTILITY".Conveyor_13_Disable;
@@ -23024,12 +23067,16 @@ Q534: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X17C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X17A;
       SET   ;
       A(    ;
       O     DB45.DBX    3.4; // LINE HOLD Sign
       )     ;
       JCN   X17A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X17A: SET   ;
       A     "DB UTILITY".Conveyor_21_Disable;
@@ -23049,12 +23096,16 @@ Q536: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X18C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X18A;
       SET   ;
       A(    ;
       O     DB45.DBX    3.5; // LINE HOLD Sign
       )     ;
       JCN   X18A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X18A: SET   ;
       A     "DB UTILITY".Conveyor_22_Disable;
@@ -23081,12 +23132,16 @@ Q540: T     #CW; // v0.8: Colour as Before
       L     5;
       ==I   ; // Fault Colour 5 Keeps Priority
       JC    X19C;
+      L     #CW;
+      L     7;
+      ==I   ; // ACTION 7 (C8 Turning) Keeps Priority Over HOLD
+      JC    X19A;
       SET   ;
       A(    ;
       O     DB45.DBX    3.7; // LINE HOLD Sign
       )     ;
       JCN   X19A;
-      L     7; // 7 = HOLD (Orange)
+      L     4; // 4 = HOLD (Colour 11)
       T     #CW;
 X19A: SET   ;
       A     "DB UTILITY".Conveyor_23_Disable;
@@ -23153,6 +23208,77 @@ PC01: NOP   0;
       T     DB12.DBW  134;
       L     DB15.DBW  0; // PACKET POSITION DB - First Word (Main Screen Label)
       T     DB12.DBW  148;
+NETWORK
+TITLE =v0.9 Pusher 0 / 1 / 2 Colour Words (DBW28 / 34 / 62)
+//0 home / stopped, 4 HOLD, 7 ACTION pushing, 8 DISABLED, 5 fault (priority 5 > 8 > 7 > 4).
+      L     0;
+      T     #CW;
+      SET   ;
+      A(    ;
+      O     "K 62.2"; // Pusher 0 FWD
+      O     "K 62.3"; // Pusher 0 REV
+      )     ;
+      JCN   P0A;
+      L     7; // 7 = ACTION (Pushing)
+      T     #CW;
+P0A:  SET   ;
+      A     "DB UTILITY".Pusher_0_Disable;
+      JCN   P0B;
+      L     8; // 8 = DISABLED
+      T     #CW;
+P0B:  SET   ;
+      A     "M 30.2"; // Pusher 0 Fault
+      JCN   P0C;
+      L     5; // 5 = Fault
+      T     #CW;
+P0C:  L     #CW;
+      T     "HMI_DB".PUSHER_0_COLOR_WORD;
+//;
+      L     0;
+      T     #CW;
+      SET   ;
+      A(    ;
+      O     "K 42.6"; // Pusher 1 FWD
+      O     "K 42.7"; // Pusher 1 REV
+      )     ;
+      JCN   P1A;
+      L     7; // 7 = ACTION (Pushing)
+      T     #CW;
+P1A:  SET   ;
+      A     "DB UTILITY".Pusher_1_Disable;
+      JCN   P1C;
+      L     8; // 8 = DISABLED
+      T     #CW;
+P1C:  L     #CW;
+      T     "HMI_DB".PUSHER_1_COLOR_WORD;
+//;
+      L     0;
+      T     #CW;
+      SET   ;
+      A     DB45.DBX    5.5; // C9 Held (Next: C10 Not OK)
+      JCN   P2H;
+      L     4; // 4 = HOLD
+      T     #CW;
+P2H:  SET   ;
+      A(    ;
+      O     "K 47.6"; // Pusher 2 FWD
+      O     "K 47.7"; // Pusher 2 Back
+      )     ;
+      JCN   P2A;
+      L     7; // 7 = ACTION (Pushing)
+      T     #CW;
+P2A:  SET   ;
+      A     "DB UTILITY".Pusher_2_Disable;
+      JCN   P2B;
+      L     8; // 8 = DISABLED
+      T     #CW;
+P2B:  SET   ;
+      A     "M 4.0"; // VFD U47.6 Pusher 2 Fault
+      JCN   P2C;
+      L     5; // 5 = Fault
+      T     #CW;
+P2C:  L     #CW;
+      T     "HMI_DB".PUSHER_2_COLOR_WORD;
 END_FUNCTION
 
 FUNCTION "HMI PACKET COUNTER  NEW" : VOID

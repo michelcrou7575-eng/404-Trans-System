@@ -37,16 +37,23 @@ sent only when pressed).
 Put a Numeral Display on `DB0012_DBW00174` (UINT, 4 digits). Watch the jumps: a jump
 of 3 = the NS12 reads this screen every ~300 mS. Compare before / after 115200.
 
-## Conveyor colours HOLD / DISABLED (HMI COMMS FC1200 v0.8)
+## Colour codes (HMI COMMS FC1200 v0.9)
 
-Every conveyor colour word now also carries the line state:
-**7 = HOLD (orange)**, **8 = DISABLED (black)**. Priority: fault 5 > DISABLED > HOLD > as before.
-In CX-Designer, on every Word Lamp below: **Color8 (Value7) = orange, Color9 (Value8) = black.**
-The separate interdiction / HOLD signs are then optional.
+| Value | Meaning | Colour on the NS12 Word Lamps |
+|---|---|---|
+| 0 / 3 / 5 / 6 | as before (stopped / running / fault / other) | as before |
+| **4** | **HOLD** (waiting, next conveyor has a problem) | **11** (already set on the lamps) |
+| **7** | **ACTION**: flipping, turning, pushing | **59** (orange, already set) |
+| **8** | **DISABLED** (Disable switch ON) | **black**: set **Color9 (Value8)** on every conveyor / pusher lamp |
 
-| Colour word | Address | Conveyor | DISABLED from | HOLD from |
+Conveyor priority: fault 5 > DISABLED 8 > ACTION 7 (C8 turning) > HOLD 4 > as before.
+C10: 4 also = "waiting for new order after clearing" (blinking), same meaning: held.
+
+| Colour word | Address | Item | DISABLED from | HOLD from |
 |---|---|---|---|---|
+| PUSHER_0_COLOR_WORD | DB0012_DBW00028 | Pusher 0 (7 pushing, 5 fault M30.2) | DB1.DBX20.0 | - |
 | ELEVATOR_COLOR_WORD | DB0012_DBW00032 | Elevator | DB1.DBX20.1 | - |
+| PUSHER_1_COLOR_WORD | DB0012_DBW00034 | Pusher 1 (7 pushing) | DB1.DBX20.2 | - |
 | CONV_1_COLOR_WORD | DB0012_DBW00036 | C1 | DB1.DBX20.3 | - |
 | CONV_2_BELT_COLOR_WORD | DB0012_DBW00038 | C2 belt | DB1.DBX20.4 | - |
 | LIFT_ROLLER_2_COLOR_WORD | DB0012_DBW00040 | C2 lift | DB1.DBX20.4 | - |
@@ -56,8 +63,9 @@ The separate interdiction / HOLD signs are then optional.
 | CONV_5_COLOR_WORD | DB0012_DBW00048 | C5 | DB1.DBX20.7 | DB45.DBX5.1 |
 | CONV_6_COLOR_WORD | DB0012_DBW00050 | C6 | DB1.DBX21.0 | DB45.DBX5.2 |
 | CONV_7_COLOR_WORD | DB0012_DBW00052 | C7 flipper belt | DB1.DBX21.1 | DB45.DBX5.3 |
-| CONV_8_COLOR_WORD | DB0012_DBW00056 | C8 turntable belt | DB1.DBX21.2 | DB45.DBX5.4 |
+| CONV_8_COLOR_WORD | DB0012_DBW00056 | C8 turntable belt (7 = turning) | DB1.DBX21.2 | DB45.DBX5.4 |
 | CONV_9_COLOR_WORD | DB0012_DBW00060 | C9 | DB1.DBX21.3 | DB45.DBX5.5 |
+| PUSHER_2_COLOR_WORD | DB0012_DBW00062 | Pusher 2 (7 pushing, 5 fault M4.0) | DB1.DBX21.4 | DB45.DBX5.5 |
 | CONV_10_COLOR_WORD | DB0012_DBW00064 | C10 | DB1.DBX21.5 | DB45.DBX3.0 or 3.1 |
 | CONV_11_COLOR_WORD | DB0012_DBW00066 | C11 | DB1.DBX21.7 | DB45.DBX3.2 |
 | CONV_12_COLOR_WORD | DB0012_DBW00068 | C12 | DB1.DBX22.0 | DB45.DBX3.3 |
@@ -67,5 +75,6 @@ The separate interdiction / HOLD signs are then optional.
 | CONV_23_COLOR_WORD | DB0012_DBW00076 | C23 | DB1.DBX22.4 | DB45.DBX3.7 |
 | LOADER_LIFT_COLOR_WORD | DB0012_DBW00078 | Loader lift | DB1.DBX22.5 | - |
 
-C0 (DBW30) unchanged (no C0 Disable). Pushers / flipper turn / turntable turn have no
-colour word on the NS12: keep their own sign if wanted.
+C0 (DBW30) unchanged (no C0 Disable). Flipper lamps DBW112 / 114 / 120 unchanged.
+Pusher words: no NS12 object yet: add a Word Lamp on DBW28 / 34 / 62
+(Value7 = 59, Value8 = black, Value4 = 11).
