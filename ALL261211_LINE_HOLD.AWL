@@ -21618,7 +21618,12 @@ NAME : HMI_COMM
 //(HOLD C10...C23), DBB133 = DB45.DBB5 (HOLD C4...C9); DBW134 = DB30.DBW20 (width
 //mm); DBW148 = DB15.DBW0. NS12 objects re-pointed there -> Main screen reads DB12
 //(+ DB13 alarms) only. Write addresses (Disable switches) stay DB1.
-VERSION : 0.7
+//v0.8 2026-12-13: conveyor colour words also show the line state (no new NS12
+//object): 7 = HOLD (waiting, next conveyor has a problem, DB45 DBB3 / DBB5),
+//8 = DISABLED (DB1 Disable switch). Priority: fault 5 > DISABLED 8 > HOLD 7 > as
+//before. Each colour word is written once with its final value (no flash).
+//NS12 Word Lamps: Color8 (Value7) = orange, Color9 (Value8) = black.
+VERSION : 0.8
 
 
 VAR_TEMP
@@ -21644,6 +21649,7 @@ VAR_TEMP
   SCR_02 : BOOL ;	//v0.3: Screen 0 or 2 (or Unknown)
   SCR_3 : BOOL ;	//v0.3: Screen 3 (or Unknown)
   SCR_ALL : BOOL ;	//v0.3: Unknown Screen Number (< 0 or > 3) = Everything
+  CW : INT ;	//v0.8: Colour Word Being Written (HOLD 7 / DISABLED 8 Override)
 END_VAR
 BEGIN
 NETWORK
@@ -22554,13 +22560,37 @@ E00:  T     #ELEVATOR_COLOR;
       L     3;
       JC    Q420;
       L     6;
-Q420: T     "HMI_DB".ELEVATOR_COLOR_WORD;
+Q420: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X01C;
+      SET   ;
+      A     "DB UTILITY".Elevator_Disable;
+      JCN   X01C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X01C: L     #CW;
+      T     "HMI_DB".ELEVATOR_COLOR_WORD;
 
       L     0;
       A     "A 43.0";
       JCN   Q430;
       L     3;
-Q430: T     "HMI_DB".CONV_1_COLOR_WORD;
+Q430: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X02C;
+      SET   ;
+      A     "DB UTILITY".Conveyor_1_Disable;
+      JCN   X02C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X02C: L     #CW;
+      T     "HMI_DB".CONV_1_COLOR_WORD;
 
       L     5;
       A     "M 22.7";
@@ -22573,25 +22603,73 @@ C02:  T     #CONVEYOR_2_COLOR;
       A     "K 43.4";
       JCN   Q434;
       L     3;
-Q434: T     "HMI_DB".CONV_2_BELT_COLOR_WORD;
+Q434: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X03C;
+      SET   ;
+      A     "DB UTILITY".Conveyor_2_Disable;
+      JCN   X03C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X03C: L     #CW;
+      T     "HMI_DB".CONV_2_BELT_COLOR_WORD;
 
       L     0;
       A     "Y 43.6";
       JCN   Q436;
       L     3;
-Q436: T     "HMI_DB".LIFT_ROLLER_2_COLOR_WORD;
+Q436: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X04C;
+      SET   ;
+      A     "DB UTILITY".Conveyor_2_Disable;
+      JCN   X04C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X04C: L     #CW;
+      T     "HMI_DB".LIFT_ROLLER_2_COLOR_WORD;
 
       L     0;
       A     "K 43.5";
       JCN   Q435;
       L     3;
-Q435: T     "HMI_DB".CONV_2_ROLLER_COLOR_WORD;
+Q435: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X05C;
+      SET   ;
+      A     "DB UTILITY".Conveyor_2_Disable;
+      JCN   X05C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X05C: L     #CW;
+      T     "HMI_DB".CONV_2_ROLLER_COLOR_WORD;
 
       L     0;
       A     "A 44.0";
       JCN   Q440;
       L     3;
-Q440: T     "HMI_DB".CONV_3_COLOR_WORD;
+Q440: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X06C;
+      SET   ;
+      A     "DB UTILITY".Conveyor_3_Disable;
+      JCN   X06C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X06C: L     #CW;
+      T     "HMI_DB".CONV_3_COLOR_WORD;
 
       L     5;
       A     "M 30.7";
@@ -22605,7 +22683,26 @@ C04:  T     #CONVEYOR_4_COLOR;
       AN    "M 31.5";
       JCN   Q443;
       L     6;
-Q443: T     "HMI_DB".CONV_4_COLOR_WORD;
+Q443: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X07C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    5.0; // LINE HOLD Sign
+      )     ;
+      JCN   X07A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X07A: SET   ;
+      A     "DB UTILITY".Conveyor_4_Disable;
+      JCN   X07C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X07C: L     #CW;
+      T     "HMI_DB".CONV_4_COLOR_WORD;
 
       A     "A 44.3";
       A     "M 31.5";
@@ -22619,7 +22716,26 @@ M315: NOP   0;
       A     "A 45.0";
       JCN   Q450;
       L     3;
-Q450: T     "HMI_DB".CONV_5_COLOR_WORD;
+Q450: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X08C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    5.1; // LINE HOLD Sign
+      )     ;
+      JCN   X08A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X08A: SET   ;
+      A     "DB UTILITY".Conveyor_5_Disable;
+      JCN   X08C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X08C: L     #CW;
+      T     "HMI_DB".CONV_5_COLOR_WORD;
 
       L     5;
       A     "M 38.7";
@@ -22632,7 +22748,26 @@ C06:  T     #CONVEYOR_6_COLOR;
       A     "A 45.3";
       JCN   Q453;
       L     3;
-Q453: T     "HMI_DB".CONV_6_COLOR_WORD;
+Q453: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X09C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    5.2; // LINE HOLD Sign
+      )     ;
+      JCN   X09A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X09A: SET   ;
+      A     "DB UTILITY".Conveyor_6_Disable;
+      JCN   X09C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X09C: L     #CW;
+      T     "HMI_DB".CONV_6_COLOR_WORD;
 
       L     5;
       A     "M 42.7";
@@ -22645,7 +22780,26 @@ C07:  T     #CONVEYOR_7_COLOR;
       A     "A 45.6";
       JCN   Q456;
       L     3;
-Q456: T     "HMI_DB".CONV_7_COLOR_WORD;
+Q456: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X10C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    5.3; // LINE HOLD Sign
+      )     ;
+      JCN   X10A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X10A: SET   ;
+      A     "DB UTILITY".Conveyor_7_Disable;
+      JCN   X10C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X10C: L     #CW;
+      T     "HMI_DB".CONV_7_COLOR_WORD;
 
       L     0;
       A(    ;
@@ -22675,13 +22829,51 @@ A470: T     "HMI_DB".TURN_COLOR;
       )     ;
       JCN   Q464;
       L     3;
-Q464: T     "HMI_DB".CONV_8_COLOR_WORD;
+Q464: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X11C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    5.4; // LINE HOLD Sign
+      )     ;
+      JCN   X11A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X11A: SET   ;
+      A     "DB UTILITY".Conveyor_8_Disable;
+      JCN   X11C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X11C: L     #CW;
+      T     "HMI_DB".CONV_8_COLOR_WORD;
 
       L     0;
       A     "K 47.5";
       JCN   Q475;
       L     3;
-Q475: T     "HMI_DB".CONV_9_COLOR_WORD;
+Q475: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X12C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    5.5; // LINE HOLD Sign
+      )     ;
+      JCN   X12A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X12A: SET   ;
+      A     "DB UTILITY".Conveyor_9_Disable;
+      JCN   X12C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X12C: L     #CW;
+      T     "HMI_DB".CONV_9_COLOR_WORD;
 
       L     5;
       A     "M 98.1";
@@ -22706,7 +22898,27 @@ C10:  T     #CONVEYOR_10_COLOR;
       )     ;
       JCN   Q480;
       L     6;
-Q480: T     "HMI_DB".CONV_10_COLOR_WORD;
+Q480: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X13C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    3.0; // LINE HOLD Sign
+      O     DB45.DBX    3.1; // LINE HOLD Sign
+      )     ;
+      JCN   X13A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X13A: SET   ;
+      A     "DB UTILITY".Conveyor_10_Disable;
+      JCN   X13C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X13C: L     #CW;
+      T     "HMI_DB".CONV_10_COLOR_WORD;
 
       A     "A 48.0";
       A(    ;
@@ -22724,13 +22936,51 @@ M555: NOP   0;
       A     "A 48.3";
       JCN   Q483;
       L     3;
-Q483: T     "HMI_DB".CONV_11_COLOR_WORD;
+Q483: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X14C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    3.2; // LINE HOLD Sign
+      )     ;
+      JCN   X14A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X14A: SET   ;
+      A     "DB UTILITY".Conveyor_11_Disable;
+      JCN   X14C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X14C: L     #CW;
+      T     "HMI_DB".CONV_11_COLOR_WORD;
 
       L     0;
       A     "A 48.6";
       JCN   Q486;
       L     3;
-Q486: T     "HMI_DB".CONV_12_COLOR_WORD;
+Q486: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X15C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    3.3; // LINE HOLD Sign
+      )     ;
+      JCN   X15A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X15A: SET   ;
+      A     "DB UTILITY".Conveyor_12_Disable;
+      JCN   X15C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X15C: L     #CW;
+      T     "HMI_DB".CONV_12_COLOR_WORD;
 
       L     5;
       A     "M 66.7";
@@ -22743,19 +22993,76 @@ C13:  T     #CONVEYOR_13_COLOR;
       A     "A 49.0";
       JCN   Q490;
       L     3;
-Q490: T     "HMI_DB".CONV_13_COLOR_WORD;
+Q490: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X16C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    3.6; // LINE HOLD Sign
+      )     ;
+      JCN   X16A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X16A: SET   ;
+      A     "DB UTILITY".Conveyor_13_Disable;
+      JCN   X16C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X16C: L     #CW;
+      T     "HMI_DB".CONV_13_COLOR_WORD;
 
       L     0;
       A     "A 53.4";
       JCN   Q534;
       L     3;
-Q534: T     "HMI_DB".CONV_21_COLOR_WORD;
+Q534: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X17C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    3.4; // LINE HOLD Sign
+      )     ;
+      JCN   X17A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X17A: SET   ;
+      A     "DB UTILITY".Conveyor_21_Disable;
+      JCN   X17C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X17C: L     #CW;
+      T     "HMI_DB".CONV_21_COLOR_WORD;
 
       L     0;
       A     "A 53.6";
       JCN   Q536;
       L     3;
-Q536: T     "HMI_DB".CONV_22_COLOR_WORD;
+Q536: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X18C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    3.5; // LINE HOLD Sign
+      )     ;
+      JCN   X18A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X18A: SET   ;
+      A     "DB UTILITY".Conveyor_22_Disable;
+      JCN   X18C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X18C: L     #CW;
+      T     "HMI_DB".CONV_22_COLOR_WORD;
 
       L     5;
       A     "M 86.7";
@@ -22768,7 +23075,26 @@ C23:  T     #CONVEYOR_23_COLOR;
       A     "A 54.0";
       JCN   Q540;
       L     3;
-Q540: T     "HMI_DB".CONV_23_COLOR_WORD;
+Q540: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X19C;
+      SET   ;
+      A(    ;
+      O     DB45.DBX    3.7; // LINE HOLD Sign
+      )     ;
+      JCN   X19A;
+      L     7; // 7 = HOLD (Orange)
+      T     #CW;
+X19A: SET   ;
+      A     "DB UTILITY".Conveyor_23_Disable;
+      JCN   X19C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X19C: L     #CW;
+      T     "HMI_DB".CONV_23_COLOR_WORD;
 
       A     "M 0.7";
       =     "HMI_DB".COMPRESSED_AIR;
@@ -22781,7 +23107,19 @@ Q540: T     "HMI_DB".CONV_23_COLOR_WORD;
       L     3;
       JC    Q500;
       L     6;
-Q500: T     "HMI_DB".LOADER_LIFT_COLOR_WORD;
+Q500: T     #CW; // v0.8: Colour as Before
+      SET   ; // New Logic String (RLO Not Combined)
+      L     #CW;
+      L     5;
+      ==I   ; // Fault Colour 5 Keeps Priority
+      JC    X20C;
+      SET   ;
+      A     "DB UTILITY".Loader_Lift_disable;
+      JCN   X20C;
+      L     8; // 8 = DISABLED (Black)
+      T     #CW;
+X20C: L     #CW;
+      T     "HMI_DB".LOADER_LIFT_COLOR_WORD;
 
 
 
