@@ -21626,7 +21626,12 @@ NAME : HMI_COMM
 //written once with its final value (no flash). Pusher 0 / 1 / 2 colour words
 //DBW28 / DBW34 / DBW62 written again: 5 fault > 8 disabled > 7 pushing (FWD or
 //back) > 4 held (pusher 2: C9 held) > 0.
-VERSION : 0.9
+//v1.0 2026-12-13: FIX animation speed: OB1 v1.7 calls HMI COMMS every 100 mS again,
+//but the v0.6 dividers (for 50 mS calls) stayed: all graphics ran at HALF speed.
+//TICK2 = every 2nd call (200 mS), TICK4 = every 4th call (400 mS) again. Elevator
+//graphic synchronised with the real elevator: at top (P4.3 off) -> top picture,
+//at bottom (P4.0 off) -> bottom picture (never behind the real one at the end).
+VERSION : 1.0
 
 
 VAR_TEMP
@@ -21665,14 +21670,14 @@ TITLE =HMI - Call Tick (v0.2): Animation Steps Independent of the OB35
       T     "HMI_UPDATE".HMI_CALL_COUNT;
 //;
       L     "HMI_UPDATE".HMI_CALL_COUNT;
-      L     DW#16#3; // v0.6: Every 4th Call = 200 mS (50 mS Calls)
+      L     DW#16#1; // v1.0: Every 2nd Call = 200 mS (100 mS Calls, OB1 v1.7)
       AD    ;
       L     L#0;
       ==D   ;
       =     #TICK2;
 //;
       L     "HMI_UPDATE".HMI_CALL_COUNT;
-      L     DW#16#7; // v0.6: Every 8th Call = 400 mS (50 mS Calls)
+      L     DW#16#3; // v1.0: Every 4th Call = 400 mS (100 mS Calls, OB1 v1.7)
       AD    ;
       L     L#0;
       ==D   ;
@@ -22233,6 +22238,16 @@ R420: NOP   0;
       T     "MB 136";
 
 F420: NOP   0;
+//; v1.0: Graphic Synchronised With the Real Elevator (End Position Proxes)
+      AN    "P 4.3"; // Elevator at TOP (Prox = NOT Top)
+      JCN   E43T;
+      L     128; // Graphic at Top
+      T     "MB 136";
+E43T: AN    "P 4.0"; // Elevator at BOTTOM (Prox = NOT Bottom)
+      JCN   E40B;
+      L     1; // Graphic at Bottom
+      T     "MB 136";
+E40B: NOP   0;
 
       A     #TICK4; // v0.2: Own Tick (Was Clock Edge)
       FP    "HMI_DB".FP134;
