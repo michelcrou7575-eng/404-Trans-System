@@ -19800,7 +19800,13 @@ TITLE =NEW FC974 (was FC1074) - Feeder Lift Pos. 16
 //UP / TOP moves (DOWN already checked it). Automatic unchanged.
 //v0.7 2026-12-09: 16N7 waits 300 mS (T 92) after 16N6 - lift down motion later
 NAME : FEEDER
-VERSION : 0.7
+//v0.9 2026-12-14: = v0.7 (in the PLC, lean v0.3 + down motion 300 mS) + the v0.5
+//interrupt hold: the FAST and SLOW networks run with interrupts HELD (SFC41
+//DIS_AIRT / SFC42 EN_AIRT), so the OB40 v0.7 loader stop (P11.4 / P13.2, card
+//I17.4 / I17.5) cannot be overwritten in the middle by an old A50.2 / A50.3
+//result. Held interrupts run right after EN_AIRT. Logic unchanged. Replaces the
+//v0.8 file (contained the withdrawn v0.6 change). Switch ON: DB40.DBX0.7 = 1.
+VERSION : 0.9
 
 
 VAR_TEMP
@@ -19813,6 +19819,7 @@ VAR_TEMP
   LOADER_LIFT_UP_PB : BOOL ;
   LOADER_LIFT_DN_PB : BOOL ;
   LOADER_LIFT_JOG_UP : BOOL ;
+  AIRT_RET : INT ;	//v0.9: SFC41 / SFC42 Return
 END_VAR
 BEGIN
 NETWORK
@@ -20158,6 +20165,9 @@ TITLE =Loader Lift - Down Motion
 NETWORK
 TITLE =Loader Lift - Fast
 
+      CALL "DIS_AIRT" (// v0.9: Hold Interrupts (OB40 Loader Stop) Until EN_AIRT
+           RET_VAL                  := #AIRT_RET);
+
       A(    ;
       A     "M 75.2";
       AN    "M 75.3";
@@ -20196,6 +20206,9 @@ TITLE =Loader Lift - Slow
       )     ;
       A     "M 74.0";
       =     "A 50.3";
+//;
+      CALL "EN_AIRT" (// v0.9: Interrupts Released
+           RET_VAL                  := #AIRT_RET);
 NETWORK
 TITLE =Q PB-L - Status Lamp
 
