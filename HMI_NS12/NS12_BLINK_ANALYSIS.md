@@ -63,3 +63,14 @@ NS12 no longer jumps to a section screen on a fault. Also deleted: Loader screen
 PLW0110...0113 (C2 / C3 / lift leftovers). Command buttons PBC renumbered.
 Check: every screen change must still write the screen No. to DB12.DBW152
 (HMI COMMS draws only the graphics of the displayed screen + INIT button).
+
+## 2026-12-14 Comm speed / blink triggers
+- SSW7-HMI: 57600 would not connect (back to 38400); **115200 now running** (user, 2026-12-14).
+- Blink triggers seen: Main screen when Pusher 1 reaches out (DB12.DBX18.5 ON: pusher reverses,
+  ELEVATOR_PACKET_ON resets, C1 starts - many objects stacked at X 27...105 / Y 150...320) and
+  Main / Service 2 when the turntable gets home (DB12.DBX17.0 shows / hides the turntable
+  objects: Main PLW0005 PL0241 PL0245 PL0246 <-> PLW0243 PL0244 PL0277 (PL0277 = duplicate of
+  PL0244); Service 2 PLW0207 PL0206 PL0209 PL0210 <-> PLW0208 PL0194).
+- Staggering the DB12 writes by PLC scans does not help (one scan ~20 mS << one NS12 poll);
+  fix the overlaps instead: delete Rectangle[0307], PLW0309, PB0051, PL0277, keep numerals
+  beside the lamps. Poll period = jump of DB12.DBW174 per refresh x 100 mS.
