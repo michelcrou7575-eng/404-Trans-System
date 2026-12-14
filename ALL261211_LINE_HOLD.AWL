@@ -23328,7 +23328,10 @@ TITLE =HMI Conveyors Display Packet Counter  FC1208
 //v1.6 2026-12-07: MW 202 "WD PACKET LENGTH - mm" = HOUSE_KEEPING DB.C4_Packet_Length_mm
 //(FC932, PIW 330 between the B6.7 edges + offset, interrupt-exact when DB40 enabled)
 //instead of the gated ch2 count x wheel x 0.1050866. One length on the whole NS12.
-VERSION : 1.6
+//v1.7 2026-12-14: + packet presence 0 / 1 for the NS12 Main screen (spare DB12 words):
+//DBW150 Pusher 1 = "HMI_DB".ELEVATOR_PACKET_ON, DBW158 Conveyor 1 = M19.2 AND NOT M19.5,
+//DBW172 Conveyor 2 = M23.2 AND NOT M24.0. Display only.
+VERSION : 1.7
 
 
 VAR_TEMP
@@ -23554,6 +23557,26 @@ M514: T     "HMI_DB".ROLLER_PACK_PRESENCE;
       L     1;
 
 M515: T     "HMI_DB".PUSHER_PACK_PRESENCE;
+//; v1.7: Packet Presence - Pusher 1 (Elevator Platform) / Conveyor 1 / Conveyor 2
+      L     0;
+      A     "HMI_DB".ELEVATOR_PACKET_ON; // Packet on the Elevator Platform
+      JCN   P1PR;
+      L     1;
+P1PR: T     DB12.DBW  150; // NS12: Pusher 1 Presence (WORD58)
+//;
+      L     0;
+      A     "M 19.2"; // C1 Packet Runs IN
+      AN    "M 19.5"; // C1 Packet Not Out Yet
+      JCN   C1PR;
+      L     1;
+C1PR: T     DB12.DBW  158; // NS12: Conveyor 1 Presence (WORD62)
+//;
+      L     0;
+      A     "M 23.2"; // C2 Packet Runs IN
+      AN    "M 24.0"; // C2 Packet Not Exited (Rollers) Yet
+      JCN   C2PR;
+      L     1;
+C2PR: T     DB12.DBW  172; // NS12: Conveyor 2 Presence (DELAY_DISPLAY_9)
 NETWORK
 TITLE =Packet Counter - Pivot Conveyor 10
 
