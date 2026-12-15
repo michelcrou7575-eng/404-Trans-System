@@ -21650,7 +21650,10 @@ NAME : HMI_COMM
 //Pusher 1: 3 positions (DBB6 bits .0 / .3 / .7, P4.4 / P4.5). Pusher 2: 3
 //positions (DBB7 bits .0 / .3 / .7, P10.0 / P10.1). NS12: keep only those
 //buttons. Elevator unchanged (8 steps + end sync).
-VERSION : 1.1
+//v1.2 2026-12-15: NS12 graphics set to "Visible = TRUE" (user): the 4 graphic
+//bytes now carry the POSITION BIT ON (all others OFF), was the inverse (255 - x):
+//DB12.DBB4 Pusher 0, DBB5 Elevator (= MB136), DBB6 Pusher 1, DBB7 Pusher 2.
+VERSION : 1.2
 
 
 VAR_TEMP
@@ -22168,7 +22171,7 @@ L108: NOP   0;
 NETWORK
 TITLE =HMI - Pusher 0 - Graphic (v1.1: 4 Positions From the Proxes)
 //v1.1: no step timer any more. MB135 = 0 Home (P35.5) / 1 Before Mid / 2 After
-//Mid / 3 Out (P35.6), mid prox P35.7 (proxes active low). DB12.DBB4: the bit OFF
+//Mid / 3 Out (P35.6), mid prox P35.7 (proxes active low). DB12.DBB4: the bit ON
 //= position shown: .0 Home, .2 Before Mid, .5 After Mid, .7 Out (NS12 buttons
 //Position 1, 3, 6, 8 - the 4 others can be deleted).
       AN    "P 35.5"; // Pusher 0 Home
@@ -22211,21 +22214,21 @@ Q0X:  L     "MB 135";
       L     3; 
       ==I   ; 
       JCN   Q0F; 
-      L     B#16#7F; // Out: Bit 7 OFF
+      L     B#16#80; // Out: Bit 7 ON
       JU    Q0W; 
 Q0F:  L     "MB 135"; 
       L     2; 
       ==I   ; 
       JCN   Q0G; 
-      L     B#16#DF; // After Mid: Bit 5 OFF
+      L     B#16#20; // After Mid: Bit 5 ON
       JU    Q0W; 
 Q0G:  L     "MB 135"; 
       L     1; 
       ==I   ; 
       JCN   Q0H; 
-      L     B#16#FB; // Before Mid: Bit 2 OFF
+      L     B#16#04; // Before Mid: Bit 2 ON
       JU    Q0W; 
-Q0H:  L     B#16#FE; // Home (or Unknown at Start): Bit 0 OFF
+Q0H:  L     B#16#01; // Home (or Unknown at Start): Bit 0 ON
 Q0W:  T     DB12.DBB    4; 
 NETWORK
 TITLE =HMI - Elevator - Graphic
@@ -22281,9 +22284,7 @@ E40B: NOP   0;
       A     #TICK4; // v0.2: Own Tick (Was Clock Edge)
       FP    "HMI_DB".FP134;
       JNB   P134;
-      L     L#255;
-      L     "MB 136";
-      -I    ;
+      L     "MB 136"; // v1.2: Position Bit ON (NS12 Visible = TRUE)
       T     DB12.DBB    5;
 
 P134: NOP   0;
@@ -22291,16 +22292,16 @@ P134: NOP   0;
 ELEV: NOP   0;
 NETWORK
 TITLE =HMI - Pusher 1 - Graphic (v1.1: 3 Positions From the Proxes)
-//v1.1: no step timer any more (MB137 free). DB12.DBB6: the bit OFF = position
+//v1.1: no step timer any more (MB137 free). DB12.DBB6: the bit ON = position
 //shown: .0 Home (P 4.4), .3 Moving (between the proxes), .7 Out (P 4.5).
 //Proxes active low. NS12 buttons Position 1, 4, 8 - the 5 others can be deleted.
-      L     B#16#F7; // Moving: Bit 3 OFF
+      L     B#16#08; // Moving: Bit 3 ON
       AN    "P 4.4"; // Home
       JCN   Q1A; 
-      L     B#16#FE; // Home: Bit 0 OFF
+      L     B#16#01; // Home: Bit 0 ON
 Q1A:  AN    "P 4.5"; // Extended
       JCN   Q1B; 
-      L     B#16#7F; // Out: Bit 7 OFF
+      L     B#16#80; // Out: Bit 7 ON
 Q1B:  T     DB12.DBB    6; 
 NETWORK
 TITLE =HMI - Flipper Graphic
@@ -22365,16 +22366,16 @@ TITLE =HMI - TurnTable Graphic
 L110: NOP   0;
 NETWORK
 TITLE =HMI - Pusher 2 - Graphic (v1.1: 3 Positions From the Proxes)
-//v1.1: no step timer any more (MB138 free). DB12.DBB7: the bit OFF = position
+//v1.1: no step timer any more (MB138 free). DB12.DBB7: the bit ON = position
 //shown: .0 Home (P 10.0), .3 Moving (between the proxes), .7 Out (P 10.1).
 //Proxes active low. NS12 buttons Position 1, 4, 8 - the 5 others can be deleted.
-      L     B#16#F7; // Moving: Bit 3 OFF
+      L     B#16#08; // Moving: Bit 3 ON
       AN    "P 10.0"; // Home
       JCN   Q2A; 
-      L     B#16#FE; // Home: Bit 0 OFF
+      L     B#16#01; // Home: Bit 0 ON
 Q2A:  AN    "P 10.1"; // Extended
       JCN   Q2B; 
-      L     B#16#7F; // Out: Bit 7 OFF
+      L     B#16#80; // Out: Bit 7 ON
 Q2B:  T     DB12.DBB    7; 
 NETWORK
 TITLE =HMI - Pivot Graphic
