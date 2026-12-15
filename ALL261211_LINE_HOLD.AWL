@@ -21644,7 +21644,13 @@ NAME : HMI_COMM
 //TICK2 = every 2nd call (200 mS), TICK4 = every 4th call (400 mS) again. Elevator
 //graphic synchronised with the real elevator: at top (P4.3 off) -> top picture,
 //at bottom (P4.0 off) -> bottom picture (never behind the real one at the end).
-VERSION : 1.0
+//v1.1 2026-12-15: PUSHER GRAPHICS FROM THE REAL PROXES (no step timer): always in
+//sync, far fewer NS12 redraws (4 changes per push instead of ~14). Pusher 0: 4
+//positions (DBB4 bits .0 / .2 / .5 / .7, home P35.5, mid P35.7, out P35.6).
+//Pusher 1: 3 positions (DBB6 bits .0 / .3 / .7, P4.4 / P4.5). Pusher 2: 3
+//positions (DBB7 bits .0 / .3 / .7, P10.0 / P10.1). NS12: keep only those
+//buttons. Elevator unchanged (8 steps + end sync).
+VERSION : 1.1
 
 
 VAR_TEMP
@@ -22160,57 +22166,67 @@ TITLE =HMI Prox Sensors Status - Feeder - Proxs
 
 L108: NOP   0;
 NETWORK
-TITLE =HMI - Pusher 0 - Graphic
-
-      A(    ;
-      O     "K 62.2";
-      O     "K 62.3";
-      O     #UPDATE_PULSE_5;
-      )     ;
-      JNB   PUS0;
-      A     "K 62.2";
-      AN    "K 62.3";
-      A     #TICK2; // v0.2: Own Tick (Was Clock Edge)
-      AN(   ;
-      L     "MB 135";
-      L     L#128;
-      >=I   ;
-      )     ;
-      FP    "FP 156.1";
-      JNB   E622;
-      L     "MB 135";
-      SLW   1;
-      T     "MB 135";
-
-E622: NOP   0;
-
-      A     "K 62.3";
-      AN    "K 62.2";
-      A     #TICK2; // v0.2: Own Tick (Was Clock Edge)
-      AN(   ;
-      L     "MB 135";
-      L     L#1;
-      <=I   ;
-      )     ;
-      FP    "FP 156.2";
-      JNB   R623;
-      L     "MB 135";
-      SRW   1;
-      T     "MB 135";
-
-R623: NOP   0;
-
-      A     #TICK2; // v0.2: Own Tick (Was Clock Edge)
-      FP    "HMI_DB".FP133;
-      JNB   P133;
-      L     L#255;
-      L     "MB 135";
-      -I    ;
-      T     DB12.DBB    4;
-
-P133: NOP   0;
-
-PUS0: NOP   0;
+TITLE =HMI - Pusher 0 - Graphic (v1.1: 4 Positions From the Proxes)
+//v1.1: no step timer any more. MB135 = 0 Home (P35.5) / 1 Before Mid / 2 After
+//Mid / 3 Out (P35.6), mid prox P35.7 (proxes active low). DB12.DBB4: the bit OFF
+//= position shown: .0 Home, .2 Before Mid, .5 After Mid, .7 Out (NS12 buttons
+//Position 1, 3, 6, 8 - the 4 others can be deleted).
+      AN    "P 35.5"; // Pusher 0 Home
+      JCN   Q0A; 
+      L     0; 
+      T     "MB 135"; 
+      JU    Q0X; 
+Q0A:  AN    "P 35.6"; // Pusher 0 Extended
+      JCN   Q0B; 
+      L     3; 
+      T     "MB 135"; 
+      JU    Q0X; 
+Q0B:  AN    "P 35.7"; // Pusher 0 at Mid
+      JCN   Q0C; 
+      A     "K 62.2"; // Going OUT -> After Mid
+      JCN   Q0D; 
+      L     2; 
+      T     "MB 135"; 
+      JU    Q0X; 
+Q0D:  A     "K 62.3"; // Going BACK -> Before Mid
+      JCN   Q0X; 
+      L     1; 
+      T     "MB 135"; 
+      JU    Q0X; 
+Q0C:  L     "MB 135"; // Between the Proxes: Just Left Home -> Before Mid
+      L     0; 
+      ==I   ; 
+      JCN   Q0E; 
+      L     1; 
+      T     "MB 135"; 
+      JU    Q0X; 
+Q0E:  L     "MB 135"; // Just Left Out -> After Mid
+      L     3; 
+      ==I   ; 
+      JCN   Q0X; 
+      L     2; 
+      T     "MB 135"; 
+//; State -> Bit OFF
+Q0X:  L     "MB 135"; 
+      L     3; 
+      ==I   ; 
+      JCN   Q0F; 
+      L     B#16#7F; // Out: Bit 7 OFF
+      JU    Q0W; 
+Q0F:  L     "MB 135"; 
+      L     2; 
+      ==I   ; 
+      JCN   Q0G; 
+      L     B#16#DF; // After Mid: Bit 5 OFF
+      JU    Q0W; 
+Q0G:  L     "MB 135"; 
+      L     1; 
+      ==I   ; 
+      JCN   Q0H; 
+      L     B#16#FB; // Before Mid: Bit 2 OFF
+      JU    Q0W; 
+Q0H:  L     B#16#FE; // Home (or Unknown at Start): Bit 0 OFF
+Q0W:  T     DB12.DBB    4; 
 NETWORK
 TITLE =HMI - Elevator - Graphic
 
@@ -22274,57 +22290,18 @@ P134: NOP   0;
 
 ELEV: NOP   0;
 NETWORK
-TITLE =HMI - Pusher 1 - Graphic
-
-      A(    ;
-      O     "K 42.6";
-      O     "K 42.7";
-      O     #UPDATE_PULSE_1;
-      )     ;
-      JNB   PUS1;
-      A     "K 42.6";
-      AN    "K 42.7";
-      A     #TICK2; // v0.2: Own Tick (Was Clock Edge)
-      AN(   ;
-      L     "MB 137";
-      L     L#128;
-      >=I   ;
-      )     ;
-      FP    "FP 156.5";
-      JNB   E426;
-      L     "MB 137";
-      SLW   1;
-      T     "MB 137";
-
-E426: NOP   0;
-
-      A     "K 42.7";
-      AN    "K 42.6";
-      A     #TICK2; // v0.2: Own Tick (Was Clock Edge)
-      AN(   ;
-      L     "MB 137";
-      L     L#1;
-      <=I   ;
-      )     ;
-      FP    "FP 156.6";
-      JNB   R427;
-      L     "MB 137";
-      SRW   1;
-      T     "MB 137";
-
-R427: NOP   0;
-
-      A     #TICK2; // v0.2: Own Tick (Was Clock Edge)
-      FP    "HMI_DB".FP135;
-      JNB   P135;
-      L     L#255;
-      L     "MB 137";
-      -I    ;
-      T     DB12.DBB    6;
-
-P135: NOP   0;
-
-PUS1: NOP   0;
+TITLE =HMI - Pusher 1 - Graphic (v1.1: 3 Positions From the Proxes)
+//v1.1: no step timer any more (MB137 free). DB12.DBB6: the bit OFF = position
+//shown: .0 Home (P 4.4), .3 Moving (between the proxes), .7 Out (P 4.5).
+//Proxes active low. NS12 buttons Position 1, 4, 8 - the 5 others can be deleted.
+      L     B#16#F7; // Moving: Bit 3 OFF
+      AN    "P 4.4"; // Home
+      JCN   Q1A; 
+      L     B#16#FE; // Home: Bit 0 OFF
+Q1A:  AN    "P 4.5"; // Extended
+      JCN   Q1B; 
+      L     B#16#7F; // Out: Bit 7 OFF
+Q1B:  T     DB12.DBB    6; 
 NETWORK
 TITLE =HMI - Flipper Graphic
 //v0.3: only when its screen is displayed.
@@ -22387,57 +22364,18 @@ TITLE =HMI - TurnTable Graphic
 
 L110: NOP   0;
 NETWORK
-TITLE =HMI - Pusher 2 - Graphic
-
-      A(    ;
-      O     "K 47.6";
-      O     "K 47.7";
-      O     #UPDATE_PULSE_4;
-      )     ;
-      JNB   PUS2;
-      A     "K 47.6";
-      AN    "K 47.7";
-      A     #TICK2; // v0.2: Own Tick (Was Clock Edge)
-      AN(   ;
-      L     "MB 138";
-      L     L#128;
-      >=I   ;
-      )     ;
-      FP    "FP 156.7";
-      JNB   E476;
-      L     "MB 138";
-      SLW   1;
-      T     "MB 138";
-
-E476: NOP   0;
-
-      A     "K 47.7";
-      AN    "K 47.6";
-      A     #TICK2; // v0.2: Own Tick (Was Clock Edge)
-      AN(   ;
-      L     "MB 138";
-      L     L#1;
-      <=I   ;
-      )     ;
-      FP    "FP 157.0";
-      JNB   R477;
-      L     "MB 138";
-      SRW   1;
-      T     "MB 138";
-
-R477: NOP   0;
-
-      A     #TICK2; // v0.2: Own Tick (Was Clock Edge)
-      FP    "HMI_DB".FP140;
-      JNB   P140;
-      L     L#255;
-      L     "MB 138";
-      -I    ;
-      T     DB12.DBB    7;
-
-P140: NOP   0;
-
-PUS2: NOP   0;
+TITLE =HMI - Pusher 2 - Graphic (v1.1: 3 Positions From the Proxes)
+//v1.1: no step timer any more (MB138 free). DB12.DBB7: the bit OFF = position
+//shown: .0 Home (P 10.0), .3 Moving (between the proxes), .7 Out (P 10.1).
+//Proxes active low. NS12 buttons Position 1, 4, 8 - the 5 others can be deleted.
+      L     B#16#F7; // Moving: Bit 3 OFF
+      AN    "P 10.0"; // Home
+      JCN   Q2A; 
+      L     B#16#FE; // Home: Bit 0 OFF
+Q2A:  AN    "P 10.1"; // Extended
+      JCN   Q2B; 
+      L     B#16#7F; // Out: Bit 7 OFF
+Q2B:  T     DB12.DBB    7; 
 NETWORK
 TITLE =HMI - Pivot Graphic
 //v0.3: only when its screen is displayed.
