@@ -26735,13 +26735,16 @@ TITLE =OB35 Profile - Run Time per Call
 //Per call: Max_ms since Reset_Max, Avg_x100 = AVERAGE in 0.01 mS over Window runs
 //(100 runs = 10 s; the 1 mS tick averages out over many runs). Show only:
 //no effect on the machine. Symbol: DB 42 "OB35 PROFILE DB".
-// DBX0.0 Reset_Max | DBW2 Window | DBW4 Count | DBD6 Runs
+// DBX0.0 Reset_Max | DBX0.1 Enable (v0.2) | DBW2 Window | DBW4 Count | DBD6 Runs
 // Groups of 8 bytes from DBB10: +0 Sum (DINT), +4 Max_ms, +6 Avg_x100
 // GF DBB10 | HC DBB18 | LB DBB26 | LC DBB34 | CO DBB42 | TOT DBB50
-VERSION : 0.1
+//v0.2 2026-12-15: + DBX0.1 Enable (1 = measure, 0 = OB35 v0.9 skips all timing,
+//only the normal calls run). Initial 0. Layout unchanged (DBX0.1 was padding).
+VERSION : 0.2
 
   STRUCT 	
    Reset_Max : BOOL ;	//1 = Clear All Max (Auto Reset) (DBX0.0)
+   Enable : BOOL ;	//v0.2: 1 = Measure (OB35 v0.9), 0 = Off (DBX0.1)
    Window : INT  := 100;	//OB35 Runs per Average (DBW2)
    Count : INT ;	//Runs in This Window (DBW4)
    Runs : DINT ;	//OB35 Runs Since Load (DBD6)
@@ -26778,6 +26781,7 @@ VERSION : 0.1
   END_STRUCT ;	
 BEGIN
    Reset_Max := FALSE; 
+   Enable := FALSE; 
    Window := 100; 
    Count := 0; 
    Runs := L#0; 
@@ -26822,7 +26826,10 @@ TITLE = "Cyclic Interrupt"
 //Calls, order and parameters unchanged. Remove = load OB35 v0.6 again.
 //v0.8 2026-12-15: FIX Max_ms stayed 0: the compare was ">D" (old Max > D_ms) -> now
 //"<D" (old Max < D_ms = new max) in the 6 max checks. Averages were correct.
-VERSION : 0.8
+//v0.9 2026-12-15: profiler ON / OFF by DB42.DBX0.1 "OB35 PROFILE DB".Enable (DB42
+//v0.2): 0 = all timing skipped (no SFC64, no DB42 writes), only the normal calls.
+//Calls, order and parameters unchanged.
+VERSION : 0.9
 
 
 VAR_TEMP
@@ -26840,15 +26847,21 @@ VAR_TEMP
   T_Prev : TIME ;	//v0.7: SFC64 Before the Call
   T_Now : TIME ;	//v0.7: SFC64 After the Call
   D_ms : DINT ;	//v0.7: Run Time of the Call [mS]
+  PROF : BOOL ;	//v0.9: Profiler Enabled
 END_VAR
 BEGIN
 NETWORK
 TITLE =Time Slice Counter - MB 233 = 0, 1, 2 (One Step per OB35 Run)
 
+      A     "OB35 PROFILE DB".Enable; // v0.9: Profiler ON (DB42.DBX0.1)
+      =     #PROF; 
+      AN    #PROF; 
+      JC    NST; 
       CALL "TIME_TCK" (
            RET_VAL                  := #T_Start);
       L     #T_Start; 
       T     #T_Prev; 
+NST:  NOP   0; 
 //;
       L     MB   233; 
       L     1; 
@@ -26866,6 +26879,8 @@ NETWORK
 TITLE =CYCLIC 100 mS 
 
       CALL "GENERAL FAULTS" ;
+      AN    #PROF; // v0.9: Profiler OFF -> Skip
+      JC    NGF; 
 //; v0.7 Run Time -> "OB35 PROFILE DB".GF
       CALL "TIME_TCK" (
            RET_VAL                  := #T_Now);
@@ -26891,7 +26906,10 @@ WGF:  NOP   0;
       T     "OB35 PROFILE DB".GF.Max_ms; 
 XGF:  L     #T_Now; 
       T     #T_Prev; 
+NGF:  NOP   0; 
       CALL "HMI CONTROL" ;
+      AN    #PROF; // v0.9: Profiler OFF -> Skip
+      JC    NHC; 
 //; v0.7 Run Time -> "OB35 PROFILE DB".HC
       CALL "TIME_TCK" (
            RET_VAL                  := #T_Now);
@@ -26917,8 +26935,11 @@ WHC:  NOP   0;
       T     "OB35 PROFILE DB".HC.Max_ms; 
 XHC:  L     #T_Now; 
       T     #T_Prev; 
+NHC:  NOP   0; 
 //  CALL "HMI COMMS" - v0.6: Moved to OB1 v1.5 (Every 50 mS)
       CALL "LIGHT BAR" ;
+      AN    #PROF; // v0.9: Profiler OFF -> Skip
+      JC    NLB; 
 //; v0.7 Run Time -> "OB35 PROFILE DB".LB
       CALL "TIME_TCK" (
            RET_VAL                  := #T_Now);
@@ -26944,12 +26965,15 @@ WLB:  NOP   0;
       T     "OB35 PROFILE DB".LB.Max_ms; 
 XLB:  L     #T_Now; 
       T     #T_Prev; 
+NLB:  NOP   0; 
 
 //  CALL  "Sensor Check Calls"
 NETWORK
 TITLE =Lauer Comms
 
       CALL "LAUER CALL" ;
+      AN    #PROF; // v0.9: Profiler OFF -> Skip
+      JC    NLC; 
 //; v0.7 Run Time -> "OB35 PROFILE DB".LC
       CALL "TIME_TCK" (
            RET_VAL                  := #T_Now);
@@ -26975,6 +26999,7 @@ WLC:  NOP   0;
       T     "OB35 PROFILE DB".LC.Max_ms; 
 XLC:  L     #T_Now; 
       T     #T_Prev; 
+NLC:  NOP   0; 
 
 NETWORK
 TITLE =Lauer Comms
@@ -26992,6 +27017,8 @@ TITLE =Lauer Comms
            INIT                     := "LAUER COMM ERR FC",
            RFLM                     := "M 210.0",
            EROR                     := "M 210.2");
+      AN    #PROF; // v0.9: Profiler OFF -> Skip
+      JC    NCO; 
 //; v0.7 Run Time -> "OB35 PROFILE DB".CO
       CALL "TIME_TCK" (
            RET_VAL                  := #T_Now);
@@ -27017,9 +27044,12 @@ WCO:  NOP   0;
       T     "OB35 PROFILE DB".CO.Max_ms; 
 XCO:  L     #T_Now; 
       T     #T_Prev; 
+NCO:  NOP   0; 
 NETWORK
 TITLE =v0.7 OB35 Profile - Total, Averages, Reset
 
+      AN    #PROF; // v0.9: Profiler OFF -> Skip Total / Averages / Reset
+      JC    PEND; 
 //; v0.7 Run Time -> "OB35 PROFILE DB".TOT
       CALL "TIME_TCK" (
            RET_VAL                  := #T_Now);
