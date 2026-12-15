@@ -21653,7 +21653,13 @@ NAME : HMI_COMM
 //v1.2 2026-12-15: NS12 graphics set to "Visible = TRUE" (user): the 4 graphic
 //bytes now carry the POSITION BIT ON (all others OFF), was the inverse (255 - x):
 //DB12.DBB4 Pusher 0, DBB5 Elevator (= MB136), DBB6 Pusher 1, DBB7 Pusher 2.
-VERSION : 1.2
+//v1.3 2026-12-15: ELEVATOR GRAPHIC LEARNS THE REAL TRAVEL TIME (user: count
+//faster). Up and down travel times measured at each full travel (bottom -> top,
+//top -> bottom, 100 mS calls) in "HMI_UPDATE".HMI_SPARE4 / SPARE3 (were unused);
+//while moving the 8 positions are spread over that time, so the graphic arrives
+//with the real elevator. Ends still exact from P4.0 / P4.3. Graphic Init no longer
+//resets MB136. First travel each way uses 2 s until learned.
+VERSION : 1.3
 
 
 VAR_TEMP
@@ -21675,6 +21681,8 @@ VAR_TEMP
   CONVEYOR_10_COLOR : BYTE ;
   TICK2 : BOOL ;	//v0.2: Every 2nd Call (Animation Step, Was M6.1 Edge)
   TICK4 : BOOL ;	//v0.2: Every 4th Call (Was M6.2 Edge)
+  TRV : DINT ;	//v1.3: Elevator Travel Time Used [100 mS]
+  IDX : DINT ;	//v1.3: Elevator Graphic Step 0...7
   SCR_01 : BOOL ;	//v0.3: Screen 0 or 1 (or Unknown)
   SCR_02 : BOOL ;	//v0.3: Screen 0 or 2 (or Unknown)
   SCR_3 : BOOL ;	//v0.3: Screen 3 (or Unknown)
@@ -21830,10 +21838,7 @@ TITLE =HMI - Graphic Init
       JNB   K622;
       L     1;
       T     "MB 135";
-      T     "MB 136";
-      T     "MB 137";
-      T     "MB 138";
-      T     "MB 139";
+      T     "MB 139"; // v1.3: MB136 (Elevator) No Longer Reset Here, MB137 / 138 Free
 
 K622: NOP   0;
 NETWORK
@@ -22231,65 +22236,100 @@ Q0G:  L     "MB 135";
 Q0H:  L     B#16#01; // Home (or Unknown at Start): Bit 0 ON
 Q0W:  T     DB12.DBB    4; 
 NETWORK
-TITLE =HMI - Elevator - Graphic
-
-      A(    ;
-      O     "M 92.0";
-      O     "M 92.1";
-      O     #UPDATE_PULSE_0;
-      )     ;
-      JNB   ELEV;
-      A     "M 92.0";
-      AN    "M 92.1";
-      A     #TICK4; // v0.2: Own Tick (Was Clock Edge)
-      AN(   ;
-      L     "MB 136";
-      L     L#128;
-      >=I   ;
-      )     ;
-      FP    "FP 156.3";
-      JNB   R420;
-      L     "MB 136";
-      SLW   1;
-      T     "MB 136";
-
-R420: NOP   0;
-
-      A     "M 92.1";
-      AN    "M 92.0";
-      A     #TICK4; // v0.2: Own Tick (Was Clock Edge)
-      AN(   ;
-      L     "MB 136";
-      L     L#1;
-      <=I   ;
-      )     ;
-      FP    "FP 156.4";
-      JNB   F420;
-      L     "MB 136";
-      SRW   1;
-      T     "MB 136";
-
-F420: NOP   0;
-//; v1.0: Graphic Synchronised With the Real Elevator (End Position Proxes)
-      AN    "P 4.3"; // Elevator at TOP (Prox = NOT Top)
-      JCN   E43T;
+TITLE =HMI - Elevator - Graphic (v1.3: Learns the Real Travel Time)
+//v1.3: 8 positions, DB12.DBB5 bit ON = position (.0 bottom ... .7 top). At the
+//end proxes exact (P4.0 / P4.3, active low). Moving (M92.0 up / M92.1 down):
+//position = time moving x 7 / last FULL travel time of that direction (learned at
+//each arrival from the other end, 100 mS calls). "HMI_UPDATE".HMI_SPARE5 = time moving,
+//SPARE4 = up travel, SPARE3 = down travel (0 = not learned -> 2 s), SPARE2 = start
+//end (1 bottom, 2 top, 0 unknown). No fixed tick any more.
+      AN    "P 4.3"; // Elevator at TOP
+      JCN   EL1; 
+      L     "HMI_UPDATE".HMI_SPARE2; // Came From the Bottom? -> Learn the Up Travel
+      L     L#1; 
+      ==D   ; 
+      A(    ; 
+      L     "HMI_UPDATE".HMI_SPARE5; 
+      L     L#5; 
+      >=D   ; 
+      )     ; 
+      JCN   EL2; 
+      L     "HMI_UPDATE".HMI_SPARE5; 
+      T     "HMI_UPDATE".HMI_SPARE4; 
+EL2:  L     L#2; // Start End = Top
+      T     "HMI_UPDATE".HMI_SPARE2; 
+      L     L#0; 
+      T     "HMI_UPDATE".HMI_SPARE5; 
       L     128; // Graphic at Top
-      T     "MB 136";
-E43T: AN    "P 4.0"; // Elevator at BOTTOM (Prox = NOT Bottom)
-      JCN   E40B;
+      T     "MB 136"; 
+      JU    ELW; 
+EL1:  AN    "P 4.0"; // Elevator at BOTTOM
+      JCN   EL3; 
+      L     "HMI_UPDATE".HMI_SPARE2; // Came From the Top? -> Learn the Down Travel
+      L     L#2; 
+      ==D   ; 
+      A(    ; 
+      L     "HMI_UPDATE".HMI_SPARE5; 
+      L     L#5; 
+      >=D   ; 
+      )     ; 
+      JCN   EL4; 
+      L     "HMI_UPDATE".HMI_SPARE5; 
+      T     "HMI_UPDATE".HMI_SPARE3; 
+EL4:  L     L#1; // Start End = Bottom
+      T     "HMI_UPDATE".HMI_SPARE2; 
+      L     L#0; 
+      T     "HMI_UPDATE".HMI_SPARE5; 
       L     1; // Graphic at Bottom
-      T     "MB 136";
-E40B: NOP   0;
-
-      A     #TICK4; // v0.2: Own Tick (Was Clock Edge)
-      FP    "HMI_DB".FP134;
-      JNB   P134;
-      L     "MB 136"; // v1.2: Position Bit ON (NS12 Visible = TRUE)
-      T     DB12.DBB    5;
-
-P134: NOP   0;
-
-ELEV: NOP   0;
+      T     "MB 136"; 
+      JU    ELW; 
+EL3:  A     "M 92.0"; // Moving UP
+      O     "M 92.1"; // Moving DOWN
+      JCN   ELW; // Stopped Between the Ends: Graphic Holds
+      L     "HMI_UPDATE".HMI_SPARE5; // Time Moving +100 mS (Max 600 = 60 s)
+      L     L#600; 
+      <D    ; 
+      JCN   EL5; 
+      L     "HMI_UPDATE".HMI_SPARE5; 
+      L     L#1; 
+      +D    ; 
+      T     "HMI_UPDATE".HMI_SPARE5; 
+EL5:  L     "HMI_UPDATE".HMI_SPARE4; // Travel Time of This Direction
+      T     #TRV; 
+      A     "M 92.1"; 
+      JCN   EL6; 
+      L     "HMI_UPDATE".HMI_SPARE3; 
+      T     #TRV; 
+EL6:  L     #TRV; 
+      L     L#5; 
+      <D    ; // Not Learned Yet
+      JCN   EL7; 
+      L     L#20; // -> 2 s
+      T     #TRV; 
+EL7:  L     "HMI_UPDATE".HMI_SPARE5; // Step = Time x 7 / Travel (0...7)
+      L     L#7; 
+      *D    ; 
+      L     #TRV; 
+      /D    ; 
+      T     #IDX; 
+      L     #IDX; 
+      L     L#7; 
+      >D    ; 
+      JCN   EL8; 
+      L     L#7; 
+      T     #IDX; 
+EL8:  A     "M 92.1"; // Going Down: Counted From the Top
+      JCN   EL9; 
+      L     L#7; 
+      L     #IDX; 
+      -D    ; 
+      T     #IDX; 
+EL9:  L     #IDX; // Shift Count
+      L     L#1; 
+      SLD   ; // 1 Shifted Left by IDX
+      T     "MB 136"; 
+ELW:  L     "MB 136"; 
+      T     DB12.DBB    5; // NS12: Bit ON = Position
 NETWORK
 TITLE =HMI - Pusher 1 - Graphic (v1.1: 3 Positions From the Proxes)
 //v1.1: no step timer any more (MB137 free). DB12.DBB6: the bit ON = position
