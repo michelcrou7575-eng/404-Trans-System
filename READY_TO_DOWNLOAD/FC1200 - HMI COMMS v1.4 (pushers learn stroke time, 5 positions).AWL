@@ -16,12 +16,14 @@ TITLE =HMI Communications
 //Proxes feeder: 3.
 //v0.4 2026-12-03: light barriers back to EVERY call (C11...C23 sensors are
 //shown).
-//v0.5 2026-12-03: cleanup: colour words not on the NS12 no longer written: PUSHER_1,
+//v0.5 2026-12-03: cleanup: colour words not on the NS12 no longer written:
+//PUSHER_1,
 //PUSHER_2, TURN_TABLE, FLIPPER, FINGERS_BELT _COLOR_WORD.
-//v0.6 2026-12-03: called every 50 mS from OB1 v1.5 (both edges of the 100 mS clock
-//M6.0), was every 100 mS in OB35. Animation ticks doubled so the graphics keep the
+//v0.6 2026-12-03: called every 50 mS from OB1 v1.5 (both edges of the 100 mS
+//clock
+//M6.0), was every 100 mS in OB35. Animation ticks doubled so the graphics keep
+//the
 //same speed: TICK2 = every 4th call (200 mS), TICK4 = every 8th call (400 mS).
-NAME : HMI_COMM
 //v0.7 2026-12-12: NS12 Main screen compact block + poll counter (DB12 spares, NO
 //DB12 reload): DBW174 POLL counter +1 per call (100 mS, 0...9999); DBB176 / 177 /
 //178 = DB1.DBB20 / 21 / 22 (Disable bits, same bit numbers); DBB132 = DB45.DBB3
@@ -36,7 +38,8 @@ NAME : HMI_COMM
 //written once with its final value (no flash). Pusher 0 / 1 / 2 colour words
 //DBW28 / DBW34 / DBW62 written again: 5 fault > 8 disabled > 7 pushing (FWD or
 //back) > 4 held (pusher 2: C9 held) > 0.
-//v1.0 2026-12-13: FIX animation speed: OB1 v1.7 calls HMI COMMS every 100 mS again,
+//v1.0 2026-12-13: FIX animation speed: OB1 v1.7 calls HMI COMMS every 100 mS
+//again,
 //but the v0.6 dividers (for 50 mS calls) stayed: all graphics ran at HALF speed.
 //TICK2 = every 2nd call (200 mS), TICK4 = every 4th call (400 mS) again. Elevator
 //graphic synchronised with the real elevator: at top (P4.3 off) -> top picture,
@@ -54,13 +57,17 @@ NAME : HMI_COMM
 //faster). Up and down travel times measured at each full travel (bottom -> top,
 //top -> bottom, 100 mS calls) in "HMI_UPDATE".HMI_SPARE4 / SPARE3 (were unused);
 //while moving the 8 positions are spread over that time, so the graphic arrives
-//with the real elevator. Ends still exact from P4.0 / P4.3. Graphic Init no longer
+//with the real elevator. Ends still exact from P4.0 / P4.3. Graphic Init no longe
+//r
 //resets MB136. First travel each way uses 2 s until learned.
-//v1.4 2026-12-16: PUSHERS LEARN THEIR STROKE TIME (GO): 5 positions each, bit ON
-//.0 Home / .2 / .3 / .5 / .7 Out (NS12 lamps Position 1, 3, 4, 6, 8). Out and back
-//stroke learned at each full stroke, ends exact from the proxes, as the elevator
-//(v1.3). Data in DB14 "HMI_UPDATE" spare bytes: P0 DBB32...35, P1 DBB48...51, P2
-//DBB72...75 (time moving, out stroke, back stroke, start end; 100 mS units).
+//v1.4 2026-12-16: PUSHERS LEARN THEIR STROKE TIME (GO), built on the user's v1.3
+//(symbol names, blank line after each jump): 5 positions each, bit ON .0 Home /
+//.2 / .3 / .5 / .7 Out (NS12 lamps Position 1, 3, 4, 6, 8). Out and back stroke
+//learned at each full stroke, ends exact from the proxes, as the elevator.
+//Data in DB14 "HMI_UPDATE" spare bytes (HMI_SPARE DBD32, HMI_SPARE1 DBD48,
+//HMI_SPARE7 DBD72): P0 DBB32...35, P1 DBB48...51, P2 DBB72...75 = time moving,
+//out stroke, back stroke, start end (100 mS). Graphic Init: MB135 no longer set.
+NAME : HMI_COMM
 VERSION : 1.4
 
 
@@ -83,8 +90,8 @@ VAR_TEMP
   CONVEYOR_10_COLOR : BYTE ;
   TICK2 : BOOL ;	//v0.2: Every 2nd Call (Animation Step, Was M6.1 Edge)
   TICK4 : BOOL ;	//v0.2: Every 4th Call (Was M6.2 Edge)
-  TRV : DINT ;	//v1.3: Elevator Travel Time Used [100 mS]
-  IDX : DINT ;	//v1.3: Elevator Graphic Step 0...7
+  TRV : DINT ;	//v1.3: Elevator / v1.4: Pusher Travel Time Used [100 mS]
+  IDX : DINT ;	//v1.3: Elevator / v1.4: Pusher Graphic Step
   SCR_01 : BOOL ;	//v0.3: Screen 0 or 1 (or Unknown)
   SCR_02 : BOOL ;	//v0.3: Screen 0 or 2 (or Unknown)
   SCR_3 : BOOL ;	//v0.3: Screen 3 (or Unknown)
@@ -238,9 +245,9 @@ TITLE =HMI - Graphic Init
       A     "Timer 30";
       FP    "FP 156.0";
       JNB   K622;
+
       L     1;
-      T     "MB 135";
-      T     "MB 139"; // v1.3: MB136 (Elevator) No Longer Reset Here, MB137 / 138 Free
+      T     "MB 139"; // v1.4: Feeder Only (MB135 / 136 / 137 / 138 No Longer Used Here)
 
 K622: NOP   0;
 NETWORK
@@ -480,6 +487,7 @@ TITLE =HMI Prox Sensors Status - Elevator - Proxs
 //v0.3: only when its screen is displayed.
       A     #SCR_01;
       JCN   L105;
+
       AN    "P 4.0";
       =     "HMI_DB".PROX_1_STATUS;
 //;
@@ -497,7 +505,6 @@ TITLE =HMI Prox Sensors Status - Elevator - Proxs
 //;
       AN    "P 4.5";
       =     "HMI_DB".PROX_6_STATUS;
-//;
 
 L105: NOP   0;
 NETWORK
@@ -505,6 +512,7 @@ TITLE =HMI Prox Sensors Status - Flipper / TurnTable - Proxs
 //v0.3: only when its screen is displayed.
       A     #SCR_02;
       JCN   L106;
+
       AN    "P 8.0";
       =     "HMI_DB".PROX_8_STATUS;
 //;
@@ -522,7 +530,6 @@ TITLE =HMI Prox Sensors Status - Flipper / TurnTable - Proxs
 //;
       AN    "P 9.3";
       =     "HMI_DB".PROX_12_STATUS;
-//;
 
 L106: NOP   0;
 NETWORK
@@ -530,6 +537,7 @@ TITLE =HMI Prox Sensors Status - Pusher 2 / Pivot 10 - Proxs
 //v0.3: only when its screen is displayed.
       A     #SCR_02;
       JCN   L107;
+
       AN    "P 10.0";
       =     "HMI_DB".PROX_13_STATUS;
 //;
@@ -541,7 +549,6 @@ TITLE =HMI Prox Sensors Status - Pusher 2 / Pivot 10 - Proxs
 //;
       A     "P 15.1";
       =     "HMI_DB".PROX_16_STATUS;
-//;
 
 L107: NOP   0;
 NETWORK
@@ -549,6 +556,7 @@ TITLE =HMI Prox Sensors Status - Feeder - Proxs
 //v0.3: only when its screen is displayed.
       A     #SCR_3;
       JCN   L108;
+
       AN    "P 13.2"; // Second Level - Stop
       =     "HMI_DB".PROX_17_STATUS;
 //;
@@ -572,19 +580,19 @@ TITLE =HMI Prox Sensors Status - Feeder - Proxs
 //;
       A     "P 12.1";
       =     "HMI_DB".PROX_24_STATUS;
-//;
 
 L108: NOP   0;
 NETWORK
 TITLE =HMI - Pusher 0 - Graphic (v1.4: 5 Positions, Learns the Stroke Time)
 //v1.4: DB12.DBB4, bit ON = position: .0 Home (P 35.5), .2 / .3 / .5 moving, .7 Out
-//(P 35.6) (NS12 lamps Position 1, 3, 4, 6, 8). Ends exact from the proxes (active
-//low). Moving (K 62.2 out / K 62.3 back): position = time moving x 4 / last FULL stroke
-//time of that direction (100 mS calls). DB14 "HMI_UPDATE" (spare): DBB32 time
-//moving, DBB33 out stroke, DBB34 back stroke, DBB35 start end (1 home, 2 out).
-//Not learned yet -> 1.5 s. Stopped between the proxes: graphic holds.
+//(P 35.6). NS12 lamps Position 1, 3, 4, 6, 8. Ends exact from the proxes (active
+//low). Moving (K 62.2 out / K 62.3 back): position = time moving x 4 / last FULL
+//stroke time of that direction (100 mS calls). DB14 "HMI_UPDATE" spare bytes:
+//DBB32 time moving, DBB33 out stroke, DBB34 back stroke, DBB35 start end (1 home,
+//2 out). Not learned yet -> 1.5 s. Stopped between the proxes: graphic holds.
       AN    "P 35.5"; // HOME
       JCN   U0A; 
+
       L     DB14.DBB   35; // Came From Out? -> Learn the Back Stroke
       L     2; 
       ==I   ; 
@@ -594,17 +602,21 @@ TITLE =HMI - Pusher 0 - Graphic (v1.4: 5 Positions, Learns the Stroke Time)
       >=I   ; 
       )     ; 
       JCN   U0B; 
+
       L     DB14.DBB   32; 
       T     DB14.DBB   34; 
-U0B: L     1; // Start End = Home
+
+U0B:  L     1; // Start End = Home
       T     DB14.DBB   35; 
       L     0; 
       T     DB14.DBB   32; 
       L     B#16#01; // Home: Bit 0 ON
       T     DB12.DBB    4; 
       JU    U0Z; 
-U0A: AN    "P 35.6"; // OUT
+
+U0A:  AN    "P 35.6"; // OUT
       JCN   U0C; 
+
       L     DB14.DBB   35; // Came From Home? -> Learn the Out Stroke
       L     1; 
       ==I   ; 
@@ -614,188 +626,236 @@ U0A: AN    "P 35.6"; // OUT
       >=I   ; 
       )     ; 
       JCN   U0D; 
+
       L     DB14.DBB   32; 
       T     DB14.DBB   33; 
-U0D: L     2; // Start End = Out
+
+U0D:  L     2; // Start End = Out
       T     DB14.DBB   35; 
       L     0; 
       T     DB14.DBB   32; 
       L     B#16#80; // Out: Bit 7 ON
       T     DB12.DBB    4; 
       JU    U0Z; 
-U0C: A     "K 62.2"; // Moving OUT
+
+U0C:  A     "K 62.2"; // Moving OUT
       O     "K 62.3"; // Moving BACK
       JCN   U0Z; // Stopped Between: Graphic Holds
+
       L     DB14.DBB   32; // Time Moving +100 mS (Max 25 s)
       L     250; 
       <I    ; 
       JCN   U0E; 
+
       L     DB14.DBB   32; 
       L     1; 
       +I    ; 
       T     DB14.DBB   32; 
-U0E: L     DB14.DBB   33; // Stroke Time of This Direction
+
+U0E:  L     DB14.DBB   33; // Stroke Time of This Direction
       T     #TRV; 
       A     "K 62.3"; 
       JCN   U0F; 
+
       L     DB14.DBB   34; 
       T     #TRV; 
-U0F: L     #TRV; 
+
+U0F:  L     #TRV; 
       L     L#3; 
       <D    ; // Not Learned Yet
       JCN   U0G; 
+
       L     L#15; // -> 1.5 s
       T     #TRV; 
-U0G: L     DB14.DBB   32; // Step = Time x 4 / Stroke (0...3 While Moving)
+
+U0G:  L     DB14.DBB   32; // Step = Time x 4 / Stroke (0...3 While Moving)
       L     L#4; 
       *D    ; 
       L     #TRV; 
       /D    ; 
       T     #IDX; 
+//;
       L     #IDX; 
       L     L#3; 
       >D    ; 
       JCN   U0H; 
+
       L     L#3; 
       T     #IDX; 
-U0H: A     "K 62.3"; // Going Back: Counted From Out (4...1)
+
+U0H:  A     "K 62.3"; // Going Back: Counted From Out (4...1)
       JCN   U0I; 
+
       L     L#4; 
       L     #IDX; 
       -D    ; 
       T     #IDX; 
-U0I: L     #IDX; // Step -> Bit (.0 .2 .3 .5 .7)
+
+U0I:  L     #IDX; // Step -> Bit (.0 .2 .3 .5 .7)
       L     L#1; 
       ==D   ; 
       JCN   U0J; 
+
       L     B#16#04; 
       JU    U0W; 
-U0J: L     #IDX; 
+
+U0J:  L     #IDX; 
       L     L#2; 
       ==D   ; 
       JCN   U0K; 
+
       L     B#16#08; 
       JU    U0W; 
-U0K: L     #IDX; 
+
+U0K:  L     #IDX; 
       L     L#3; 
       ==D   ; 
       JCN   U0L; 
+
       L     B#16#20; 
       JU    U0W; 
-U0L: L     #IDX; 
+
+U0L:  L     #IDX; 
       L     L#4; 
       ==D   ; 
       JCN   U0M; 
+
       L     B#16#80; 
       JU    U0W; 
-U0M: L     B#16#01; 
-U0W: T     DB12.DBB    4; 
-U0Z: NOP   0; 
+
+U0M:  L     B#16#01; 
+U0W:  T     DB12.DBB    4; 
+
+U0Z:  NOP   0; 
 NETWORK
 TITLE =HMI - Elevator - Graphic (v1.3: Learns the Real Travel Time)
 //v1.3: 8 positions, DB12.DBB5 bit ON = position (.0 bottom ... .7 top). At the
 //end proxes exact (P4.0 / P4.3, active low). Moving (M92.0 up / M92.1 down):
 //position = time moving x 7 / last FULL travel time of that direction (learned at
-//each arrival from the other end, 100 mS calls). "HMI_UPDATE".HMI_SPARE5 = time moving,
-//SPARE4 = up travel, SPARE3 = down travel (0 = not learned -> 2 s), SPARE2 = start
+//each arrival from the other end, 100 mS calls). "HMI_UPDATE".HMI_SPARE5 = time
+//moving,
+//SPARE4 = up travel, SPARE3 = down travel (0 = not learned -> 2 s), SPARE2 =
+//start
 //end (1 bottom, 2 top, 0 unknown). No fixed tick any more.
       AN    "P 4.3"; // Elevator at TOP
-      JCN   EL1; 
-      L     "HMI_UPDATE".HMI_SPARE2; // Came From the Bottom? -> Learn the Up Travel
-      L     L#1; 
-      ==D   ; 
-      A(    ; 
-      L     "HMI_UPDATE".HMI_SPARE5; 
-      L     L#5; 
-      >=D   ; 
-      )     ; 
-      JCN   EL2; 
-      L     "HMI_UPDATE".HMI_SPARE5; 
-      T     "HMI_UPDATE".HMI_SPARE4; 
+      JCN   EL1;
+
+      L     "HMI_UPDATE".HMI_ELEVATOR_START; // Came From the Bottom? -> Learn the Up Travel
+      L     L#1;
+
+      ==D   ;
+      A(    ;
+      L     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME;
+      L     L#5;
+      >=D   ;
+      )     ;
+      JCN   EL2;
+
+      L     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME;
+      T     "HMI_UPDATE".HMI_ELEVATOR_UP_LEARN;
+
 EL2:  L     L#2; // Start End = Top
-      T     "HMI_UPDATE".HMI_SPARE2; 
-      L     L#0; 
-      T     "HMI_UPDATE".HMI_SPARE5; 
+      T     "HMI_UPDATE".HMI_ELEVATOR_START;
+      L     L#0;
+      T     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME;
       L     128; // Graphic at Top
-      T     "MB 136"; 
-      JU    ELW; 
+      T     "MB 136";
+      JU    ELW;
+
 EL1:  AN    "P 4.0"; // Elevator at BOTTOM
-      JCN   EL3; 
-      L     "HMI_UPDATE".HMI_SPARE2; // Came From the Top? -> Learn the Down Travel
-      L     L#2; 
-      ==D   ; 
-      A(    ; 
-      L     "HMI_UPDATE".HMI_SPARE5; 
-      L     L#5; 
-      >=D   ; 
-      )     ; 
-      JCN   EL4; 
-      L     "HMI_UPDATE".HMI_SPARE5; 
-      T     "HMI_UPDATE".HMI_SPARE3; 
+      JCN   EL3;
+
+      L     "HMI_UPDATE".HMI_ELEVATOR_START; // Came From the Top? -> Learn the Down Travel
+      L     L#2;
+      ==D   ;
+      A(    ;
+      L     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME;
+      L     L#5;
+      >=D   ;
+      )     ;
+      JCN   EL4;
+
+      L     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME;
+      T     "HMI_UPDATE".HMI_ELEVATOR_DOWN_LEARN;
+
 EL4:  L     L#1; // Start End = Bottom
-      T     "HMI_UPDATE".HMI_SPARE2; 
-      L     L#0; 
-      T     "HMI_UPDATE".HMI_SPARE5; 
+      T     "HMI_UPDATE".HMI_ELEVATOR_START;
+      L     L#0;
+      T     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME;
       L     1; // Graphic at Bottom
-      T     "MB 136"; 
-      JU    ELW; 
+      T     "MB 136";
+      JU    ELW;
+
 EL3:  A     "M 92.0"; // Moving UP
       O     "M 92.1"; // Moving DOWN
       JCN   ELW; // Stopped Between the Ends: Graphic Holds
-      L     "HMI_UPDATE".HMI_SPARE5; // Time Moving +100 mS (Max 600 = 60 s)
-      L     L#600; 
-      <D    ; 
-      JCN   EL5; 
-      L     "HMI_UPDATE".HMI_SPARE5; 
-      L     L#1; 
-      +D    ; 
-      T     "HMI_UPDATE".HMI_SPARE5; 
-EL5:  L     "HMI_UPDATE".HMI_SPARE4; // Travel Time of This Direction
-      T     #TRV; 
-      A     "M 92.1"; 
-      JCN   EL6; 
-      L     "HMI_UPDATE".HMI_SPARE3; 
-      T     #TRV; 
-EL6:  L     #TRV; 
-      L     L#5; 
+
+      L     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME; // Time Moving +100 mS (Max 600 = 60 s)
+      L     L#600;
+      <D    ;
+      JCN   EL5;
+      L     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME;
+      L     L#1;
+      +D    ;
+      T     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME;
+
+EL5:  L     "HMI_UPDATE".HMI_ELEVATOR_UP_LEARN; // Travel Time of This Direction
+      T     #TRV;
+      A     "M 92.1";
+      JCN   EL6;
+
+      L     "HMI_UPDATE".HMI_ELEVATOR_DOWN_LEARN;
+      T     #TRV;
+
+EL6:  L     #TRV;
+      L     L#5;
       <D    ; // Not Learned Yet
-      JCN   EL7; 
+      JCN   EL7;
+
       L     L#20; // -> 2 s
-      T     #TRV; 
-EL7:  L     "HMI_UPDATE".HMI_SPARE5; // Step = Time x 7 / Travel (0...7)
-      L     L#7; 
-      *D    ; 
-      L     #TRV; 
-      /D    ; 
-      T     #IDX; 
-      L     #IDX; 
-      L     L#7; 
-      >D    ; 
-      JCN   EL8; 
-      L     L#7; 
-      T     #IDX; 
+      T     #TRV;
+
+EL7:  L     "HMI_UPDATE".HMI_ELEVATOR_MOVE_TIME; // Step = Time x 7 / Travel (0...7)
+      L     L#7;
+      *D    ;
+      L     #TRV;
+      /D    ;
+      T     #IDX;
+//;
+      L     #IDX;
+      L     L#7;
+      >D    ;
+      JCN   EL8;
+
+      L     L#7;
+      T     #IDX;
+
 EL8:  A     "M 92.1"; // Going Down: Counted From the Top
-      JCN   EL9; 
-      L     L#7; 
-      L     #IDX; 
-      -D    ; 
-      T     #IDX; 
+      JCN   EL9;
+
+      L     L#7;
+      L     #IDX;
+      -D    ;
+      T     #IDX;
+
 EL9:  L     #IDX; // Shift Count
-      L     L#1; 
+      L     L#1;
       SLD   ; // 1 Shifted Left by IDX
-      T     "MB 136"; 
-ELW:  L     "MB 136"; 
+      T     "MB 136";
+
+ELW:  L     "MB 136";
       T     DB12.DBB    5; // NS12: Bit ON = Position
 NETWORK
 TITLE =HMI - Pusher 1 - Graphic (v1.4: 5 Positions, Learns the Stroke Time)
 //v1.4: DB12.DBB6, bit ON = position: .0 Home (P 4.4), .2 / .3 / .5 moving, .7 Out
-//(P 4.5) (NS12 lamps Position 1, 3, 4, 6, 8). Ends exact from the proxes (active
-//low). Moving (K 42.6 out / K 42.7 back): position = time moving x 4 / last FULL stroke
-//time of that direction (100 mS calls). DB14 "HMI_UPDATE" (spare): DBB48 time
-//moving, DBB49 out stroke, DBB50 back stroke, DBB51 start end (1 home, 2 out).
-//Not learned yet -> 1.5 s. Stopped between the proxes: graphic holds.
+//(P 4.5). NS12 lamps Position 1, 3, 4, 6, 8. Ends exact from the proxes (active
+//low). Moving (K 42.6 out / K 42.7 back): position = time moving x 4 / last FULL
+//stroke time of that direction (100 mS calls). DB14 "HMI_UPDATE" spare bytes:
+//DBB48 time moving, DBB49 out stroke, DBB50 back stroke, DBB51 start end (1 home,
+//2 out). Not learned yet -> 1.5 s. Stopped between the proxes: graphic holds.
       AN    "P 4.4"; // HOME
       JCN   U1A; 
+
       L     DB14.DBB   51; // Came From Out? -> Learn the Back Stroke
       L     2; 
       ==I   ; 
@@ -805,17 +865,21 @@ TITLE =HMI - Pusher 1 - Graphic (v1.4: 5 Positions, Learns the Stroke Time)
       >=I   ; 
       )     ; 
       JCN   U1B; 
+
       L     DB14.DBB   48; 
       T     DB14.DBB   50; 
-U1B: L     1; // Start End = Home
+
+U1B:  L     1; // Start End = Home
       T     DB14.DBB   51; 
       L     0; 
       T     DB14.DBB   48; 
       L     B#16#01; // Home: Bit 0 ON
       T     DB12.DBB    6; 
       JU    U1Z; 
-U1A: AN    "P 4.5"; // OUT
+
+U1A:  AN    "P 4.5"; // OUT
       JCN   U1C; 
+
       L     DB14.DBB   51; // Came From Home? -> Learn the Out Stroke
       L     1; 
       ==I   ; 
@@ -825,92 +889,118 @@ U1A: AN    "P 4.5"; // OUT
       >=I   ; 
       )     ; 
       JCN   U1D; 
+
       L     DB14.DBB   48; 
       T     DB14.DBB   49; 
-U1D: L     2; // Start End = Out
+
+U1D:  L     2; // Start End = Out
       T     DB14.DBB   51; 
       L     0; 
       T     DB14.DBB   48; 
       L     B#16#80; // Out: Bit 7 ON
       T     DB12.DBB    6; 
       JU    U1Z; 
-U1C: A     "K 42.6"; // Moving OUT
+
+U1C:  A     "K 42.6"; // Moving OUT
       O     "K 42.7"; // Moving BACK
       JCN   U1Z; // Stopped Between: Graphic Holds
+
       L     DB14.DBB   48; // Time Moving +100 mS (Max 25 s)
       L     250; 
       <I    ; 
       JCN   U1E; 
+
       L     DB14.DBB   48; 
       L     1; 
       +I    ; 
       T     DB14.DBB   48; 
-U1E: L     DB14.DBB   49; // Stroke Time of This Direction
+
+U1E:  L     DB14.DBB   49; // Stroke Time of This Direction
       T     #TRV; 
       A     "K 42.7"; 
       JCN   U1F; 
+
       L     DB14.DBB   50; 
       T     #TRV; 
-U1F: L     #TRV; 
+
+U1F:  L     #TRV; 
       L     L#3; 
       <D    ; // Not Learned Yet
       JCN   U1G; 
+
       L     L#15; // -> 1.5 s
       T     #TRV; 
-U1G: L     DB14.DBB   48; // Step = Time x 4 / Stroke (0...3 While Moving)
+
+U1G:  L     DB14.DBB   48; // Step = Time x 4 / Stroke (0...3 While Moving)
       L     L#4; 
       *D    ; 
       L     #TRV; 
       /D    ; 
       T     #IDX; 
+//;
       L     #IDX; 
       L     L#3; 
       >D    ; 
       JCN   U1H; 
+
       L     L#3; 
       T     #IDX; 
-U1H: A     "K 42.7"; // Going Back: Counted From Out (4...1)
+
+U1H:  A     "K 42.7"; // Going Back: Counted From Out (4...1)
       JCN   U1I; 
+
       L     L#4; 
       L     #IDX; 
       -D    ; 
       T     #IDX; 
-U1I: L     #IDX; // Step -> Bit (.0 .2 .3 .5 .7)
+
+U1I:  L     #IDX; // Step -> Bit (.0 .2 .3 .5 .7)
       L     L#1; 
       ==D   ; 
       JCN   U1J; 
+
       L     B#16#04; 
       JU    U1W; 
-U1J: L     #IDX; 
+
+U1J:  L     #IDX; 
       L     L#2; 
       ==D   ; 
       JCN   U1K; 
+
       L     B#16#08; 
       JU    U1W; 
-U1K: L     #IDX; 
+
+U1K:  L     #IDX; 
       L     L#3; 
       ==D   ; 
       JCN   U1L; 
+
       L     B#16#20; 
       JU    U1W; 
-U1L: L     #IDX; 
+
+U1L:  L     #IDX; 
       L     L#4; 
       ==D   ; 
       JCN   U1M; 
+
       L     B#16#80; 
       JU    U1W; 
-U1M: L     B#16#01; 
-U1W: T     DB12.DBB    6; 
-U1Z: NOP   0; 
+
+U1M:  L     B#16#01; 
+U1W:  T     DB12.DBB    6; 
+
+U1Z:  NOP   0; 
 NETWORK
 TITLE =HMI - Flipper Graphic
 //v0.3: only when its screen is displayed.
       A     #SCR_02;
       JCN   L109;
+
       L     3;
       A     "P 8.0";
       A     "P 8.1";
       JC    FLIP;
+
       L     0;
 
 FLIP: T     "HMI_DB".FLIPPER_TURN_COLOR;
@@ -919,6 +1009,7 @@ FLIP: T     "HMI_DB".FLIPPER_TURN_COLOR;
       AN    "P 8.0";
       A     "P 8.1";
       JC    CCW1;
+
       L     "HMI_DB".FLIPPER_TURN_COLOR;
 
 CCW1: T     "HMI_DB".FLIPPER_CCW;
@@ -966,13 +1057,14 @@ L110: NOP   0;
 NETWORK
 TITLE =HMI - Pusher 2 - Graphic (v1.4: 5 Positions, Learns the Stroke Time)
 //v1.4: DB12.DBB7, bit ON = position: .0 Home (P 10.0), .2 / .3 / .5 moving, .7 Out
-//(P 10.1) (NS12 lamps Position 1, 3, 4, 6, 8). Ends exact from the proxes (active
-//low). Moving (K 47.6 out / K 47.7 back): position = time moving x 4 / last FULL stroke
-//time of that direction (100 mS calls). DB14 "HMI_UPDATE" (spare): DBB72 time
-//moving, DBB73 out stroke, DBB74 back stroke, DBB75 start end (1 home, 2 out).
-//Not learned yet -> 1.5 s. Stopped between the proxes: graphic holds.
+//(P 10.1). NS12 lamps Position 1, 3, 4, 6, 8. Ends exact from the proxes (active
+//low). Moving (K 47.6 out / K 47.7 back): position = time moving x 4 / last FULL
+//stroke time of that direction (100 mS calls). DB14 "HMI_UPDATE" spare bytes:
+//DBB72 time moving, DBB73 out stroke, DBB74 back stroke, DBB75 start end (1 home,
+//2 out). Not learned yet -> 1.5 s. Stopped between the proxes: graphic holds.
       AN    "P 10.0"; // HOME
       JCN   U2A; 
+
       L     DB14.DBB   75; // Came From Out? -> Learn the Back Stroke
       L     2; 
       ==I   ; 
@@ -982,17 +1074,21 @@ TITLE =HMI - Pusher 2 - Graphic (v1.4: 5 Positions, Learns the Stroke Time)
       >=I   ; 
       )     ; 
       JCN   U2B; 
+
       L     DB14.DBB   72; 
       T     DB14.DBB   74; 
-U2B: L     1; // Start End = Home
+
+U2B:  L     1; // Start End = Home
       T     DB14.DBB   75; 
       L     0; 
       T     DB14.DBB   72; 
       L     B#16#01; // Home: Bit 0 ON
       T     DB12.DBB    7; 
       JU    U2Z; 
-U2A: AN    "P 10.1"; // OUT
+
+U2A:  AN    "P 10.1"; // OUT
       JCN   U2C; 
+
       L     DB14.DBB   75; // Came From Home? -> Learn the Out Stroke
       L     1; 
       ==I   ; 
@@ -1002,83 +1098,107 @@ U2A: AN    "P 10.1"; // OUT
       >=I   ; 
       )     ; 
       JCN   U2D; 
+
       L     DB14.DBB   72; 
       T     DB14.DBB   73; 
-U2D: L     2; // Start End = Out
+
+U2D:  L     2; // Start End = Out
       T     DB14.DBB   75; 
       L     0; 
       T     DB14.DBB   72; 
       L     B#16#80; // Out: Bit 7 ON
       T     DB12.DBB    7; 
       JU    U2Z; 
-U2C: A     "K 47.6"; // Moving OUT
+
+U2C:  A     "K 47.6"; // Moving OUT
       O     "K 47.7"; // Moving BACK
       JCN   U2Z; // Stopped Between: Graphic Holds
+
       L     DB14.DBB   72; // Time Moving +100 mS (Max 25 s)
       L     250; 
       <I    ; 
       JCN   U2E; 
+
       L     DB14.DBB   72; 
       L     1; 
       +I    ; 
       T     DB14.DBB   72; 
-U2E: L     DB14.DBB   73; // Stroke Time of This Direction
+
+U2E:  L     DB14.DBB   73; // Stroke Time of This Direction
       T     #TRV; 
       A     "K 47.7"; 
       JCN   U2F; 
+
       L     DB14.DBB   74; 
       T     #TRV; 
-U2F: L     #TRV; 
+
+U2F:  L     #TRV; 
       L     L#3; 
       <D    ; // Not Learned Yet
       JCN   U2G; 
+
       L     L#15; // -> 1.5 s
       T     #TRV; 
-U2G: L     DB14.DBB   72; // Step = Time x 4 / Stroke (0...3 While Moving)
+
+U2G:  L     DB14.DBB   72; // Step = Time x 4 / Stroke (0...3 While Moving)
       L     L#4; 
       *D    ; 
       L     #TRV; 
       /D    ; 
       T     #IDX; 
+//;
       L     #IDX; 
       L     L#3; 
       >D    ; 
       JCN   U2H; 
+
       L     L#3; 
       T     #IDX; 
-U2H: A     "K 47.7"; // Going Back: Counted From Out (4...1)
+
+U2H:  A     "K 47.7"; // Going Back: Counted From Out (4...1)
       JCN   U2I; 
+
       L     L#4; 
       L     #IDX; 
       -D    ; 
       T     #IDX; 
-U2I: L     #IDX; // Step -> Bit (.0 .2 .3 .5 .7)
+
+U2I:  L     #IDX; // Step -> Bit (.0 .2 .3 .5 .7)
       L     L#1; 
       ==D   ; 
       JCN   U2J; 
+
       L     B#16#04; 
       JU    U2W; 
-U2J: L     #IDX; 
+
+U2J:  L     #IDX; 
       L     L#2; 
       ==D   ; 
       JCN   U2K; 
+
       L     B#16#08; 
       JU    U2W; 
-U2K: L     #IDX; 
+
+U2K:  L     #IDX; 
       L     L#3; 
       ==D   ; 
       JCN   U2L; 
+
       L     B#16#20; 
       JU    U2W; 
-U2L: L     #IDX; 
+
+U2L:  L     #IDX; 
       L     L#4; 
       ==D   ; 
       JCN   U2M; 
+
       L     B#16#80; 
       JU    U2W; 
-U2M: L     B#16#01; 
-U2W: T     DB12.DBB    7; 
-U2Z: NOP   0; 
+
+U2M:  L     B#16#01; 
+U2W:  T     DB12.DBB    7; 
+
+U2Z:  NOP   0; 
 NETWORK
 TITLE =HMI - Pivot Graphic
 //v0.3: only when its screen is displayed.
@@ -1367,7 +1487,7 @@ Q443: T     #CW; // v0.8: Colour as Before
       JC    X07A;
       SET   ;
       A(    ;
-      O     DB45.DBX    5.0; // LINE HOLD Sign
+      O     "LINE HOLD DB".C4_Hold; // LINE HOLD Sign
       )     ;
       JCN   X07A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1404,7 +1524,7 @@ Q450: T     #CW; // v0.8: Colour as Before
       JC    X08A;
       SET   ;
       A(    ;
-      O     DB45.DBX    5.1; // LINE HOLD Sign
+      O     "LINE HOLD DB".C5_Hold; // LINE HOLD Sign
       )     ;
       JCN   X08A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1440,7 +1560,7 @@ Q453: T     #CW; // v0.8: Colour as Before
       JC    X09A;
       SET   ;
       A(    ;
-      O     DB45.DBX    5.2; // LINE HOLD Sign
+      O     "LINE HOLD DB".C6_Hold; // LINE HOLD Sign
       )     ;
       JCN   X09A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1476,7 +1596,7 @@ Q456: T     #CW; // v0.8: Colour as Before
       JC    X10A;
       SET   ;
       A(    ;
-      O     DB45.DBX    5.3; // LINE HOLD Sign
+      O     "LINE HOLD DB".C7_Hold; // LINE HOLD Sign
       )     ;
       JCN   X10A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1529,7 +1649,7 @@ Q464: T     #CW; // v0.8: Colour as Before
       JC    X11A;
       SET   ;
       A(    ;
-      O     DB45.DBX    5.4; // LINE HOLD Sign
+      O     "LINE HOLD DB".C8_Hold; // LINE HOLD Sign
       )     ;
       JCN   X11A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1558,7 +1678,7 @@ Q475: T     #CW; // v0.8: Colour as Before
       JC    X12A;
       SET   ;
       A(    ;
-      O     DB45.DBX    5.5; // LINE HOLD Sign
+      O     "LINE HOLD DB".C9_Hold; // LINE HOLD Sign
       )     ;
       JCN   X12A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1606,8 +1726,8 @@ Q480: T     #CW; // v0.8: Colour as Before
       JC    X13A;
       SET   ;
       A(    ;
-      O     DB45.DBX    3.0; // LINE HOLD Sign
-      O     DB45.DBX    3.1; // LINE HOLD Sign
+      O     "LINE HOLD DB".C10_Hold_Low; // LINE HOLD Sign
+      O     "LINE HOLD DB".C10_Hold_High; // LINE HOLD Sign
       )     ;
       JCN   X13A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1648,7 +1768,7 @@ Q483: T     #CW; // v0.8: Colour as Before
       JC    X14A;
       SET   ;
       A(    ;
-      O     DB45.DBX    3.2; // LINE HOLD Sign
+      O     "LINE HOLD DB".C11_Hold; // LINE HOLD Sign
       )     ;
       JCN   X14A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1677,7 +1797,7 @@ Q486: T     #CW; // v0.8: Colour as Before
       JC    X15A;
       SET   ;
       A(    ;
-      O     DB45.DBX    3.3; // LINE HOLD Sign
+      O     "LINE HOLD DB".C12_Hold; // LINE HOLD Sign
       )     ;
       JCN   X15A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1713,7 +1833,7 @@ Q490: T     #CW; // v0.8: Colour as Before
       JC    X16A;
       SET   ;
       A(    ;
-      O     DB45.DBX    3.6; // LINE HOLD Sign
+      O     "LINE HOLD DB".C13_Hold; // LINE HOLD Sign
       )     ;
       JCN   X16A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1742,7 +1862,7 @@ Q534: T     #CW; // v0.8: Colour as Before
       JC    X17A;
       SET   ;
       A(    ;
-      O     DB45.DBX    3.4; // LINE HOLD Sign
+      O     "LINE HOLD DB".C21_Hold; // LINE HOLD Sign
       )     ;
       JCN   X17A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1771,7 +1891,7 @@ Q536: T     #CW; // v0.8: Colour as Before
       JC    X18A;
       SET   ;
       A(    ;
-      O     DB45.DBX    3.5; // LINE HOLD Sign
+      O     "LINE HOLD DB".C22_Hold; // LINE HOLD Sign
       )     ;
       JCN   X18A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1807,7 +1927,7 @@ Q540: T     #CW; // v0.8: Colour as Before
       JC    X19A;
       SET   ;
       A(    ;
-      O     DB45.DBX    3.7; // LINE HOLD Sign
+      O     "LINE HOLD DB".C23_Hold; // LINE HOLD Sign
       )     ;
       JCN   X19A;
       L     4; // 4 = HOLD (Colour 11)
@@ -1851,35 +1971,36 @@ NETWORK
 TITLE =v0.7 NS12 Main Screen Compact Block (DB12 Spares) + Poll Counter
 //Poll counter DB12.DBW174 (WORD_SPARE2): +1 every call (100 mS), 0...9999. On the
 //NS12: jumps between two updates x 100 mS = NS12 poll time.
-      L     DB12.DBW  174; // Poll Counter
+      L     "HMI_DB".POLL_COUNTER; // Poll Counter
       +     1;
-      T     DB12.DBW  174;
+      T     "HMI_DB".POLL_COUNTER;
       L     9999;
       >I    ;
       JCN   PC01;
       L     0;
-      T     DB12.DBW  174;
+      T     "HMI_DB".POLL_COUNTER;
 PC01: NOP   0;
 //;
       L     DB1.DBW   20; // Disable Bits DBX20.0 ... 21.7
-      T     DB12.DBW  176; // -> DB12.DBX176.0 ... 177.7 (Same Bit Numbers)
+      T     "HMI_DB".DISABLE_BIT_20_21; // -> DB12.DBX176.0 ... 177.7 (Same Bit Numbers)
       L     DB1.DBB   22; // Disable Bits DBX22.0 ... 22.6
-      T     DB12.DBB  178; // -> DB12.DBX178.0 ... 178.6
+      T     "HMI_DB".DISABLE_BIT_22; // -> DB12.DBX178.0 ... 178.6
       L     0;
-      T     DB12.DBB  179; // Spare
+      T     "HMI_DB".SPAREBYTE; // Spare
 //;
-      L     DB45.DBB  3; // LINE HOLD Signs C10 ... C23 (DBX3.0 ... 3.7)
+      L     DB45.DBB    3; // LINE HOLD Signs C10 ... C23 (DBX3.0 ... 3.7)
       T     DB12.DBB  132; // -> DB12.DBX132.0 ... 132.7
-      L     DB45.DBB  5; // LINE HOLD Signs C4 ... C9 (DBX5.0 ... 5.5)
+      L     DB45.DBB    5; // LINE HOLD Signs C4 ... C9 (DBX5.0 ... 5.5)
       T     DB12.DBB  133; // -> DB12.DBX133.0 ... 133.5
 //;
-      L     DB30.DBW  20; // C10 Packet Width mm
-      T     DB12.DBW  134;
-      L     DB15.DBW  0; // PACKET POSITION DB - First Word (Main Screen Label)
-      T     DB12.DBW  148;
+      L     "PACKET WIDTH DB".Width_mm; // C10 Packet Width mm
+      T     "HMI_DB".PACKET_WIDTH;
+      L     "PACKET POSITION DB".Length_mm; // PACKET POSITION DB - First Word (Main Screen Label)
+      T     "HMI_DB".PACKET_LENGTH;
 NETWORK
 TITLE =v0.9 Pusher 0 / 1 / 2 Colour Words (DBW28 / 34 / 62)
-//0 home / stopped, 4 HOLD, 7 ACTION pushing, 8 DISABLED, 5 fault (priority 5 > 8 > 7 > 4).
+//0 home / stopped, 4 HOLD, 7 ACTION pushing, 8 DISABLED, 5 fault (priority 5 > 8
+//> 7 > 4).
       L     0;
       T     #CW;
       SET   ;
@@ -1924,7 +2045,7 @@ P1C:  L     #CW;
       L     0;
       T     #CW;
       SET   ;
-      A     DB45.DBX    5.5; // C9 Held (Next: C10 Not OK)
+      A     "LINE HOLD DB".C9_Hold; // C9 Held (Next: C10 Not OK)
       JCN   P2H;
       L     4; // 4 = HOLD
       T     #CW;
