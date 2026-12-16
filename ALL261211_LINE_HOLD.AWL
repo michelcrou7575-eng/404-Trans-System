@@ -24877,8 +24877,13 @@ TITLE =Packet Width Measure - C10 Transfer, B10.5 + B10.6
 //   (0.20...0.40), otherwise the last good factor is KEPT,
 // - Cal_mm_Pulse not plausible (e.g. old wrong value) -> 0.258 (measured 12-10),
 // - so Width_mm is always the calibrated width.
-VERSION : 1.2
-
+//v1.3 2026-12-16: width 456 mm shown for a 478 mm packet: B10.6 reads ~23 mm
+//short (547 raw vs B10.5 576) and the auto-calibration (biased by the late B10.6
+//front) drifted to 0.2531. Now: Width_mm_Raw = B10.5 average ONLY (B10.6 still
+//checks the count and the tolerance), Cal_mm_Pulse is NO LONGER overwritten by
+//the auto-calibration (fixed value in DB30.DBD58: set 0.258 = tape 527 mm once).
+//B10.5 x 0.258 / 0.31 = 479 mm for the real 478. Cal_Speed_mm_s still measured.
+VERSION : 1.3
 
 VAR_TEMP
   START : BOOL ;	
@@ -25001,16 +25006,19 @@ TITLE =v1.0 Edge Correction - Encoder at the Exact B10.5 / B10.6 Edge (
       A     "INTERRUPT DB".Enable_C10_Width; 
       A     "PACKET WIDTH DB".Enc_Direct; 
       JCN   V9; 
+
 //; B10.5 edge this scan? (sensor differs from last scan)
       A     "B 10.5"; 
       X     "PACKET WIDTH DB".S5.Was_On; 
       JCN   V6; 
+
       A     "INTERRUPT DB".C10_V5; // Fresh OB40 value
       A(    ; 
       A     "B 10.5"; 
       XN    "INTERRUPT DB".C10_D5; // Same direction (front / tail)
       )     ; 
       JCN   V5; 
+
       L     #W; // PIW 334 now
       L     "INTERRUPT DB".C10_W5; // PIW 334 at the edge
       -I    ; // Wrap-safe
@@ -25019,10 +25027,12 @@ TITLE =v1.0 Edge Correction - Encoder at the Exact B10.5 / B10.6 Edge (
       L     L#0; 
       <D    ; 
       JC    V5; // Negative = restart, not used
+
       L     #DD; 
       L     L#300; 
       >D    ; 
       JC    V5; // Too big = not this edge
+
       L     "PACKET WIDTH DB".Enc_Live; 
       L     #DD; 
       -D    ; 
@@ -25031,18 +25041,22 @@ TITLE =v1.0 Edge Correction - Encoder at the Exact B10.5 / B10.6 Edge (
       L     1; 
       +I    ; 
       T     "INTERRUPT DB".C10_Used_Count; 
+
 V5:   SET   ; 
       R     "INTERRUPT DB".C10_V5; // Used once (or dropped) at each edge scan
 //; B10.6 edge this scan?
+
 V6:   A     "B 10.6"; 
       X     "PACKET WIDTH DB".S6.Was_On; 
       JCN   V9; 
+
       A     "INTERRUPT DB".C10_V6; 
       A(    ; 
       A     "B 10.6"; 
       XN    "INTERRUPT DB".C10_D6; 
       )     ; 
       JCN   V7; 
+
       L     #W; 
       L     "INTERRUPT DB".C10_W6; 
       -I    ; 
@@ -25051,10 +25065,12 @@ V6:   A     "B 10.6";
       L     L#0; 
       <D    ; 
       JC    V7; 
+
       L     #DD; 
       L     L#300; 
       >D    ; 
       JC    V7; 
+
       L     "PACKET WIDTH DB".Enc_Live; 
       L     #DD; 
       -D    ; 
@@ -25063,8 +25079,10 @@ V6:   A     "B 10.6";
       L     1; 
       +I    ; 
       T     "INTERRUPT DB".C10_Used_Count; 
+
 V7:   SET   ; 
       R     "INTERRUPT DB".C10_V6; 
+
 V9:   NOP   0; 
 NETWORK
 TITLE =B10.5 C10 Full Sens
@@ -25104,8 +25122,10 @@ TITLE =Calibration - Same Packet Front at B10.5 then B10.6
       >R    ; 
       )     ; 
       JCN   K000; 
+
       L     2.580000e-001; 
       T     "PACKET WIDTH DB".Cal_mm_Pulse; 
+
 K000: A     #START; 
       JCN   K001; 
 
@@ -25164,6 +25184,7 @@ K003: L     "PACKET WIDTH DB".Sensor_Dist_mm; // v1.2: Same Packet? Pulses Withi
       >=R   ; // High Limit >= D
       )     ; 
       JCN   K004; // Wrong Pair (Short Pitch) -> Ignored
+
       L     "PACKET WIDTH DB".Cal_Pulse_Sum; 
       L     #D; 
       +D    ; 
@@ -25178,6 +25199,7 @@ K003: L     "PACKET WIDTH DB".Sensor_Dist_mm; // v1.2: Same Packet? Pulses Withi
       L     1; 
       +I    ; 
       T     "PACKET WIDTH DB".Cal_Count; 
+
 K004: SET   ; 
       R     "PACKET WIDTH DB".Pend; 
 
@@ -25274,11 +25296,7 @@ W002: L     "PACKET WIDTH DB".S5.Width_Avg_mm;
       =     "PACKET WIDTH DB".Last_OK; 
       JCN   W003; 
 
-      L     "PACKET WIDTH DB".S5.Width_Avg_mm; 
-      L     "PACKET WIDTH DB".S6.Width_Avg_mm; 
-      +I    ; 
-      L     2; 
-      /I    ; 
+      L     "PACKET WIDTH DB".S5.Width_Avg_mm; // v1.3: B10.5 ONLY (B10.6 Reads ~23 mm Short)
       T     "PACKET WIDTH DB".Width_mm_Raw; // v1.1: Raw (0.31 mm/Pulse), Width_mm Set Below
 //;
       L     "PACKET WIDTH DB".S5.Width_Avg_ms; // MEASURED mS @ C10 Fast
@@ -25358,8 +25376,8 @@ TITLE =Transfer End - Calibration Result
       <=R   ; 
       )     ; 
       JCN   K190; // Not Plausible -> Last Good Factor Kept
-      L     #F; 
-      T     "PACKET WIDTH DB".Cal_mm_Pulse; 
+
+//    v1.3: Cal_mm_Pulse NOT Updated Any More (Fixed, Tape Value 0.258 in DB30.DBD58)
 //;
       L     "PACKET WIDTH DB".Sensor_Dist_mm; // mm/s = Dist x Count x 1000 / mS
       ITD   ; 
@@ -25396,6 +25414,7 @@ TITLE =v1.1 Transfer End - Width_mm = CALIBRATED Width (for the NS12)
       A     #STOP; 
       A     #OK; // Verified This Transfer
       JCN   X190; 
+
       L     "PACKET WIDTH DB".Cal_mm_Pulse; 
       L     2.000000e-001; 
       >=R   ; 
@@ -25405,6 +25424,7 @@ TITLE =v1.1 Transfer End - Width_mm = CALIBRATED Width (for the NS12)
       <=R   ; 
       )     ; 
       JCN   X191; // Not Plausible -> Raw
+
       L     "PACKET WIDTH DB".Width_mm_Raw; 
       ITD   ; 
       DTR   ; 
@@ -25416,8 +25436,10 @@ TITLE =v1.1 Transfer End - Width_mm = CALIBRATED Width (for the NS12)
       T     "PACKET WIDTH DB".Width_mm_Cal; 
       T     "PACKET WIDTH DB".Width_mm; // VERIFIED + CALIBRATED Width
       JU    X190; 
+
 X191: L     "PACKET WIDTH DB".Width_mm_Raw; 
       T     "PACKET WIDTH DB".Width_mm; 
+
 X190: NOP   0; 
 NETWORK
 TITLE =Blanking (Shadow) - Packet Time to Use
