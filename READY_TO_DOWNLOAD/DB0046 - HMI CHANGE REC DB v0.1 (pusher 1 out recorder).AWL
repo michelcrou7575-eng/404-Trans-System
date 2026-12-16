@@ -1,0 +1,49 @@
+DATA_BLOCK DB 46
+TITLE =HMI Change Recorder - Pusher 1 Out (P4.5)
+//v0.1 2026-12-16: written ONLY by FC1240 (measurement only, no effect on the
+//machine). At each rising edge of Pusher 1 Out (P4.5 = 0) the bytes of DB12
+//(0...189) and DB13 (0...9) that change during Window_ms are recorded as BITMAPS,
+//compared with the snapshot taken just before the edge:
+// one bit per byte: bitmap byte = Base + (Index / 8), bit = Index MOD 8,
+// Index 0...189 = DB12.DBB0...189, Index 192...201 = DB13.DBB0...9.
+// LAST = last event, PKT = all events WITH a packet (ELEVATOR_PACKET_ON was 1),
+// EMP = all events WITHOUT a packet. Culprit = bits in PKT that are not in EMP.
+// DBX0.0 Enable (1 = record) | DBX0.1 Reset (bitmaps + counters, auto reset)
+// DBX0.2 Armed | DBX0.3 Last event had a packet | DBX0.4 edge memory
+// DBW2 Window_ms | DBD4 T_Start | DBW8 Events_Pkt | DBW10 Events_Empty
+// DBB16...205 PREV DB12 | DBB206...215 PREV DB13
+// LAST DBB216...241 | PKT DBB242...267 | EMP DBB268...293
+VERSION : 0.1
+
+
+  STRUCT 	
+   Enable : BOOL  := TRUE;	//DBX0.0 1 = Record
+   Reset : BOOL ;	//DBX0.1 1 = Clear Bitmaps + Counters (Auto Reset)
+   Armed : BOOL ;	//DBX0.2 Window Running
+   Last_Pkt : BOOL ;	//DBX0.3 Last Event: Packet Was on the Platform
+   FP_Trig : BOOL ;	//DBX0.4 Edge Memory P4.5
+   Window_ms : INT  := 1500;	//DBW2 Recording Time After the Edge [mS]
+   T_Start : DINT ;	//DBD4 SFC64 Time at the Edge [mS]
+   Events_Pkt : INT ;	//DBW8 Events With a Packet
+   Events_Empty : INT ;	//DBW10 Events Without a Packet
+   Spare_12 : INT ;	//DBW12
+   Spare_14 : INT ;	//DBW14
+   Prev_DB12 : ARRAY  [0 .. 189 ] OF BYTE ;	//DBB16...205 Snapshot DB12 Before the Edge
+   Prev_DB13 : ARRAY  [0 .. 9 ] OF BYTE ;	//DBB206...215 Snapshot DB13 Before the Edge
+   Last_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB216...241 Changed Bytes - Last Event
+   Pkt_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB242...267 Changed Bytes - All Events With a Packet
+   Emp_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB268...293 Changed Bytes - All Events Without a Packet
+  END_STRUCT ;	
+BEGIN
+   Enable := TRUE; 
+   Reset := FALSE; 
+   Armed := FALSE; 
+   Last_Pkt := FALSE; 
+   FP_Trig := FALSE; 
+   Window_ms := 1500; 
+   T_Start := L#0; 
+   Events_Pkt := 0; 
+   Events_Empty := 0; 
+   Spare_12 := 0; 
+   Spare_14 := 0; 
+END_DATA_BLOCK

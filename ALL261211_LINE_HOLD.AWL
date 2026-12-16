@@ -27504,6 +27504,315 @@ TITLE =Snapshot of the Sensors at the Last Event
 SN01: NOP   0; 
 END_FUNCTION
 
+DATA_BLOCK DB 46
+TITLE =HMI Change Recorder - Pusher 1 Out (P4.5)
+//v0.1 2026-12-16: written ONLY by FC1240 (measurement only, no effect on the
+//machine). At each rising edge of Pusher 1 Out (P4.5 = 0) the bytes of DB12
+//(0...189) and DB13 (0...9) that change during Window_ms are recorded as BITMAPS,
+//compared with the snapshot taken just before the edge:
+// one bit per byte: bitmap byte = Base + (Index / 8), bit = Index MOD 8,
+// Index 0...189 = DB12.DBB0...189, Index 192...201 = DB13.DBB0...9.
+// LAST = last event, PKT = all events WITH a packet (ELEVATOR_PACKET_ON was 1),
+// EMP = all events WITHOUT a packet. Culprit = bits in PKT that are not in EMP.
+// DBX0.0 Enable (1 = record) | DBX0.1 Reset (bitmaps + counters, auto reset)
+// DBX0.2 Armed | DBX0.3 Last event had a packet | DBX0.4 edge memory
+// DBW2 Window_ms | DBD4 T_Start | DBW8 Events_Pkt | DBW10 Events_Empty
+// DBB16...205 PREV DB12 | DBB206...215 PREV DB13
+// LAST DBB216...241 | PKT DBB242...267 | EMP DBB268...293
+VERSION : 0.1
+
+
+  STRUCT 	
+   Enable : BOOL  := TRUE;	//DBX0.0 1 = Record
+   Reset : BOOL ;	//DBX0.1 1 = Clear Bitmaps + Counters (Auto Reset)
+   Armed : BOOL ;	//DBX0.2 Window Running
+   Last_Pkt : BOOL ;	//DBX0.3 Last Event: Packet Was on the Platform
+   FP_Trig : BOOL ;	//DBX0.4 Edge Memory P4.5
+   Window_ms : INT  := 1500;	//DBW2 Recording Time After the Edge [mS]
+   T_Start : DINT ;	//DBD4 SFC64 Time at the Edge [mS]
+   Events_Pkt : INT ;	//DBW8 Events With a Packet
+   Events_Empty : INT ;	//DBW10 Events Without a Packet
+   Spare_12 : INT ;	//DBW12
+   Spare_14 : INT ;	//DBW14
+   Prev_DB12 : ARRAY  [0 .. 189 ] OF BYTE ;	//DBB16...205 Snapshot DB12 Before the Edge
+   Prev_DB13 : ARRAY  [0 .. 9 ] OF BYTE ;	//DBB206...215 Snapshot DB13 Before the Edge
+   Last_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB216...241 Changed Bytes - Last Event
+   Pkt_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB242...267 Changed Bytes - All Events With a Packet
+   Emp_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB268...293 Changed Bytes - All Events Without a Packet
+  END_STRUCT ;	
+BEGIN
+   Enable := TRUE; 
+   Reset := FALSE; 
+   Armed := FALSE; 
+   Last_Pkt := FALSE; 
+   FP_Trig := FALSE; 
+   Window_ms := 1500; 
+   T_Start := L#0; 
+   Events_Pkt := 0; 
+   Events_Empty := 0; 
+   Spare_12 := 0; 
+   Spare_14 := 0; 
+END_DATA_BLOCK
+
+FUNCTION FC 1240 : VOID
+TITLE =HMI Change Recorder - Which DB12 / DB13 Bytes Change at Pusher 1 Out
+//v0.1 2026-12-16: MEASUREMENT ONLY (writes DB46 only). Called at the END of OB1
+//(after HMI COMMS). Idle: snapshot DB12 (190 bytes) + DB13 (10 bytes) into DB46
+//every scan. Rising edge of Pusher 1 Out (P4.5 = 0): event classified "packet" /
+//"no packet" from the snapshot (DB12.DBX21.6 ELEVATOR_PACKET_ON before the edge),
+//then for DB46.Window_ms every scan each DB12 / DB13 byte that differs from the
+//snapshot sets its bit in LAST + PKT or EMP (see DB46). Off: DB46.DBX0.0 = 0.
+//About 1...2 mS more scan time during the 1.5 s window only.
+NAME : HMI_REC
+VERSION : 0.1
+
+
+VAR_TEMP
+  TRIG : BOOL ;	//Rising Edge Pusher 1 Out
+  PKT : BOOL ;	//This Event: Packet
+  DONE : BOOL ;	//Window Over
+  I : INT ;	//Loop Index
+  NOW : TIME ;	//SFC64
+  RET : INT ;	//SFC20 / SFC64 Return
+  P_SRC : DWORD ;	//Pointer Current Byte (DB12 / DB13)
+  P_PRV : DWORD ;	//Pointer Snapshot Byte (DB46)
+  P_BIT : DWORD ;	//Pointer Bitmap Bit (DB46)
+END_VAR
+BEGIN
+NETWORK
+TITLE =Enable / Reset
+
+      AN    DB46.DBX    0.0; // Enable = 0 -> Nothing
+      BEC   ; 
+      A     DB46.DBX    0.1; // Reset Request
+      JCN   R001; 
+
+      L     0; 
+      T     DB46.DBW    8; // Events_Pkt
+      T     DB46.DBW   10; // Events_Empty
+      CLR   ; 
+      =     DB46.DBX    0.2; // Armed
+      =     DB46.DBX    0.1; // Reset Done
+      OPN   DI    46; 
+      L     216; // Clear All Bitmaps DBB216...293
+      T     #I; 
+
+R002: L     #I; 
+      L     294; 
+      >=I   ; 
+      JC    R001; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_BIT; 
+      L     0; 
+      T     DIB [#P_BIT]; 
+      L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    R002; 
+
+R001: NOP   0; 
+NETWORK
+TITLE =Trigger - Pusher 1 Out (P4.5 Active Low)
+
+      AN    "P 4.5"; // Pusher 1 Extended
+      FP    DB46.DBX    0.4; 
+      =     #TRIG; 
+      A     #TRIG; 
+      AN    DB46.DBX    0.2; // Not Already Armed
+      JCN   T001; 
+
+      A     DB46.DBX   37.6; // Snapshot DB12.DBX21.6 (16 + 21 = 37) ELEVATOR_PACKET_ON
+      =     DB46.DBX    0.3; // This Event: Packet
+      SET   ; 
+      S     DB46.DBX    0.2; // Armed
+      CALL "TIME_TCK" (
+           RET_VAL                  := #NOW);
+      L     #NOW; 
+      T     DB46.DBD    4; // T_Start
+      A     DB46.DBX    0.3; 
+      JCN   T002; 
+
+      L     DB46.DBW    8; // Events_Pkt + 1
+      L     1; 
+      +I    ; 
+      T     DB46.DBW    8; 
+      JU    T003; 
+
+T002: L     DB46.DBW   10; // Events_Empty + 1
+      L     1; 
+      +I    ; 
+      T     DB46.DBW   10; 
+
+T003: OPN   DI    46; 
+      L     216; // Clear LAST Bitmap DBB216...241
+      T     #I; 
+
+T004: L     #I; 
+      L     242; 
+      >=I   ; 
+      JC    T001; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_BIT; 
+      L     0; 
+      T     DIB [#P_BIT]; 
+      L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    T004; 
+
+T001: NOP   0; 
+NETWORK
+TITLE =Window Running: Record Changed Bytes / Idle: Snapshot
+
+      AN    DB46.DBX    0.2; // Not Armed -> Snapshot
+      JC    S000; 
+
+      A     DB46.DBX    0.3; // Event Class (Read Before the DB Register Changes)
+      =     #PKT; 
+      CALL "TIME_TCK" (
+           RET_VAL                  := #NOW);
+      L     #NOW; 
+      L     DB46.DBD    4; 
+      -D    ; 
+      L     DB46.DBW    2; // Window_ms
+      ITD   ; 
+      >=D   ; 
+      =     #DONE; 
+//; DB12 Bytes 0...189 (Index 0...189)
+      OPN   DI    46; 
+      OPN   DB    12; 
+      L     0; 
+      T     #I; 
+
+C012: L     #I; 
+      L     190; 
+      >=I   ; 
+      JC    C013; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_SRC; 
+      L     #I; 
+      L     16; 
+      +I    ; 
+      SLD   3; 
+      T     #P_PRV; 
+      L     DBB [#P_SRC]; 
+      L     DIB [#P_PRV]; 
+      ==I   ; 
+      JC    N012; 
+
+      L     #I; // Changed: Bit = 216 x 8 + Index
+      ITD   ; 
+      L     L#1728; 
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // LAST
+      L     #P_BIT; 
+      L     L#208; // + 26 Bytes = PKT
+      +D    ; 
+      T     #P_BIT; 
+      A     #PKT; 
+      JCN   E012; 
+
+      SET   ; 
+      S     DIX [#P_BIT]; // PKT
+      JU    N012; 
+
+E012: L     #P_BIT; 
+      L     L#208; // + 26 Bytes = EMP
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // EMP
+
+N012: L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    C012; 
+
+//; DB13 Bytes 0...9 (Index 192...201)
+C013: OPN   DB    13; 
+      L     0; 
+      T     #I; 
+
+C113: L     #I; 
+      L     10; 
+      >=I   ; 
+      JC    C200; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_SRC; 
+      L     #I; 
+      L     206; 
+      +I    ; 
+      SLD   3; 
+      T     #P_PRV; 
+      L     DBB [#P_SRC]; 
+      L     DIB [#P_PRV]; 
+      ==I   ; 
+      JC    N113; 
+
+      L     #I; // Changed: Bit = 216 x 8 + 192 + Index
+      ITD   ; 
+      L     L#1920; 
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // LAST
+      L     #P_BIT; 
+      L     L#208; 
+      +D    ; 
+      T     #P_BIT; 
+      A     #PKT; 
+      JCN   E113; 
+
+      SET   ; 
+      S     DIX [#P_BIT]; // PKT
+      JU    N113; 
+
+E113: L     #P_BIT; 
+      L     L#208; 
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // EMP
+
+N113: L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    C113; 
+
+C200: A     #DONE; // Window Over -> Disarm
+      JCN   C999; 
+
+      R     DIX    0.2; // DB46.DBX0.2 Armed
+      JU    C999; 
+
+//; Idle: Snapshot DB12 + DB13 Into DB46 Every Scan
+
+S000: CALL SFC   20 (
+           SRCBLK                   := P#DB12.DBX 0.0 BYTE 190,
+           RET_VAL                  := #RET,
+           DSTBLK                   := P#DB46.DBX 16.0 BYTE 190);
+      CALL SFC   20 (
+           SRCBLK                   := P#DB13.DBX 0.0 BYTE 10,
+           RET_VAL                  := #RET,
+           DSTBLK                   := P#DB46.DBX 206.0 BYTE 10);
+
+C999: NOP   0; 
+END_FUNCTION
+
 ORGANIZATION_BLOCK "CYCLIC"
 TITLE =Main Cycle
 //v0.1 2026-11-20: FC9xx switches read from DB111 (kept at power-off) instead of
@@ -27535,8 +27844,10 @@ TITLE =Main Cycle
 //v1.9 2026-12-11: + CALL FC 1230 "LINE HOLD" before C10 (DB45; no effect while
 //DB45.DBX0.0 = 0). From the PLC copy ALL261211 (v1.7). v1.8 (file, never loaded) 
 //skipped.
-VERSION : 1.9
-
+//v1.10 2026-12-16: + CALL FC 1240 "HMI CHANGE RECORDER" as the LAST network (after
+//HMI COMMS and the shadow test): measurement only, writes DB46 only (which DB12 /
+//DB13 bytes change at Pusher 1 Out). Off: DB46.DBX0.0 = 0. Remove: load OB1 v1.9.
+VERSION : 1.10
 
 VAR_TEMP
   OB1_EV_CLASS : BYTE ;	//Bits 0-3 = 1 (Coming event), Bits 4-7 = 1 (Event class 1)
@@ -27579,7 +27890,6 @@ TITLE =Packet Counters
 //
 //
 //  CALL  "ELEVATOR TEST FUNCTION"
-
 
 NETWORK
 TITLE =Lauer Comms
@@ -27633,13 +27943,13 @@ NETWORK
 TITLE =Sensor Check - Foul Switching Counters (FC9 -> FC3, DB3) (v1.6)
 //   CALL  "SENSOR CHECK CALLS"        // FC9 - Measurement Only
 
-
 NETWORK
 TITLE =Program Init - Switch ON
 
       A     "M 0.3"; 
       A     "S 2.2"; 
       JNB   M022; 
+
       CALL "SETUP" ;
 
 M022: NOP   0; 
@@ -27687,6 +27997,7 @@ TITLE =NS12 HMI Data - Every 100 mS (Rising Edge of M6.1) (v1.7)
 //;
       A     #HMI_100MS; 
       JCN   H050; 
+
       CALL "HMI COMMS" ;// FC1200 v0.6
 
 H050: NOP   0; 
@@ -27694,6 +28005,11 @@ NETWORK
 TITLE =Elevator / Pusher 0 Shadow Test (FC1310 -> DB19, Measurement Onl
 
       CALL "ELEVATOR SAFETY TEST" ;
+
+NETWORK
+TITLE =v1.10 HMI Change Recorder (FC1240 -> DB46, Measurement Only)
+
+      CALL FC  1240 ;
 
 END_ORGANIZATION_BLOCK
 

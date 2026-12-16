@@ -1,0 +1,258 @@
+FUNCTION FC 1240 : VOID
+TITLE =HMI Change Recorder - Which DB12 / DB13 Bytes Change at Pusher 1 Out
+//v0.1 2026-12-16: MEASUREMENT ONLY (writes DB46 only). Called at the END of OB1
+//(after HMI COMMS). Idle: snapshot DB12 (190 bytes) + DB13 (10 bytes) into DB46
+//every scan. Rising edge of Pusher 1 Out (P4.5 = 0): event classified "packet" /
+//"no packet" from the snapshot (DB12.DBX21.6 ELEVATOR_PACKET_ON before the edge),
+//then for DB46.Window_ms every scan each DB12 / DB13 byte that differs from the
+//snapshot sets its bit in LAST + PKT or EMP (see DB46). Off: DB46.DBX0.0 = 0.
+//About 1...2 mS more scan time during the 1.5 s window only.
+NAME : HMI_REC
+VERSION : 0.1
+
+
+VAR_TEMP
+  TRIG : BOOL ;	//Rising Edge Pusher 1 Out
+  PKT : BOOL ;	//This Event: Packet
+  DONE : BOOL ;	//Window Over
+  I : INT ;	//Loop Index
+  NOW : TIME ;	//SFC64
+  RET : INT ;	//SFC20 / SFC64 Return
+  P_SRC : DWORD ;	//Pointer Current Byte (DB12 / DB13)
+  P_PRV : DWORD ;	//Pointer Snapshot Byte (DB46)
+  P_BIT : DWORD ;	//Pointer Bitmap Bit (DB46)
+END_VAR
+BEGIN
+NETWORK
+TITLE =Enable / Reset
+
+      AN    DB46.DBX    0.0; // Enable = 0 -> Nothing
+      BEC   ; 
+      A     DB46.DBX    0.1; // Reset Request
+      JCN   R001; 
+
+      L     0; 
+      T     DB46.DBW    8; // Events_Pkt
+      T     DB46.DBW   10; // Events_Empty
+      CLR   ; 
+      =     DB46.DBX    0.2; // Armed
+      =     DB46.DBX    0.1; // Reset Done
+      OPN   DI    46; 
+      L     216; // Clear All Bitmaps DBB216...293
+      T     #I; 
+
+R002: L     #I; 
+      L     294; 
+      >=I   ; 
+      JC    R001; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_BIT; 
+      L     0; 
+      T     DIB [#P_BIT]; 
+      L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    R002; 
+
+R001: NOP   0; 
+NETWORK
+TITLE =Trigger - Pusher 1 Out (P4.5 Active Low)
+
+      AN    "P 4.5"; // Pusher 1 Extended
+      FP    DB46.DBX    0.4; 
+      =     #TRIG; 
+      A     #TRIG; 
+      AN    DB46.DBX    0.2; // Not Already Armed
+      JCN   T001; 
+
+      A     DB46.DBX   37.6; // Snapshot DB12.DBX21.6 (16 + 21 = 37) ELEVATOR_PACKET_ON
+      =     DB46.DBX    0.3; // This Event: Packet
+      SET   ; 
+      S     DB46.DBX    0.2; // Armed
+      CALL "TIME_TCK" (
+           RET_VAL                  := #NOW);
+      L     #NOW; 
+      T     DB46.DBD    4; // T_Start
+      A     DB46.DBX    0.3; 
+      JCN   T002; 
+
+      L     DB46.DBW    8; // Events_Pkt + 1
+      L     1; 
+      +I    ; 
+      T     DB46.DBW    8; 
+      JU    T003; 
+
+T002: L     DB46.DBW   10; // Events_Empty + 1
+      L     1; 
+      +I    ; 
+      T     DB46.DBW   10; 
+
+T003: OPN   DI    46; 
+      L     216; // Clear LAST Bitmap DBB216...241
+      T     #I; 
+
+T004: L     #I; 
+      L     242; 
+      >=I   ; 
+      JC    T001; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_BIT; 
+      L     0; 
+      T     DIB [#P_BIT]; 
+      L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    T004; 
+
+T001: NOP   0; 
+NETWORK
+TITLE =Window Running: Record Changed Bytes / Idle: Snapshot
+
+      AN    DB46.DBX    0.2; // Not Armed -> Snapshot
+      JC    S000; 
+
+      A     DB46.DBX    0.3; // Event Class (Read Before the DB Register Changes)
+      =     #PKT; 
+      CALL "TIME_TCK" (
+           RET_VAL                  := #NOW);
+      L     #NOW; 
+      L     DB46.DBD    4; 
+      -D    ; 
+      L     DB46.DBW    2; // Window_ms
+      ITD   ; 
+      >=D   ; 
+      =     #DONE; 
+//; DB12 Bytes 0...189 (Index 0...189)
+      OPN   DI    46; 
+      OPN   DB    12; 
+      L     0; 
+      T     #I; 
+
+C012: L     #I; 
+      L     190; 
+      >=I   ; 
+      JC    C013; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_SRC; 
+      L     #I; 
+      L     16; 
+      +I    ; 
+      SLD   3; 
+      T     #P_PRV; 
+      L     DBB [#P_SRC]; 
+      L     DIB [#P_PRV]; 
+      ==I   ; 
+      JC    N012; 
+
+      L     #I; // Changed: Bit = 216 x 8 + Index
+      ITD   ; 
+      L     L#1728; 
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // LAST
+      L     #P_BIT; 
+      L     L#208; // + 26 Bytes = PKT
+      +D    ; 
+      T     #P_BIT; 
+      A     #PKT; 
+      JCN   E012; 
+
+      SET   ; 
+      S     DIX [#P_BIT]; // PKT
+      JU    N012; 
+
+E012: L     #P_BIT; 
+      L     L#208; // + 26 Bytes = EMP
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // EMP
+
+N012: L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    C012; 
+
+//; DB13 Bytes 0...9 (Index 192...201)
+C013: OPN   DB    13; 
+      L     0; 
+      T     #I; 
+
+C113: L     #I; 
+      L     10; 
+      >=I   ; 
+      JC    C200; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_SRC; 
+      L     #I; 
+      L     206; 
+      +I    ; 
+      SLD   3; 
+      T     #P_PRV; 
+      L     DBB [#P_SRC]; 
+      L     DIB [#P_PRV]; 
+      ==I   ; 
+      JC    N113; 
+
+      L     #I; // Changed: Bit = 216 x 8 + 192 + Index
+      ITD   ; 
+      L     L#1920; 
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // LAST
+      L     #P_BIT; 
+      L     L#208; 
+      +D    ; 
+      T     #P_BIT; 
+      A     #PKT; 
+      JCN   E113; 
+
+      SET   ; 
+      S     DIX [#P_BIT]; // PKT
+      JU    N113; 
+
+E113: L     #P_BIT; 
+      L     L#208; 
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // EMP
+
+N113: L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    C113; 
+
+C200: A     #DONE; // Window Over -> Disarm
+      JCN   C999; 
+
+      R     DIX    0.2; // DB46.DBX0.2 Armed
+      JU    C999; 
+
+//; Idle: Snapshot DB12 + DB13 Into DB46 Every Scan
+
+S000: CALL SFC   20 (
+           SRCBLK                   := P#DB12.DBX 0.0 BYTE 190,
+           RET_VAL                  := #RET,
+           DSTBLK                   := P#DB46.DBX 16.0 BYTE 190);
+      CALL SFC   20 (
+           SRCBLK                   := P#DB13.DBX 0.0 BYTE 10,
+           RET_VAL                  := #RET,
+           DSTBLK                   := P#DB46.DBX 206.0 BYTE 10);
+
+C999: NOP   0; 
+END_FUNCTION
