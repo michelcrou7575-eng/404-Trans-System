@@ -180,6 +180,7 @@ See **[DOWNLOAD_PROCEDURE_2026-11-27.md](DOWNLOAD_PROCEDURE_2026-11-27.md)**: se
 | 2026-12-15 | **FC1200 v1.2 loaded, all graphics OK** (user) | Pushers from the proxes, elevator synced, NS12 Visible = TRUE. DB12.DBB5 showed 254 until v1.2 was loaded (old inverted value) |
 | 2026-12-15 | **FC1200 v1.3**: elevator graphic learns the real travel time (user: count faster) | Up / down full travel measured at each arrival ("HMI_UPDATE".HMI_SPARE4 up, SPARE3 down, 100 mS units; SPARE5 time moving, SPARE2 start end), 8 positions spread over it; ends exact P4.0 / P4.3; first travel each way 2 s until learned. Graphic Init no longer resets MB136. Load FC1200 any time |
 | 2026-12-15 | FC1200 v1.3 loaded (user), elevator graphic test | Check HMI_UPDATE.HMI_SPARE4 / SPARE3 learned after the first full up / down travel |
+| 2026-12-16 | **FC1200 v1.3 VERIFIED: elevator graphic in sync** (user) | Learning stays ON (a few instructions / 100 mS, follows VFD / load / wear changes, only full travels learned) |
 | 2026-12-10 | DB30 v1.0 + FC1210 v1.1 loaded (user) | DB30.DBW20 = calibrated C10 width for the NS12 (DB0030_DBW00020) |
 | 2026-12-10 | C10 width calibration (DB30.DBW32 = 527 set live by user) -> DB30 v1.0 + FC1210 v1.1 | Width 402 mm vs 410 real (was 479 / 435). C10 real speed 472 mm/s, not 510. See 7u |
 | 2026-12-10 | C10 width by interrupt ON (DB40 v0.5, OB40 v0.7, FC1210 v1.0, HW ch 4-5) | First reading at a transfer start (counts reset): last widths S5 482 / S6 461 mm |
