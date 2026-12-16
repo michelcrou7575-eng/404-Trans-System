@@ -1,0 +1,779 @@
+DATA_BLOCK "HMI_DB"
+TITLE =
+//v0.2 2026-12-16: NAMES ONLY (same structure, same addresses, same initial
+//values): fields used neither by the PLC program nor by the NS12 renamed SPARE_Xb_b
+///SPARE_Wnn (old name in the comment), see HMI_NS12/DB12_USAGE_2026-12-16.md.
+//DBX132.0...133.7 (were BOOL_SPARE2279...22724) named HOLD_C.. = copy of
+//DB45.DBB3 / DBB5 by FC1200 (NS12 HOLD signs). The CPU does not store DB field
+//names: NO DB12 download needed (offline project only). If DB12 is downloaded
+//anyway, write down CONV_7_POS_mS / CONV_8_POS_FWD_mS / REV / CONV_9_POS_mS
+//first (actual values return to the initial values).
+VERSION : 0.2
+
+
+  STRUCT 	
+   SPARE_X0_0 : BOOL ;	//v0.2 SPARE (was GRAPHIC_INIT, unused)
+   SPARE_X0_1 : BOOL ;	//v0.2 SPARE (was EMERGENCY_BLINK, unused)
+   SPARE_X0_2 : BOOL ;	//v0.2 SPARE (was TRANS_SYSTEM_ON_SW, unused)
+   COMPRESSED_AIR : BOOL ;	//FLS Compressed Air
+   TRANS_SYSTEM_RUN_STATUS : BOOL ;	//FLS 508 Link Run SW - Diabled
+   SPARE_X0_5 : BOOL ;	//v0.2 SPARE (was PACKET_in_FLIPPER_SW, unused)
+   SERVICE_INIT_PB : BOOL ;	//FLS Service Initialisation PB
+   ALL_SERVICE_ENABLE_SW : BOOL ;	//FLS All Services Enable Switch
+   SERVICE_SW_1_STATUS : BOOL ;	//FLS Service 1 Switch
+   SERVICE_SW_2_STATUS : BOOL ;	//FLS Service 2 Switch
+   SERVICE_SW_3_STATUS : BOOL ;	//FLS Service 3 Switch
+   SERVICE_SW_1_2_STATUS : BOOL ;	//FLS Service 1 or 2 Switch
+   HMI_TST_SWITCH : BOOL ;	//FL Test Switch PB - Main Screen
+   HMI_TST_SWITCH_STATUS : BOOL ;	//FL Test Switch Status - Main Screen
+   SERVICE_SW_2_TIME_ADJ : BOOL ;	//FLS Service 2 Switch - Time Adjust
+   PACKETIZER_GATE_STATUS : BOOL ;	//FLS 2145 Packetizer Flap Gate - Status Bit
+   E_STOP_CONSOLE_STATUS : BOOL ;	//FL E-Stop Console
+   E_STOP_ELEVATOR_STATUS : BOOL ;	//FL E-Stop Elevator
+   E_STOP_FLIPPER_STATUS : BOOL ;	//FL E-Stop Flipper
+   E_STOP_LOADER_STATUS : BOOL ;	//FL E-Stop Loader
+   HAND_FEED_ARROW_STATUS : BOOL ;	//FL Hand Feed Arrow
+   ELEVATOR_DOOR_STATUS : BOOL ;	//FL Elevator Door
+   FLIPPER_DOOR_STATUS : BOOL ;	//FL Flipper Door
+   LOADER_DOOR_STATUS : BOOL ;	//FL Loader Door
+   LIGHT_BARRIER_1_STATUS : BOOL ;	//FL Light Barrier 1 - B5.4 Conveyor 1 Exit - Status Bit
+   LIGHT_BARRIER_2_STATUS : BOOL ;	//FL Light Barrier 2 - B5.5 Conveyor 2 InFeed - Status Bit
+   LIGHT_BARRIER_3_STATUS : BOOL ;	//FL Light Barrier 3 - B6.0 Conveyor 2 Presence - Status Bit
+   LIGHT_BARRIER_4_STATUS : BOOL ;	//FL Light Barrier 4 - B6.1 Conveyor 2 Exit - Status Bit
+   LIGHT_BARRIER_5_STATUS : BOOL ;	//FL Light Barrier 5 - B6.2 Conveyor 3 InFeed - Status Bit
+   LIGHT_BARRIER_6_STATUS : BOOL ;	//FL Light Barrier 6 - B6.4 Conveyor 3 Exit - Status Bit
+   LIGHT_BARRIER_B_STATUS : BOOL ;	//FL Light Barrier B - B5.2 Elevator Limit - Status Bit
+   LIGHT_BARRIER_A_STATUS : BOOL ;	//FL Light Barrier A - B5.1 Elevator InFeed - Status Bit
+   PUSHER_0_MOTION_0 : BOOL ;	//FL Pusher 0 Motion
+   PUSHER_0_MOTION_1 : BOOL ;	//FL Pusher 0 Motion
+   PUSHER_0_MOTION_2 : BOOL ;	//FL Pusher 0 Motion
+   PUSHER_0_MOTION_3 : BOOL ;	//FL Pusher 0 Motion
+   PUSHER_0_MOTION_4 : BOOL ;	//FL Pusher 0 Motion
+   PUSHER_0_MOTION_5 : BOOL ;	//FL Pusher 0 Motion
+   PUSHER_0_MOTION_6 : BOOL ;	//FL Pusher 0 Motion
+   PUSHER_0_MOTION_7 : BOOL ;	//FL Pusher 0 Motion
+   ELEVATOR_MOTION_0 : BOOL ;	//FL Elevator Motion
+   ELEVATOR_MOTION_1 : BOOL ;	//FL Elevator Motion
+   ELEVATOR_MOTION_2 : BOOL ;	//FL Elevator Motion
+   ELEVATOR_MOTION_3 : BOOL ;	//FL Elevator Motion
+   ELEVATOR_MOTION_4 : BOOL ;	//FL Elevator Motion
+   ELEVATOR_MOTION_5 : BOOL ;	//FL Elevator Motion
+   ELEVATOR_MOTION_6 : BOOL ;	//FL Elevator Motion
+   ELEVATOR_MOTION_7 : BOOL ;	//FL Elevator Motion
+   PUSHER_1_MOTION_0 : BOOL ;	//FL Pusher 1 Motion
+   PUSHER_1_MOTION_1 : BOOL ;	//FL Pusher 1 Motion
+   PUSHER_1_MOTION_2 : BOOL ;	//FL Pusher 1 Motion
+   PUSHER_1_MOTION_3 : BOOL ;	//FL Pusher 1 Motion
+   PUSHER_1_MOTION_4 : BOOL ;	//FL Pusher 1 Motion
+   PUSHER_1_MOTION_5 : BOOL ;	//FL Pusher 1 Motion
+   PUSHER_1_MOTION_6 : BOOL ;	//FL Pusher 1 Motion
+   PUSHER_1_MOTION_7 : BOOL ;	//FL Pusher 1 Motion
+   PUSHER_2_MOTION_0 : BOOL ;	//FL Pusher 2 Motion
+   PUSHER_2_MOTION_1 : BOOL ;	//FL Pusher 2 Motion
+   PUSHER_2_MOTION_2 : BOOL ;	//FL Pusher 2 Motion
+   PUSHER_2_MOTION_3 : BOOL ;	//FL Pusher 2 Motion
+   PUSHER_2_MOTION_4 : BOOL ;	//FL Pusher 2 Motion
+   PUSHER_2_MOTION_5 : BOOL ;	//FL Pusher 2 Motion
+   PUSHER_2_MOTION_6 : BOOL ;	//FL Pusher 2 Motion
+   PUSHER_2_MOTION_7 : BOOL ;	//FL Pusher 2 Motion (v0.2 comment fixed: was "Trans System - Clearing")
+   ELEVATOR_MOTOR_STATUS : BOOL ;	//FL Elevator - Motor M42.0 Status Bit
+   PUSHER_1_MOTOR_STATUS : BOOL ;	//FL Pusher 1 - Motor M42.6 Status Bit
+   CONVEYOR_1_MOTOR_STATUS : BOOL ;	//FL Conv 1 - Motor M43.0 Status Bit
+   CONVEYOR_2B_MOTOR_STATUS : BOOL ;	//FL Conv 2 Belt - Motor M43.4 Status Bit
+   CONVEYOR_2R_MOTOR_STATUS : BOOL ;	//FL Conv 2 Roller - Motor M43.5 Status Bit
+   CONVEYOR_3_MOTOR_STATUS : BOOL ;	//FL Conveyor 3 - Motor M44.0 Status Bit
+   CONVEYOR_4_MOTOR_STATUS : BOOL ;	//FL Conveyor 4 - Motor M44.3 Status Bit
+   CONVEYOR_5_MOTOR_STATUS : BOOL ;	//FL Conveyor 5 - Motor M45.0 Status Bit
+   CONVEYOR_6_MOTOR_STATUS : BOOL ;	//FL Conveyor 6 - Motor M45.3 Status Bit
+   CONVEYOR_7_MOTOR_STATUS : BOOL ;	//FL Conveyor 7 - Motor M45.6 Status Bit
+   FLIPPER_MOTOR_STATUS : BOOL ;	//FL Flipper Flip - Motor M46.0 Status Bit
+   CONVEYOR_8_MOTOR_STATUS : BOOL ;	//FL Conveyor 8 - Motor M46.4 Status Bit
+   TURNTABLE_MOTOR_STATUS : BOOL ;	//FL TurnTable - Motor M47.0 Status Bit
+   CONVEYOR_9_MOTOR_STATUS : BOOL ;	//FL Conveyor 9 - Motor M47.5 Status Bit
+   PUSHER_2_MOTOR_STATUS : BOOL ;	//FL Pusher 2 - Motor M47.6 Status Bit
+   CONVEYOR_10_MOTOR_STATUS : BOOL ;	//FL Conveyor 10 - Motor M48.0 Status Bit
+   CONVEYOR_11_MOTOR_STATUS : BOOL ;	//FL Conveyor 11 - Motor M48.3 Status Bit
+   CONVEYOR_12_MOTOR_STATUS : BOOL ;	//FL Conveyor 12 - Motor M48.6 Status Bit
+   CONVEYOR_13_MOTOR_STATUS : BOOL ;	//FL Conveyor 13 - Motor M49.0 Status Bit
+   CONVEYOR_21_MOTOR_STATUS : BOOL ;	//FL Conveyor 21 - Motor M53.2 Status Bit
+   CONVEYOR_22_MOTOR_STATUS : BOOL ;	//FL Conveyor 22 - Motor M53.4 Status Bit
+   CONVEYOR_23_MOTOR_STATUS : BOOL ;	//FL Conveyor 23 - Motor M54.0 Status Bit
+   LOADER_LIFT_MOTOR_STATUS : BOOL ;	//FL Loader Lift - Motor M50.0 Status Bit
+   LOADER_FING_MOTOR_STATUS : BOOL ;	//FL Loader Fingers - Motor M50.5 Status Bit
+   LOADER_BELT_MOTOR_STATUS : BOOL ;	//FL Loader Belt - Motor M51.0 Status Bit
+   LIGHT_BARRIER_7_STATUS : BOOL ;	//FL Light Barrier 7 - B6.7 Conv 4 InFeed Sens - Status
+   LIGHT_BARRIER_8_STATUS : BOOL ;	//FL Light Barrier 8 - B7.0 Conv 4 Exit Sens - Status
+   LIGHT_BARRIER_9_STATUS : BOOL ;	//FL Light Barrier 9 - B7.1 Conv 5 Exit Sens - Status
+   LIGHT_BARRIER_10_STATUS : BOOL ;	//FL Light Barrier 10 - B7.2 Conv 6 Slow Sens - Status Bit
+   LIGHT_BARRIER_11_STATUS : BOOL ;	//FL Light Barrier 11 - B7.3 Conv 6 Exit Sens - Status Bit
+   LIGHT_BARRIER_12_STATUS : BOOL ;	//FL Light Barrier 12 - B7.4 Flipper InFeed Sens - Status Bit
+   LIGHT_BARRIER_13_STATUS : BOOL ;	//FL Light Barrier 13 - B8.2 Flipper Exit Sens - Status Bit
+   LIGHT_BARRIER_14_STATUS : BOOL ;	//FL Light Barrier 14 - B9.6 Conv 9 InFeed Sens - Status Bit
+   LIGHT_BARRIER_15_STATUS : BOOL ;	//FL Light Barrier 15 - B9.7 Conv 9 Packet Sens - Status Bit
+   LIGHT_BARRIER_16_STATUS : BOOL ;	//FL Light Barrier 16 - B10.3 Conv 10 Start Sens - Status Bit
+   LIGHT_BARRIER_17_STATUS : BOOL ;	//FL Light Barrier 17 - B10.4 Conv 10 InFeed Sens - Status Bit
+   LIGHT_BARRIER_18_STATUS : BOOL ;	//FL Light Barrier 18 - B10.5 Conv 10 Full Sens - Status Bit
+   LIGHT_BARRIER_19_STATUS : BOOL ;	//FL Light Barrier 19 - B10.6 Conv 10 Exit Sens - Status Bit
+   LIGHT_BARRIER_20_STATUS : BOOL ;	//FL Light Barrier 20 - B10.7 Conv 11 Exit Sens - Status Bit
+   LIGHT_BARRIER_21_STATUS : BOOL ;	//FL Light Barrier 21 - B11.0 Conv 12 Exit Sens - Status Bit- Status Bit
+   LIGHT_BARRIER_22_STATUS : BOOL ;	//FL Light Barrier 22 - B11.1 Conv 13 Slow Sens - Status Bit
+   LIGHT_BARRIER_23_STATUS : BOOL ;	//FL Light Barrier 23 - B11.2 Conv 13 Exit Sens - Status Bit
+   LIGHT_BARRIER_24_STATUS : BOOL ;	//FL Light Barrier 24 - B12.3 Fingers Delivery Sens - Status Bit
+   LIGHT_BARRIER_25_STATUS : BOOL ;	//FL Light Barrier 25 - B13.0 Loader Empty Sens - Status Bit
+   LIGHT_BARRIER_26_STATUS : BOOL ;	//FL Light Barrier 26 - B15.4 Conv 21 Exit Sens - Status Bit
+   LIGHT_BARRIER_27_STATUS : BOOL ;	//FL Light Barrier 27 - B15.5 Conv 22 Exit Sens - Status Bit
+   LIGHT_BARRIER_28_STATUS : BOOL ;	//FL Light Barrier 28 - B15.6 Conv 23 Slow Sens - Status Bit
+   LIGHT_BARRIER_29_STATUS : BOOL ;	//FL Light Barrier 29 - B15.7 Conv 23 Exit Sens - Status Bit
+   LIGHT_BARRIER_30_STATUS : BOOL ;	//FL Light Barrier 30 - B35.2 Conv 0 InFeed Sens - Status Bit
+   LIGHT_BARRIER_31_STATUS : BOOL ;	//FL Light Barrier 31 - B35.3 Conv 0 Exit Sens - Status Bit
+   LIGHT_BARRIER_32_STATUS : BOOL ;	//FL Light Barrier 32 - B35.4 Conv 0 Length Sens - Status Bit
+   PROX_9_STATUS : BOOL ;	//FL Prox 9 - P8.5 TurnTable Rotation InFeed Slow - Status Bit
+   PROX_10_STATUS : BOOL ;	//FL Prox 10 - P8.6 TurnTable Rotation InFeed Stop - Status Bit
+   PROX_11_STATUS : BOOL ;	//FL Prox 11 - P9.2 TurnTable Rotation Exit Slow - Status Bit
+   PROX_12_STATUS : BOOL ;	//FL Prox 12 - P9.3 TurnTable Rotation Exit Stop - Status Bit
+   PROX_13_STATUS : BOOL ;	//FL Prox 13 - P10.0 Pusher 2 Retract Sens - Status Bit
+   PROX_14_STATUS : BOOL ;	//FL Prox 14 - P10.1 Pusher 2 Extend Sens - Status Bit
+   PROX_15_STATUS : BOOL ;	//FL Prox 15 - P15.0 Pivot 10 High Sens - Status Bit
+   PROX_16_STATUS : BOOL ;	//FL Prox 16 - P15.1 Pivot 10 Low Sens - Status Bit
+   PROX_17_STATUS : BOOL ;	//FL Prox 17 - P13.2 Loader H Level Stop - Status Bit
+   PROX_18_STATUS : BOOL ;	//FL Prox 18 - P13.1 Loader H Level Slow - Status Bit
+   PROX_19_STATUS : BOOL ;	//FL Prox 19 - P11.4 Loader L Level Stop - Status Bit
+   PROX_20_STATUS : BOOL ;	//FL Prox 20 - P11.5 Loader L Level Slow - Status Bit
+   PROX_21_STATUS : BOOL ;	//FL Prox 21 - P11.6 Loader Slow Bot - Status Bit
+   PROX_22_STATUS : BOOL ;	//FL Prox 22 - P11.7 Loader Stop Bot - Status Bit
+   PROX_23_STATUS : BOOL ;	//FL Prox 23 - P12.0 Loader Finger Retract - Status Bit
+   PROX_24_STATUS : BOOL ;	//FL Prox 24 - P12.1 Loader Finger Extend - Status Bit
+   TRANS_SYSTEM_CLEARINGG : BOOL ;	//FP One Shot
+   FP132 : BOOL ;	//FP One Shot
+   SPARE_X16_5 : BOOL ;	//v0.2 SPARE (was FP133, old pusher 0 step edge)
+   SPARE_X16_6 : BOOL ;	//v0.2 SPARE (was FP134, old elevator step edge)
+   SPARE_X16_7 : BOOL ;	//v0.2 SPARE (was FP135, old pusher 1 step edge)
+   TURNTABLE_DELIV_POSITION : BOOL ;	//FL TurnTable Delivery Position
+   TURNTABLE_REVERSE_ARROW : BOOL ;	//FL TurnTable Arrow Reverse Packet
+   TURNTABLE_DIR_SELECT_SW : BOOL ;	//FL TurnTable Direction Select SW
+   SPARE_X17_3 : BOOL ;	//v0.2 SPARE (was TURNTABLE_FLICK_MOTION, unused)
+   SPARE_X17_4 : BOOL ;	//v0.2 SPARE (was FP140, old pusher 2 step edge)
+   FP141 : BOOL ;	//FP One Shot
+   SPARE_X17_6 : BOOL ;	//v0.2 SPARE (was FP142, unused)
+   SPARE_X17_7 : BOOL ;	//v0.2 SPARE (was FP143, unused)
+   PROX_1_STATUS : BOOL ;	//FL Prox 1 - P4.0 Elevator Bottom Position - Status Bit
+   PROX_2_STATUS : BOOL ;	//FL Prox 2 - P4.1 Elevator SlowDown Bot - Status Bit
+   PROX_3_STATUS : BOOL ;	//FL Prox 3 - P4.2 Elevator SlowDown Top - Status Bit
+   PROX_4_STATUS : BOOL ;	//FL Prox 4 - P4.3 Elevator Top Position - Status Bit
+   PROX_5_STATUS : BOOL ;	//FL Prox 5 - P4.4 Pusher 1 Home - Status Bit
+   PROX_6_STATUS : BOOL ;	//FL Prox 6 - P4.5 Pusher 1 Limit - Status Bit
+   PROX_7_STATUS : BOOL ;	//FL Prox 7 - P8.0 Flipper Fingers Right Position - Status Bit
+   PROX_8_STATUS : BOOL ;	//FL Prox 8 - P8.1 Flipper Fingers Left Position - Status Bit
+   LOADER_MOTION_0 : BOOL ;	//FL Loader Motion
+   LOADER_MOTION_1 : BOOL ;	//FL Loader Motion
+   LOADER_MOTION_2 : BOOL ;	//FL Loader Motion
+   LOADER_MOTION_3 : BOOL ;	//FL Loader Motion
+   LOADER_MOTION_4 : BOOL ;	//FL Loader Motion
+   LOADER_MOTION_5 : BOOL ;	//FL Loader Motion
+   LOADER_MOTION_6 : BOOL ;	//FL Loader Motion
+   LOADER_MOTION_7 : BOOL ;	//FL Loader Motion
+   SERVICE_SSW_MAIN : BOOL ;	//FL Service SW Main Screen
+   SERVICE_SSW_STATUS : BOOL ;	//FL Service SW Main Screen - Status
+   CLEARING_SSW_MAIN : BOOL ;	//FL Clearing SW Main Screen
+   CLEARING_SSW_STATUS : BOOL ;	//FL Clearing SW Main Screen - Status
+   MAN_FEED_SSW_MAIN : BOOL ;	//FL Hand Feed SW Main Screen
+   MAN_FEED_SSW_STATUS : BOOL ;	//FL Hand Feed SW Main Screen - Status
+   TURNTABLE_SSW_MAIN : BOOL ;	//FL Turn Table Turn SW = 0:CCW - 1:CW Main Screen
+   TURNTABLE_SSW_STATUS : BOOL ;	//FL Turn Table Select Main Screen - Status
+   FLIPPER_SSW_MAIN : BOOL ;	//FL Flipper SW Main Screen
+   FLIPPER_SSW_STATUS : BOOL ;	//FL Flipper SW Main Screen - Status
+   ROLLER_SSW_MAIN : BOOL ;	//FL Roller SW Main Screen
+   ROLLER_SSW_STATUS : BOOL ;	//FL Roller SW Main Screen - Status
+   ELEVATOR_ROUND_TRIP_SSW : BOOL ;	//FL Elevator - Round Trip PB
+   INIT_PB_SHOW : BOOL ;	//FL INIT PB Showing on HMI Service Screen
+   ELEVATOR_PACKET_ON : BOOL ;	//FL Packet Present
+   PUSHER_0_OUT : BOOL ;	//FL Pusher 0 is not Home !
+   HMI_PUSHER_0_TEST_SSW : BOOL ;	//FL Pusher 0 SW
+   HMI_ELEVATOR_SERVICE_SSW : BOOL ;	//FL Elevator Service SW
+   HMI_ELEVATOR_TEST_DN_SSW : BOOL ;	//FL Elevator DN PB
+   HMI_ELEVATOR_TEST_UP_SSW : BOOL ;	//FL Elevator UP PB
+   HMI_ROLLER_TEST_FWD_SSW : BOOL ;	//FL Roller FWD SW
+   HMI_ROLLER_TEST_REV_SSW : BOOL ;	//FL Roller REV SW
+   HMI_PUSHER_1_TEST_SSW : BOOL ;	//FL Pusher 1 SW
+   HMI_CONVEYOR_1_TEST_SSW : BOOL ;	//FL Conv 1 SW
+   HMI_CONVEYOR_2B_TEST_SSW : BOOL ;	//FL Conv 2 Belt SW
+   HMI_CONVEYOR_2L_TEST_SSW : BOOL ;	//FL Conv 2 Lift SW
+   HMI_CONVEYOR_2R_TEST_SSW : BOOL ;	//FL Conv 2 Roller SW
+   HMI_CONVEYOR_3_TEST_SSW : BOOL ;	//FL Conv 3 SW
+   HMI_CONVEYOR_4_TEST_SSW : BOOL ;	//FL Conv 4 SW
+   HMI_CONVEYOR_5_TEST_SSW : BOOL ;	//FL Conv 5 SW
+   HMI_CONVEYOR_6_TEST_SSW : BOOL ;	//FL Conv 6 SW
+   HMI_CONVEYOR_7_TEST_SSW : BOOL ;	//FL Flipper Conv 7 SW
+   HMI_CONVEYOR_8_TEST_SSW : BOOL ;	//FL Turn Table Conv 8 SW
+   HMI_TURNTABLE_CCW_SSW : BOOL ;	//FL Turn Table / Conveyor CCW PB
+   HMI_TURNTABLE_CW_SSW : BOOL ;	//FL Turn Table / Conveyor CW PB
+   HMI_FLIPPER_SERVICE_SSW : BOOL ;	//FL Flipper Service SW
+   HMI_FLIPPER_FLIP_SSW : BOOL ;	//FL Flipper - Flip PB
+   HMI_CONVEYOR_9_TEST_SSW : BOOL ;	//FL Conv 9 SW
+   HMI_PUSHER_2_TEST_SSW : BOOL ;	//FL Pusher 2 SW
+   HMI_PIVOT_SERVICE_SSW : BOOL ;	//FL Conv 10 - Pivot Service SW
+   HMI_PIVOT_TEST_DN_SSW : BOOL ;	//FL Conv 10 - Pivot DN PB
+   HMI_PIVOT_TEST_UP_SSW : BOOL ;	//FL Conv 10 - Pivot UP PB
+   C10_PIVOT_LOCK_UP : BOOL ;	//FL Conv 10 - Pivot Lock UP Toggle PB
+   C10_PIVOT_LOCK_DOWN : BOOL ;	//FL Conv 10 - Pivot Lock DN Toggle PB
+   TURNTABLE_SERVICE_PBSHOW : BOOL ;	//FL TurnTable Service PB SHOW
+   TURNTABLE_SERVICE_SSW : BOOL ;	//FL TurnTable Service SW
+   HMI_CONVEYOR_10_TEST_SSW : BOOL ;	//FL Conv 10 - Conveyor SW
+   LOADER_FING_SERVICE_SSW : BOOL ;	//FL Loader Service SW - Fingers
+   LOADER_LIFT_SERVICE_SSW : BOOL ;	//FL Loader Service SW - Lift
+   LOADER_LIFT_TOP_PB : BOOL ;	//FL Loader Lift - TOP PB
+   LOADER_LIFT_UP_PB : BOOL ;	//FL Loader Lift - UP PB
+   LOADER_LIFT_DN_PB : BOOL ;	//FL Loader Lift - DOWN PB
+   FINGER_RETRACT_TEST_PB : BOOL ;	//FL Loader Fingers Retract PB
+   FINGER_EXTEND_TEST_PB : BOOL ;	//FL Loader Fingers Extend PB
+   FINGER_TILT_TEST_PB : BOOL ;	//FL Loader Fingers Tilt Down PB
+   FINGER_BELT_TEST_SW : BOOL ;	//FL Loader Fingers Belt SW
+   HMI_CONVEYOR_11_TEST_SSW : BOOL ;	//FL Conv 11 Test SW
+   HMI_CONVEYOR_12_TEST_SSW : BOOL ;	//FL Conv 12 Test SW
+   HMI_CONVEYOR_13_TEST_SSW : BOOL ;	//FL Conv 13 Test SW
+   HMI_CONVEYOR_21_TEST_SSW : BOOL ;	//FL Conv 21 Test SW
+   HMI_CONVEYOR_22_TEST_SSW : BOOL ;	//FL Conv 22 Test SW
+   HMI_CONVEYOR_23_TEST_SSW : BOOL ;	//FL Conv 23 Test SW
+   CONVEYOR_0_MOTOR_STATUS : BOOL ;	//FL Conveyor 0 - Motor M62.0 Status Bit
+   PUSHER_0_MOTOR_STATUS : BOOL ;	//FL Pusher 0 - Motor M62.2 Status Bit
+   PUSHER_0_COLOR_WORD : WORD ;	//WD Pusher 0 - 2145 - Motor Status Color
+   CONV_0_COLOR_WORD : WORD ;	//WD Conveyor 0 - 2145 - Motor Status Color
+   ELEVATOR_COLOR_WORD : WORD  := W#16#3226;	//WD Elevator - Motor Status Color
+   PUSHER_1_COLOR_WORD : WORD ;	//WD Pusher 1 - Motor Status Color
+   CONV_1_COLOR_WORD : WORD ;	//WD Conv 1 - Motor Status Color
+   CONV_2_BELT_COLOR_WORD : WORD ;	//WD Conv 2 Belt - Motor Status Color
+   LIFT_ROLLER_2_COLOR_WORD : WORD ;	//WD Lift 2 Roller - Actuator Status Color
+   CONV_2_ROLLER_COLOR_WORD : WORD ;	//WD Conv 2 Roller - Motor Status Color
+   CONV_3_COLOR_WORD : WORD ;	//WD Conveyor 3 - Motor Status Color
+   CONV_4_COLOR_WORD : WORD ;	//WD Conveyor 4 - Motor Status Color
+   CONV_5_COLOR_WORD : WORD ;	//WD Conveyor 5 - Motor Status Color
+   CONV_6_COLOR_WORD : WORD ;	//WD Conveyor 6 - Motor Status Color
+   CONV_7_COLOR_WORD : WORD ;	//WD Conveyor 7 - Motor Status Color
+   SPARE_W54 : WORD ;	//v0.2 SPARE (was FLIPPER_COLOR_WORD, not written since FC1200 v0.5)
+   CONV_8_COLOR_WORD : WORD ;	//WD Conveyor 8 - Motor M46.4 Status Color
+   SPARE_W58 : WORD ;	//v0.2 SPARE (was TURN_TABLE_COLOR_WORD, not written since FC1200 v0.5)
+   CONV_9_COLOR_WORD : WORD ;	//WD Conveyor 9 - Motor M47.5 Status Color
+   PUSHER_2_COLOR_WORD : WORD ;	//WD Pusher 2 - Motor M47.6 Status Color
+   CONV_10_COLOR_WORD : WORD ;	//WD Conveyor 10 - Motor M48.0 Status Color
+   CONV_11_COLOR_WORD : WORD ;	//WD Conveyor 11 - Motor M48.3 Status Color
+   CONV_12_COLOR_WORD : WORD ;	//WD Conveyor 12 - Motor M48.6 Status Color
+   CONV_13_COLOR_WORD : WORD ;	//WD Conveyor 13 - Motor M49.0 Status Color
+   CONV_21_COLOR_WORD : WORD ;	//WD Conveyor 21 - Motor M53.4 Status Color
+   CONV_22_COLOR_WORD : WORD ;	//WD Conveyor 22 - Motor M53.6 Status Color
+   CONV_23_COLOR_WORD : WORD ;	//WD Conveyor 23 - Motor M54.0 Status Color
+   LOADER_LIFT_COLOR_WORD : WORD ;	//WD Loader Lift - Motor M54.6 Status Color
+   SPARE_W80 : WORD ;	//v0.2 SPARE (was LOADER_FING_COLOR_WORD, unused)
+   SPARE_W82 : WORD ;	//v0.2 SPARE (was FINGERS_BELT_COLOR_WORD, not written since FC1200 v0.5)
+   HIGH_LEVEL_23_GRAPHIC : WORD ;	//WD High Level Conveyor 23 (v0.2 note: NS12 reads it, PLC never writes it)
+   LOW_LEVEL_13_GRAPHIC : WORD ;	//WD Low Level Conveyor 13 (v0.2 note: NS12 reads it, PLC never writes it)
+   PIVOT_GRAPHIC : WORD ;	//WD Pivot Conveyor Graphic
+   CONV_3_COUNT : WORD ;	//WD Slat Conveyor 3 - Packet Count
+   CONV_4_COUNT : WORD ;	//WD Collator Conveyor 4 - Packet Count
+   CONV_5_COUNT : WORD ;	//WD Link Conveyor 5 - Packet Count
+   CONV_6_COUNT : WORD ;	//WD Delivery Conveyor 6 - Packet Count
+   CONV_10_COUNT : WORD ;	//WD Pivot Conveyor 10 - Packet Count
+   CONV_11_COUNT : WORD ;	//WD Cumul Conveyor 11 - Packet Count
+   CONV_12_COUNT : WORD ;	//WD Cumul Conveyor 12 - Packet Count
+   CONV_13_COUNT : WORD  := W#16#4;	//WD Delivery Conveyor 13 - Packet Count
+   CONV_21_COUNT : WORD ;	//WD Cumul Conveyor 21 - Packet Count
+   CONV_22_COUNT : WORD ;	//WD Cumul Conveyor 22 - Packet Count
+   CONV_23_COUNT : WORD ;	//WD Delivery Conveyor 23 - Packet Count
+   FLIPPER_CCW : WORD ;	//WD Flipper Graphic CCW
+   FLIPPER_CW : WORD ;	//WD Flipper Graphic CW
+   SPARE_W116 : WORD ;	//v0.2 SPARE (was FLIPPER_POSITION, unused)
+   TURN_COLOR : WORD ;	//WD Turn Table - Turn Color
+   FLIPPER_COLOR : WORD ;	//WD Flipper Color
+   FLIPPER_PACK_PRESENCE : WORD ;	//WD Flipper - Packet Presence
+   TURNTABLE_PACK_PRESENCE : WORD ;	//WD TurnTable - Packet Presence
+   ROLLER_PACK_PRESENCE : WORD ;	//WD Pusher Roller - Packet Presence
+   PUSHER_PACK_PRESENCE : WORD ;	//WD Pusher - Packet Presence
+   SPARE_X130_0 : BOOL ;	//v0.2 SPARE (was CONV_0_STATUS, unused)
+   SPARE_X130_1 : BOOL ;	//v0.2 SPARE (was PUSHER_0_STATUS, unused)
+   SPARE_X130_2 : BOOL ;	//v0.2 SPARE (was ELEVATOR_STATUS, unused)
+   SPARE_X130_3 : BOOL ;	//v0.2 SPARE (was PUSHER_1_STATUS, unused)
+   SPARE_X130_4 : BOOL ;	//v0.2 SPARE (was CONV_1_STATUS, unused)
+   TURNTABLE_RNDTRIP : BOOL ;	//FL TurnTable Round Trip CMD
+   SPARE_X130_6 : BOOL ;	//v0.2 SPARE (was RNDTRIP_PB_VISIBLE, unused)
+   SPARE_X130_7 : BOOL ;	//v0.2 SPARE (was BOOL_SPARE227)
+   SCREEN_CALL_0 : BOOL ;	//FL  HMI Call Screen 0 (v0.2 note: never written by the PLC)
+   SCREEN_CALL_1 : BOOL ;	//FL  HMI Call Screen 1
+   SCREEN_CALL_2 : BOOL ;	//FL  HMI Call Screen 2
+   SCREEN_CALL_3 : BOOL ;	//FL  HMI Call Screen 3
+   SCREEN_CALL_4 : BOOL ;	//FL  HMI Call Screen 4 (v0.2 note: never written by the PLC)
+   SPARE_X131_5 : BOOL ;	//v0.2 SPARE (was BOOL_SPARE2276)
+   SPARE_X131_6 : BOOL ;	//v0.2 SPARE (was BOOL_SPARE2277)
+   SPARE_X131_7 : BOOL ;	//v0.2 SPARE (was BOOL_SPARE2278)
+   HOLD_C10_LOW : BOOL ;	//v0.2 DBX132.0 = DB45.DBX3.0 NS12 HOLD Sign: C10 Held (C11 Problem) (was BOOL_SPARE2279)
+   HOLD_C10_HIGH : BOOL ;	//v0.2 DBX132.1 = DB45.DBX3.1 NS12 HOLD Sign: C10 Held (C21 Problem)
+   HOLD_C11 : BOOL ;	//v0.2 DBX132.2 = DB45.DBX3.2 NS12 HOLD Sign: C11 Held (C12 Problem)
+   HOLD_C12 : BOOL ;	//v0.2 DBX132.3 = DB45.DBX3.3 NS12 HOLD Sign: C12 Held (C13 Problem)
+   HOLD_C21 : BOOL ;	//v0.2 DBX132.4 = DB45.DBX3.4 NS12 HOLD Sign: C21 Held (C22 Problem)
+   HOLD_C22 : BOOL ;	//v0.2 DBX132.5 = DB45.DBX3.5 NS12 HOLD Sign: C22 Held (C23 Problem)
+   HOLD_C13 : BOOL ;	//v0.2 DBX132.6 = DB45.DBX3.6 NS12 HOLD Sign: C13 Held (Loader Problem)
+   HOLD_C23 : BOOL ;	//v0.2 DBX132.7 = DB45.DBX3.7 NS12 HOLD Sign: C23 Held (Loader Problem)
+   HOLD_C4 : BOOL ;	//v0.2 DBX133.0 = DB45.DBX5.0 NS12 HOLD Sign: C4 Held (C5 Problem)
+   HOLD_C5 : BOOL ;	//v0.2 DBX133.1 = DB45.DBX5.1 NS12 HOLD Sign: C5 Held (C6 Problem)
+   HOLD_C6 : BOOL ;	//v0.2 DBX133.2 = DB45.DBX5.2 NS12 HOLD Sign: C6 Held (C7 Problem)
+   HOLD_C7 : BOOL ;	//v0.2 DBX133.3 = DB45.DBX5.3 NS12 HOLD Sign: C7 Held (C8 Problem)
+   HOLD_C8 : BOOL ;	//v0.2 DBX133.4 = DB45.DBX5.4 NS12 HOLD Sign: C8 Held (C9 Problem)
+   HOLD_C9 : BOOL ;	//v0.2 DBX133.5 = DB45.DBX5.5 NS12 HOLD Sign: C9 Held (C10 Problem)
+   HOLD_SPARE_6 : BOOL ;	//v0.2 DBX133.6 = DB45.DBX5.6 (spare)
+   HOLD_SPARE_7 : BOOL ;	//v0.2 DBX133.7 = DB45.DBX5.7 (spare) (was BOOL_SPARE22724)
+   PACKET_WIDTH : WORD ;	//WD C10 Packet Width mm (DB30 Width_mm)
+   FLIPPER_TURN_COLOR : WORD ;	//WD Flipper Turn Color
+   SPARE_W138 : WORD ;	//v0.2 SPARE (was NEW_ORDER_COLOR, unused)
+   SPARE_X140_0 : BOOL ;	//v0.2 SPARE (was SERVICE_FLIPPER, unused)
+   SPARE_X140_1 : BOOL ;	//v0.2 SPARE (was FLIP_TEST, unused)
+   SPARE_X140_2 : BOOL ;	//v0.2 SPARE (was SERVICE_TURNTABLE, unused)
+   SPARE_X140_3 : BOOL ;	//v0.2 SPARE (was TURN_TEST_CW, unused)
+   SPARE_X140_4 : BOOL ;	//v0.2 SPARE (was TURN_TEST_CCW, unused)
+   SPARE_X140_5 : BOOL ;	//v0.2 SPARE (was PUSHER_2_TEST, unused)
+   SPARE_X140_6 : BOOL ;	//v0.2 SPARE (was CONVEYOR_10_TEST_SW, unused)
+   SPARE_X140_7 : BOOL ;	//v0.2 SPARE (was PIVOT_SERVICE_SW, unused)
+   SPARE_X141_0 : BOOL ;	//v0.2 SPARE (was PIVOT_UP_TEST_PB, unused)
+   SPARE_X141_1 : BOOL ;	//v0.2 SPARE (was PIVOT_DN_TEST_PB, unused)
+   SPARE_X141_2 : BOOL ;	//v0.2 SPARE (was PIVOT_STATUS, unused)
+   CONV_8_INVERT_SELECT : BOOL ;	//FL TurnTable Conveyor 8 - Positioning Time - Display Selector Bit - INVERT
+   SPARE_X141_4 : BOOL ;	//v0.2 SPARE (was CONVEYOR_11_TEST_SW, unused)
+   SPARE_X141_5 : BOOL ;	//v0.2 SPARE (was CONVEYOR_12_TEST_SW, unused)
+   SPARE_X141_6 : BOOL ;	//v0.2 SPARE (was CONVEYOR_13_TEST_SW, unused)
+   SPARE_X141_7 : BOOL ;	//v0.2 SPARE (was CONVEYOR_21_TEST_SW, unused)
+   SPARE_X142_0 : BOOL ;	//v0.2 SPARE (was CONVEYOR_22_TEST_SW, unused)
+   SPARE_X142_1 : BOOL ;	//v0.2 SPARE (was CONVEYOR_23_TEST_SW, unused)
+   SPARE_X142_2 : BOOL ;	//v0.2 SPARE (was LOADER_SERVICE_SW, unused)
+   SPARE_X142_3 : BOOL ;	//v0.2 SPARE (was LOADER_UP_TEST_PB, unused)
+   SPARE_X142_4 : BOOL ;	//v0.2 SPARE (was LOADER_DN_TEST_PB, unused)
+   SPARE_X142_5 : BOOL ;	//v0.2 SPARE (was FINGERS_EXTEND_TEST_PB, unused)
+   SPARE_X142_6 : BOOL ;	//v0.2 SPARE (was FINGERS_RETRACT_TEST_PB, unused)
+   SPARE_X142_7 : BOOL ;	//v0.2 SPARE (was SPARE)
+   CONVEYOR_0_SERVICE_SW : BOOL ;	//FL Conveyor 0 / Pusher 0 - Service Enable
+   ELEVATOR_SERVICE_SW : BOOL ;	//FL Elevator / Pusher 1 - Service Enable
+   CONVEYOR_1_SERVICE_SW : BOOL ;	//FL Conveyor 1 - Service Enable Select - Screen 4
+   CONVEYOR_2_SERVICE_SW : BOOL ;	//FL Conveyor 2 - Service Enable Select - Screen 4
+   CONVEYOR_3_SERVICE_SW : BOOL ;	//FL Conveyor 3 - Service Enable Select - Screen 4
+   CONVEYOR_4_SERVICE_SW : BOOL ;	//FL Conveyor 4 - Service Enable Select - Screen 4
+   CONVEYOR_5_SERVICE_SW : BOOL ;	//FL Conveyor 5 - Service Enable Select - Screen 4
+   CONVEYOR_6_SERVICE_SW : BOOL ;	//FL Conveyor 6 - Service Enable Select - Screen 4
+   CONVEYOR_7_SERVICE_SW : BOOL ;	//FL Conveyor 7 / Flipper - Service Enable Select - Screen 4
+   CONVEYOR_8_SERVICE_SW : BOOL ;	//FL Conveyor 8 / TurnTable - Service Enable Select - Screen 4
+   CONVEYOR_9_SERVICE_SW : BOOL ;	//FL Conveyor 9 / Pusher 2 - Service Enable Select - Screen 4
+   CONVEYOR_10_SERVICE_SW : BOOL ;	//FL Conveyor 10 - Service Enable Select - Screen 4
+   CONVEYOR_11_SERVICE_SW : BOOL ;	//FL Conveyors 11, 12, 13 - Service Enable Select - Screen 4
+   CONVEYOR_21_SERVICE_SW : BOOL ;	//FL Conveyors 21, 22, 23 - Service Enable Select - Screen 4
+   LOADER_SERVICE_ENABLE_SW : BOOL ;	//FL Loader - Service Enable
+   SPARE_X144_7 : BOOL ;	//v0.2 SPARE (was CTRL48)
+   SPARE_X145_0 : BOOL ;	//v0.2 SPARE (was CTRL49)
+   SPARE_X145_1 : BOOL ;	//v0.2 SPARE (was CTRL50)
+   SPARE_X145_2 : BOOL ;	//v0.2 SPARE (was CTRL51)
+   SPARE_X145_3 : BOOL ;	//v0.2 SPARE (was CTRL52)
+   SPARE_X145_4 : BOOL ;	//v0.2 SPARE (was CTRL53)
+   SPARE_X145_5 : BOOL ;	//v0.2 SPARE (was CTRL54)
+   SPARE_X145_6 : BOOL ;	//v0.2 SPARE (was CTRL55)
+   SPARE_X145_7 : BOOL ;	//v0.2 SPARE (was CTRL56)
+   SPARE_W146 : WORD ;	//v0.2 SPARE (was CLEARING_FUNCTION, unused)
+   PACKET_LENGTH : WORD ;	//WD C4 Packet Length mm (DB15 Length_mm)
+   PUSHER_1_PACK_PRESENCE : WORD ;	//WD Pusher 1 - Packet Presence
+   ACTUAL_HMI_SCREEN_NO : WORD ;	//WD HMI Actual Display Screen
+   CONVEYOR_MAXCOUNT_L : WORD  := W#16#6;	//WD All Conveyors Max Count Lenght (6)
+   CONVEYOR_MAXCOUNT_W : WORD  := W#16#7;	//WD All Conveyors Max Count Widtht (7)
+   CONVEYOR_1_PACK_PRESENCE : WORD ;	//WD Conveyor 1 - Packet Presence
+   CONV_7_POS_mS : WORD  := W#16#96;	//WD Flipper Conveyor 7 - Positioning Time [mS]
+   CONV_8_POS_FWD_mS : WORD ;	//WD TurnTable Conveyor 8 - FWD Positioning Time [mS]
+   CONV_8_POS_REV_mS : WORD ;	//WD TurnTable Conveyor 8 - REV Positioning Time  [mS]
+   CONV_9_POS_mS : WORD ;	//WD Pusher 2 Conveyor 9 - Positioning Time [mS]
+   WORD_PACKET_LENGTH : WORD ;	//WD Actual Packet Length mm
+   DELAY_DISPLAY_7 : WORD ;	//WD HMI Flipper 7 Delay Display
+   CONVEYOR_2_PACK_PRESENCE : WORD ;	//WD Conveyor 2 - Packet Presence
+   POLL_COUNTER : WORD ;	//WD NS12 Poll Counter (FC1200, +1 / 100 mS, 0...9999)
+   DISABLE_BIT_20_21 : WORD ;	//WD = DB1.DBW20 Disable Bits (Main Screen)
+   DISABLE_BIT_22 : BYTE ;	//BY = DB1.DBB22 Disable Bits (Main Screen)
+   SPAREBYTE : BYTE ;
+   SPAREWORD1 : WORD ;
+   SPAREWORD2 : WORD ;
+   SPAREWORD3 : WORD ;
+   SPAREWORD4 : WORD ;
+   SPAREWORD5 : WORD ;
+  END_STRUCT ;	
+BEGIN
+   SPARE_X0_0 := FALSE; 
+   SPARE_X0_1 := FALSE; 
+   SPARE_X0_2 := FALSE; 
+   COMPRESSED_AIR := FALSE; 
+   TRANS_SYSTEM_RUN_STATUS := FALSE; 
+   SPARE_X0_5 := FALSE; 
+   SERVICE_INIT_PB := FALSE; 
+   ALL_SERVICE_ENABLE_SW := FALSE; 
+   SERVICE_SW_1_STATUS := FALSE; 
+   SERVICE_SW_2_STATUS := FALSE; 
+   SERVICE_SW_3_STATUS := FALSE; 
+   SERVICE_SW_1_2_STATUS := FALSE; 
+   HMI_TST_SWITCH := FALSE; 
+   HMI_TST_SWITCH_STATUS := FALSE; 
+   SERVICE_SW_2_TIME_ADJ := FALSE; 
+   PACKETIZER_GATE_STATUS := FALSE; 
+   E_STOP_CONSOLE_STATUS := FALSE; 
+   E_STOP_ELEVATOR_STATUS := FALSE; 
+   E_STOP_FLIPPER_STATUS := FALSE; 
+   E_STOP_LOADER_STATUS := FALSE; 
+   HAND_FEED_ARROW_STATUS := FALSE; 
+   ELEVATOR_DOOR_STATUS := FALSE; 
+   FLIPPER_DOOR_STATUS := FALSE; 
+   LOADER_DOOR_STATUS := FALSE; 
+   LIGHT_BARRIER_1_STATUS := FALSE; 
+   LIGHT_BARRIER_2_STATUS := FALSE; 
+   LIGHT_BARRIER_3_STATUS := FALSE; 
+   LIGHT_BARRIER_4_STATUS := FALSE; 
+   LIGHT_BARRIER_5_STATUS := FALSE; 
+   LIGHT_BARRIER_6_STATUS := FALSE; 
+   LIGHT_BARRIER_B_STATUS := FALSE; 
+   LIGHT_BARRIER_A_STATUS := FALSE; 
+   PUSHER_0_MOTION_0 := FALSE; 
+   PUSHER_0_MOTION_1 := FALSE; 
+   PUSHER_0_MOTION_2 := FALSE; 
+   PUSHER_0_MOTION_3 := FALSE; 
+   PUSHER_0_MOTION_4 := FALSE; 
+   PUSHER_0_MOTION_5 := FALSE; 
+   PUSHER_0_MOTION_6 := FALSE; 
+   PUSHER_0_MOTION_7 := FALSE; 
+   ELEVATOR_MOTION_0 := FALSE; 
+   ELEVATOR_MOTION_1 := FALSE; 
+   ELEVATOR_MOTION_2 := FALSE; 
+   ELEVATOR_MOTION_3 := FALSE; 
+   ELEVATOR_MOTION_4 := FALSE; 
+   ELEVATOR_MOTION_5 := FALSE; 
+   ELEVATOR_MOTION_6 := FALSE; 
+   ELEVATOR_MOTION_7 := FALSE; 
+   PUSHER_1_MOTION_0 := FALSE; 
+   PUSHER_1_MOTION_1 := FALSE; 
+   PUSHER_1_MOTION_2 := FALSE; 
+   PUSHER_1_MOTION_3 := FALSE; 
+   PUSHER_1_MOTION_4 := FALSE; 
+   PUSHER_1_MOTION_5 := FALSE; 
+   PUSHER_1_MOTION_6 := FALSE; 
+   PUSHER_1_MOTION_7 := FALSE; 
+   PUSHER_2_MOTION_0 := FALSE; 
+   PUSHER_2_MOTION_1 := FALSE; 
+   PUSHER_2_MOTION_2 := FALSE; 
+   PUSHER_2_MOTION_3 := FALSE; 
+   PUSHER_2_MOTION_4 := FALSE; 
+   PUSHER_2_MOTION_5 := FALSE; 
+   PUSHER_2_MOTION_6 := FALSE; 
+   PUSHER_2_MOTION_7 := FALSE; 
+   ELEVATOR_MOTOR_STATUS := FALSE; 
+   PUSHER_1_MOTOR_STATUS := FALSE; 
+   CONVEYOR_1_MOTOR_STATUS := FALSE; 
+   CONVEYOR_2B_MOTOR_STATUS := FALSE; 
+   CONVEYOR_2R_MOTOR_STATUS := FALSE; 
+   CONVEYOR_3_MOTOR_STATUS := FALSE; 
+   CONVEYOR_4_MOTOR_STATUS := FALSE; 
+   CONVEYOR_5_MOTOR_STATUS := FALSE; 
+   CONVEYOR_6_MOTOR_STATUS := FALSE; 
+   CONVEYOR_7_MOTOR_STATUS := FALSE; 
+   FLIPPER_MOTOR_STATUS := FALSE; 
+   CONVEYOR_8_MOTOR_STATUS := FALSE; 
+   TURNTABLE_MOTOR_STATUS := FALSE; 
+   CONVEYOR_9_MOTOR_STATUS := FALSE; 
+   PUSHER_2_MOTOR_STATUS := FALSE; 
+   CONVEYOR_10_MOTOR_STATUS := FALSE; 
+   CONVEYOR_11_MOTOR_STATUS := FALSE; 
+   CONVEYOR_12_MOTOR_STATUS := FALSE; 
+   CONVEYOR_13_MOTOR_STATUS := FALSE; 
+   CONVEYOR_21_MOTOR_STATUS := FALSE; 
+   CONVEYOR_22_MOTOR_STATUS := FALSE; 
+   CONVEYOR_23_MOTOR_STATUS := FALSE; 
+   LOADER_LIFT_MOTOR_STATUS := FALSE; 
+   LOADER_FING_MOTOR_STATUS := FALSE; 
+   LOADER_BELT_MOTOR_STATUS := FALSE; 
+   LIGHT_BARRIER_7_STATUS := FALSE; 
+   LIGHT_BARRIER_8_STATUS := FALSE; 
+   LIGHT_BARRIER_9_STATUS := FALSE; 
+   LIGHT_BARRIER_10_STATUS := FALSE; 
+   LIGHT_BARRIER_11_STATUS := FALSE; 
+   LIGHT_BARRIER_12_STATUS := FALSE; 
+   LIGHT_BARRIER_13_STATUS := FALSE; 
+   LIGHT_BARRIER_14_STATUS := FALSE; 
+   LIGHT_BARRIER_15_STATUS := FALSE; 
+   LIGHT_BARRIER_16_STATUS := FALSE; 
+   LIGHT_BARRIER_17_STATUS := FALSE; 
+   LIGHT_BARRIER_18_STATUS := FALSE; 
+   LIGHT_BARRIER_19_STATUS := FALSE; 
+   LIGHT_BARRIER_20_STATUS := FALSE; 
+   LIGHT_BARRIER_21_STATUS := FALSE; 
+   LIGHT_BARRIER_22_STATUS := FALSE; 
+   LIGHT_BARRIER_23_STATUS := FALSE; 
+   LIGHT_BARRIER_24_STATUS := FALSE; 
+   LIGHT_BARRIER_25_STATUS := FALSE; 
+   LIGHT_BARRIER_26_STATUS := FALSE; 
+   LIGHT_BARRIER_27_STATUS := FALSE; 
+   LIGHT_BARRIER_28_STATUS := FALSE; 
+   LIGHT_BARRIER_29_STATUS := FALSE; 
+   LIGHT_BARRIER_30_STATUS := FALSE; 
+   LIGHT_BARRIER_31_STATUS := FALSE; 
+   LIGHT_BARRIER_32_STATUS := FALSE; 
+   PROX_9_STATUS := FALSE; 
+   PROX_10_STATUS := FALSE; 
+   PROX_11_STATUS := FALSE; 
+   PROX_12_STATUS := FALSE; 
+   PROX_13_STATUS := FALSE; 
+   PROX_14_STATUS := FALSE; 
+   PROX_15_STATUS := FALSE; 
+   PROX_16_STATUS := FALSE; 
+   PROX_17_STATUS := FALSE; 
+   PROX_18_STATUS := FALSE; 
+   PROX_19_STATUS := FALSE; 
+   PROX_20_STATUS := FALSE; 
+   PROX_21_STATUS := FALSE; 
+   PROX_22_STATUS := FALSE; 
+   PROX_23_STATUS := FALSE; 
+   PROX_24_STATUS := FALSE; 
+   TRANS_SYSTEM_CLEARINGG := FALSE; 
+   FP132 := FALSE; 
+   SPARE_X16_5 := FALSE; 
+   SPARE_X16_6 := FALSE; 
+   SPARE_X16_7 := FALSE; 
+   TURNTABLE_DELIV_POSITION := FALSE; 
+   TURNTABLE_REVERSE_ARROW := FALSE; 
+   TURNTABLE_DIR_SELECT_SW := FALSE; 
+   SPARE_X17_3 := FALSE; 
+   SPARE_X17_4 := FALSE; 
+   FP141 := FALSE; 
+   SPARE_X17_6 := FALSE; 
+   SPARE_X17_7 := FALSE; 
+   PROX_1_STATUS := FALSE; 
+   PROX_2_STATUS := FALSE; 
+   PROX_3_STATUS := FALSE; 
+   PROX_4_STATUS := FALSE; 
+   PROX_5_STATUS := FALSE; 
+   PROX_6_STATUS := FALSE; 
+   PROX_7_STATUS := FALSE; 
+   PROX_8_STATUS := FALSE; 
+   LOADER_MOTION_0 := FALSE; 
+   LOADER_MOTION_1 := FALSE; 
+   LOADER_MOTION_2 := FALSE; 
+   LOADER_MOTION_3 := FALSE; 
+   LOADER_MOTION_4 := FALSE; 
+   LOADER_MOTION_5 := FALSE; 
+   LOADER_MOTION_6 := FALSE; 
+   LOADER_MOTION_7 := FALSE; 
+   SERVICE_SSW_MAIN := FALSE; 
+   SERVICE_SSW_STATUS := FALSE; 
+   CLEARING_SSW_MAIN := FALSE; 
+   CLEARING_SSW_STATUS := FALSE; 
+   MAN_FEED_SSW_MAIN := FALSE; 
+   MAN_FEED_SSW_STATUS := FALSE; 
+   TURNTABLE_SSW_MAIN := FALSE; 
+   TURNTABLE_SSW_STATUS := FALSE; 
+   FLIPPER_SSW_MAIN := FALSE; 
+   FLIPPER_SSW_STATUS := FALSE; 
+   ROLLER_SSW_MAIN := FALSE; 
+   ROLLER_SSW_STATUS := FALSE; 
+   ELEVATOR_ROUND_TRIP_SSW := FALSE; 
+   INIT_PB_SHOW := FALSE; 
+   ELEVATOR_PACKET_ON := FALSE; 
+   PUSHER_0_OUT := FALSE; 
+   HMI_PUSHER_0_TEST_SSW := FALSE; 
+   HMI_ELEVATOR_SERVICE_SSW := FALSE; 
+   HMI_ELEVATOR_TEST_DN_SSW := FALSE; 
+   HMI_ELEVATOR_TEST_UP_SSW := FALSE; 
+   HMI_ROLLER_TEST_FWD_SSW := FALSE; 
+   HMI_ROLLER_TEST_REV_SSW := FALSE; 
+   HMI_PUSHER_1_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_1_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_2B_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_2L_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_2R_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_3_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_4_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_5_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_6_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_7_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_8_TEST_SSW := FALSE; 
+   HMI_TURNTABLE_CCW_SSW := FALSE; 
+   HMI_TURNTABLE_CW_SSW := FALSE; 
+   HMI_FLIPPER_SERVICE_SSW := FALSE; 
+   HMI_FLIPPER_FLIP_SSW := FALSE; 
+   HMI_CONVEYOR_9_TEST_SSW := FALSE; 
+   HMI_PUSHER_2_TEST_SSW := FALSE; 
+   HMI_PIVOT_SERVICE_SSW := FALSE; 
+   HMI_PIVOT_TEST_DN_SSW := FALSE; 
+   HMI_PIVOT_TEST_UP_SSW := FALSE; 
+   C10_PIVOT_LOCK_UP := FALSE; 
+   C10_PIVOT_LOCK_DOWN := FALSE; 
+   TURNTABLE_SERVICE_PBSHOW := FALSE; 
+   TURNTABLE_SERVICE_SSW := FALSE; 
+   HMI_CONVEYOR_10_TEST_SSW := FALSE; 
+   LOADER_FING_SERVICE_SSW := FALSE; 
+   LOADER_LIFT_SERVICE_SSW := FALSE; 
+   LOADER_LIFT_TOP_PB := FALSE; 
+   LOADER_LIFT_UP_PB := FALSE; 
+   LOADER_LIFT_DN_PB := FALSE; 
+   FINGER_RETRACT_TEST_PB := FALSE; 
+   FINGER_EXTEND_TEST_PB := FALSE; 
+   FINGER_TILT_TEST_PB := FALSE; 
+   FINGER_BELT_TEST_SW := FALSE; 
+   HMI_CONVEYOR_11_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_12_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_13_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_21_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_22_TEST_SSW := FALSE; 
+   HMI_CONVEYOR_23_TEST_SSW := FALSE; 
+   CONVEYOR_0_MOTOR_STATUS := FALSE; 
+   PUSHER_0_MOTOR_STATUS := FALSE; 
+   PUSHER_0_COLOR_WORD := W#16#0; 
+   CONV_0_COLOR_WORD := W#16#0; 
+   ELEVATOR_COLOR_WORD := W#16#3226; 
+   PUSHER_1_COLOR_WORD := W#16#0; 
+   CONV_1_COLOR_WORD := W#16#0; 
+   CONV_2_BELT_COLOR_WORD := W#16#0; 
+   LIFT_ROLLER_2_COLOR_WORD := W#16#0; 
+   CONV_2_ROLLER_COLOR_WORD := W#16#0; 
+   CONV_3_COLOR_WORD := W#16#0; 
+   CONV_4_COLOR_WORD := W#16#0; 
+   CONV_5_COLOR_WORD := W#16#0; 
+   CONV_6_COLOR_WORD := W#16#0; 
+   CONV_7_COLOR_WORD := W#16#0; 
+   SPARE_W54 := W#16#0; 
+   CONV_8_COLOR_WORD := W#16#0; 
+   SPARE_W58 := W#16#0; 
+   CONV_9_COLOR_WORD := W#16#0; 
+   PUSHER_2_COLOR_WORD := W#16#0; 
+   CONV_10_COLOR_WORD := W#16#0; 
+   CONV_11_COLOR_WORD := W#16#0; 
+   CONV_12_COLOR_WORD := W#16#0; 
+   CONV_13_COLOR_WORD := W#16#0; 
+   CONV_21_COLOR_WORD := W#16#0; 
+   CONV_22_COLOR_WORD := W#16#0; 
+   CONV_23_COLOR_WORD := W#16#0; 
+   LOADER_LIFT_COLOR_WORD := W#16#0; 
+   SPARE_W80 := W#16#0; 
+   SPARE_W82 := W#16#0; 
+   HIGH_LEVEL_23_GRAPHIC := W#16#0; 
+   LOW_LEVEL_13_GRAPHIC := W#16#0; 
+   PIVOT_GRAPHIC := W#16#0; 
+   CONV_3_COUNT := W#16#0; 
+   CONV_4_COUNT := W#16#0; 
+   CONV_5_COUNT := W#16#0; 
+   CONV_6_COUNT := W#16#0; 
+   CONV_10_COUNT := W#16#0; 
+   CONV_11_COUNT := W#16#0; 
+   CONV_12_COUNT := W#16#0; 
+   CONV_13_COUNT := W#16#4; 
+   CONV_21_COUNT := W#16#0; 
+   CONV_22_COUNT := W#16#0; 
+   CONV_23_COUNT := W#16#0; 
+   FLIPPER_CCW := W#16#0; 
+   FLIPPER_CW := W#16#0; 
+   SPARE_W116 := W#16#0; 
+   TURN_COLOR := W#16#0; 
+   FLIPPER_COLOR := W#16#0; 
+   FLIPPER_PACK_PRESENCE := W#16#0; 
+   TURNTABLE_PACK_PRESENCE := W#16#0; 
+   ROLLER_PACK_PRESENCE := W#16#0; 
+   PUSHER_PACK_PRESENCE := W#16#0; 
+   SPARE_X130_0 := FALSE; 
+   SPARE_X130_1 := FALSE; 
+   SPARE_X130_2 := FALSE; 
+   SPARE_X130_3 := FALSE; 
+   SPARE_X130_4 := FALSE; 
+   TURNTABLE_RNDTRIP := FALSE; 
+   SPARE_X130_6 := FALSE; 
+   SPARE_X130_7 := FALSE; 
+   SCREEN_CALL_0 := FALSE; 
+   SCREEN_CALL_1 := FALSE; 
+   SCREEN_CALL_2 := FALSE; 
+   SCREEN_CALL_3 := FALSE; 
+   SCREEN_CALL_4 := FALSE; 
+   SPARE_X131_5 := FALSE; 
+   SPARE_X131_6 := FALSE; 
+   SPARE_X131_7 := FALSE; 
+   HOLD_C10_LOW := FALSE; 
+   HOLD_C10_HIGH := FALSE; 
+   HOLD_C11 := FALSE; 
+   HOLD_C12 := FALSE; 
+   HOLD_C21 := FALSE; 
+   HOLD_C22 := FALSE; 
+   HOLD_C13 := FALSE; 
+   HOLD_C23 := FALSE; 
+   HOLD_C4 := FALSE; 
+   HOLD_C5 := FALSE; 
+   HOLD_C6 := FALSE; 
+   HOLD_C7 := FALSE; 
+   HOLD_C8 := FALSE; 
+   HOLD_C9 := FALSE; 
+   HOLD_SPARE_6 := FALSE; 
+   HOLD_SPARE_7 := FALSE; 
+   PACKET_WIDTH := W#16#0; 
+   FLIPPER_TURN_COLOR := W#16#0; 
+   SPARE_W138 := W#16#0; 
+   SPARE_X140_0 := FALSE; 
+   SPARE_X140_1 := FALSE; 
+   SPARE_X140_2 := FALSE; 
+   SPARE_X140_3 := FALSE; 
+   SPARE_X140_4 := FALSE; 
+   SPARE_X140_5 := FALSE; 
+   SPARE_X140_6 := FALSE; 
+   SPARE_X140_7 := FALSE; 
+   SPARE_X141_0 := FALSE; 
+   SPARE_X141_1 := FALSE; 
+   SPARE_X141_2 := FALSE; 
+   CONV_8_INVERT_SELECT := FALSE; 
+   SPARE_X141_4 := FALSE; 
+   SPARE_X141_5 := FALSE; 
+   SPARE_X141_6 := FALSE; 
+   SPARE_X141_7 := FALSE; 
+   SPARE_X142_0 := FALSE; 
+   SPARE_X142_1 := FALSE; 
+   SPARE_X142_2 := FALSE; 
+   SPARE_X142_3 := FALSE; 
+   SPARE_X142_4 := FALSE; 
+   SPARE_X142_5 := FALSE; 
+   SPARE_X142_6 := FALSE; 
+   SPARE_X142_7 := FALSE; 
+   CONVEYOR_0_SERVICE_SW := FALSE; 
+   ELEVATOR_SERVICE_SW := FALSE; 
+   CONVEYOR_1_SERVICE_SW := FALSE; 
+   CONVEYOR_2_SERVICE_SW := FALSE; 
+   CONVEYOR_3_SERVICE_SW := FALSE; 
+   CONVEYOR_4_SERVICE_SW := FALSE; 
+   CONVEYOR_5_SERVICE_SW := FALSE; 
+   CONVEYOR_6_SERVICE_SW := FALSE; 
+   CONVEYOR_7_SERVICE_SW := FALSE; 
+   CONVEYOR_8_SERVICE_SW := FALSE; 
+   CONVEYOR_9_SERVICE_SW := FALSE; 
+   CONVEYOR_10_SERVICE_SW := FALSE; 
+   CONVEYOR_11_SERVICE_SW := FALSE; 
+   CONVEYOR_21_SERVICE_SW := FALSE; 
+   LOADER_SERVICE_ENABLE_SW := FALSE; 
+   SPARE_X144_7 := FALSE; 
+   SPARE_X145_0 := FALSE; 
+   SPARE_X145_1 := FALSE; 
+   SPARE_X145_2 := FALSE; 
+   SPARE_X145_3 := FALSE; 
+   SPARE_X145_4 := FALSE; 
+   SPARE_X145_5 := FALSE; 
+   SPARE_X145_6 := FALSE; 
+   SPARE_X145_7 := FALSE; 
+   SPARE_W146 := W#16#0; 
+   PACKET_LENGTH := W#16#0; 
+   PUSHER_1_PACK_PRESENCE := W#16#0; 
+   ACTUAL_HMI_SCREEN_NO := W#16#0; 
+   CONVEYOR_MAXCOUNT_L := W#16#6; 
+   CONVEYOR_MAXCOUNT_W := W#16#7; 
+   CONVEYOR_1_PACK_PRESENCE := W#16#0; 
+   CONV_7_POS_mS := W#16#96; 
+   CONV_8_POS_FWD_mS := W#16#0; 
+   CONV_8_POS_REV_mS := W#16#0; 
+   CONV_9_POS_mS := W#16#0; 
+   WORD_PACKET_LENGTH := W#16#0; 
+   DELAY_DISPLAY_7 := W#16#0; 
+   CONVEYOR_2_PACK_PRESENCE := W#16#0; 
+   POLL_COUNTER := W#16#0; 
+   DISABLE_BIT_20_21 := W#16#0; 
+   DISABLE_BIT_22 := B#16#0; 
+   SPAREBYTE := B#16#0; 
+   SPAREWORD1 := W#16#0; 
+   SPAREWORD2 := W#16#0; 
+   SPAREWORD3 := W#16#0; 
+   SPAREWORD4 := W#16#0; 
+   SPAREWORD5 := W#16#0; 
+END_DATA_BLOCK
