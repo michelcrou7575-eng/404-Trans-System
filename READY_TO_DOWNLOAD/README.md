@@ -4,6 +4,8 @@
 
 This folder always holds the **latest** version of each block to load. **Every modified block gets a new `VERSION`** (and the version in its file name); the PLC copy can be checked in the block properties. In the PLC now: FC911 **v0.1** (v0.3 to load) / FC958 / FC978 **v0.1**, other FC9xx **v0.0** (2026-11-19). Older versions are only in the git history.
 
+**STL layout rule (user, 2026-12-16): every block sent has a blank line after every jump (JU / JC / JCN / JNB ...) and before every jump target label.**
+
 | # | File | Block | Version | Status | What it fixes | Details |
 |---|---|---|---|---|---|---|
 | 1 | (full install only, already in the PLC) [ALL_NEW_FC9xx.AWL](https://github.com/michelcrou7575-eng/404-Trans-System/blob/main/ARCHIVE/superseded/ALL_NEW_FC9xx%20%28READY%202026-11-18%29.AWL) | FC911…FC986 | 2026-11-18 | ✅ PLCSIM OK | FC911 = clearing fix (C10 leftovers, S3.2 skipped). FC924/938/978 = init fixes. FC986 = C23 fault reset like C13. Others = copies | [NEW_FC9xx/README.md](https://github.com/michelcrou7575-eng/404-Trans-System/blob/main/NEW_FC9xx/README.md) |
