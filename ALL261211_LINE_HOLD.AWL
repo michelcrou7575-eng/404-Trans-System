@@ -20138,6 +20138,11 @@ TITLE =NEW FC974 (was FC1074) - Feeder Lift Pos. 16
 //result. Held interrupts run right after EN_AIRT. Logic unchanged. Replaces the
 //v0.8 file (contained the withdrawn v0.6 change). Switch ON: DB40.DBX0.7 = 1.
 NAME : FEEDER
+//v1.3 2026-12-17: FIX park from the top stopped between C23 and C13: the lift
+//steps were reset only ONCE at the request, then 16N1...16N5 rebuilt while the
+//lift moved (FAST + SLOW together with a level selected, "at level" 16N4 / 16N5
+//-> OB40 speed stop, C13 / C23 delivery allowed). Now MW75 is held at 0 during
+//the whole park (M74.1). Rest as v1.2.
 //v1.2 2026-12-17: PARK AT P11.5 (user): RESET with S2.6 OFF + loader empty now
 //parks the lift at P11.5 (first level slow prox, just under C13; same stop as
 //the automatic with no level selected / HOLD S3.4) instead of the bottom P11.7.
@@ -20151,7 +20156,7 @@ NAME : FEEDER
 //control voltage OFF, bottom reached. MW75 reset + step 15N3 (M71.2) dropped
 //on request. v1.0 (park on S2.6 OFF alone) never loaded - replaced. Built on
 //the PLC v0.9 (interrupt hold, down 300 mS).
-VERSION : 1.2
+VERSION : 1.3
 
 VAR_TEMP
   MAIN_SERVICE_3_SW : BOOL ;	
@@ -20473,7 +20478,7 @@ TITLE =v1.2 Park Request: Feeder OFF (S2.6) + RESET + Loader Empty -> Park at P1
 //Light curtain / door: the move FREEZES, the request stays. Cancelled by: S2.6
 //ON, loader service, packet loaded (M71.3), control voltage OFF (M0.3), P11.5
 //reached. No request during a C13 / C23 delivery or with the lift disabled.
-//On request: lift steps MW75 reset + waiting loading step 15N3 (M71.2) dropped.
+//Lift steps MW75 held at 0 while parking; waiting loading step 15N3 (M71.2) dropped.
       A     "M 9.1"; // RESET Push Button (Deliberate Operator Action)
       AN    "S 2.6"; // Feeder Switched OFF
       A     "M 74.0"; // Lift Ready
@@ -20493,8 +20498,6 @@ TITLE =v1.2 Park Request: Feeder OFF (S2.6) + RESET + Loader Empty -> Park at P1
       JCN   PK01; 
 
       S     M     74.1; // Park Request (Free Bit - Symbol Suggested "M 74.1")
-      L     0; // Lift Steps Reset (Restart From 16N1 at S2.6 ON + RESET)
-      T     "MW 75"; 
       R     "M 71.2"; // Loading Step 15N3 Dropped Back to 15N2 (Waiting, No Packet)
       SET   ; 
       R     M     74.3; // Direction: DOWN ...
@@ -20515,7 +20518,14 @@ PK01: A     M     74.1; // Going Down but the Bottom Slow Prox Comes First:
       R     M     74.1; 
       R     M     74.3; 
 //;
-      A     M     74.1; 
+      A     M     74.1; // v1.3: Lift Steps HELD at 0 During the WHOLE Park:
+      JCN   PK02; // 16N1...16N5 Must Not Rebuild (Fast + Slow Together,
+// "At Level" 16N5 -> OB40 Speed Stop / C13 - C23 Delivery Allowed)
+
+      L     0; 
+      T     "MW 75"; // Restart From 16N1 at S2.6 ON + RESET
+
+PK02: A     M     74.1; 
       A     M     74.3; 
       =     #PARK_UP; // Light Curtain / Door: Move Frozen by the Motion Checks
 //;

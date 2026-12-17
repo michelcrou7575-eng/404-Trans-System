@@ -1,0 +1,531 @@
+FUNCTION "NEW LOADER LIFT" : VOID
+TITLE =NEW FC974 (was FC1074) - Feeder Lift Pos. 16
+//
+//v0.1 2026-11-27: "DB UTILITY".Loader_Lift_disable (DB1.DBX22.5, NS12 switch) now
+//blocks the Loader lift up A50.0 / down A50.1 (auto + service + clearing).
+//Steps kept. Lift Ready M74.0 NOT changed (also used by C13 / C23 / fingers).
+//v0.2 2026-12-01: the lift sometimes stopped a little too far UP: 2 moves stopped
+//on P 11.5 at FAST speed (no slow zone before it). Now both run SLOW:
+// - no level selected (M73.6 = M73.7 = 0, after Feeder ON / fault reset):
+//   up to P 11.5 (M9.0 3rd term) - was FAST (16N4 slow needs M73.6 / M73.7).
+// - HOLD PB S3.4 (16N10, M76.1 -> M76.2 at P 11.5) - was FAST.
+//Level low / high positioning unchanged (fast, slow, stop).
+//v0.3 2026-12-04: feeder light curtain E1.4 (1 = clear) also blocks the lift
+//SERVICE
+//UP / TOP moves (DOWN already checked it). Automatic unchanged.
+//v0.7 2026-12-09: 16N7 waits 300 mS (T 92) after 16N6 - lift down motion later
+//v0.9 2026-12-14: = v0.7 (in the PLC, lean v0.3 + down motion 300 mS) + the v0.5
+//interrupt hold: the FAST and SLOW networks run with interrupts HELD (SFC41
+//DIS_AIRT / SFC42 EN_AIRT), so the OB40 v0.7 loader stop (P11.4 / P13.2, card
+//I17.4 / I17.5) cannot be overwritten in the middle by an old A50.2 / A50.3
+//result. Held interrupts run right after EN_AIRT. Logic unchanged. Replaces the
+//v0.8 file (contained the withdrawn v0.6 change). Switch ON: DB40.DBX0.7 = 1.
+NAME : FEEDER
+//v1.3 2026-12-17: FIX park from the top stopped between C23 and C13: the lift
+//steps were reset only ONCE at the request, then 16N1...16N5 rebuilt while the
+//lift moved (FAST + SLOW together with a level selected, "at level" 16N4 / 16N5
+//-> OB40 speed stop, C13 / C23 delivery allowed). Now MW75 is held at 0 during
+//the whole park (M74.1). Rest as v1.2.
+//v1.2 2026-12-17: PARK AT P11.5 (user): RESET with S2.6 OFF + loader empty now
+//parks the lift at P11.5 (first level slow prox, just under C13; same stop as
+//the automatic with no level selected / HOLD S3.4) instead of the bottom P11.7.
+//From the bottom: SLOW UP. From higher: SLOW DOWN (turns back UP if the bottom
+//slow prox P11.6 comes first). Direction memory M74.3 (free). Rest as v1.1.
+//v1.1 2026-12-17: PARK ON REQUEST (user): S2.6 OFF still only stops the lift.
+//Park = RESET pressed with S2.6 OFF + loader empty (no packet loaded, no C13 /
+//C23 delivery, not disabled) -> request M74.1 latched -> lift down to the rest
+//position P11.7 (fast to P11.6, slow to P11.7). Light curtain / door freeze the
+//move, they don't cancel it. Cancel: S2.6 ON, loader service, packet loaded,
+//control voltage OFF, bottom reached. MW75 reset + step 15N3 (M71.2) dropped
+//on request. v1.0 (park on S2.6 OFF alone) never loaded - replaced. Built on
+//the PLC v0.9 (interrupt hold, down 300 mS).
+VERSION : 1.3
+
+VAR_TEMP
+  MAIN_SERVICE_3_SW : BOOL ;	
+  LOADER_SW : BOOL ;	
+  LOADER_SERVICE_SW : BOOL ;	
+  SAFETY_LIGHT_CURTAIN : BOOL ;	
+  LOADER_LIFT_TOP_PB : BOOL ;	
+  LOADER_LIFT_JOG_DN : BOOL ;	
+  LOADER_LIFT_UP_PB : BOOL ;	
+  LOADER_LIFT_DN_PB : BOOL ;	
+  LOADER_LIFT_JOG_UP : BOOL ;	
+  AIRT_RET : INT ;	//v0.9: SFC41 / SFC42 Return
+  PARK_UP : BOOL ;	//v1.2: Park Request M74.1, Direction UP (M74.3) -> SLOW Up to P11.5
+  PARK_DN : BOOL ;	//v1.2: Park Request M74.1, Direction DOWN -> SLOW Down to P11.5
+END_VAR
+BEGIN
+NETWORK
+TITLE =Safety Light Curtain Buffer
+
+      A     "E 1.4"; 
+      O     "M 90.0"; 
+      =     #SAFETY_LIGHT_CURTAIN; 
+//;
+      A     "E 1.4"; 
+      R     "M 90.0"; 
+NETWORK
+TITLE =Loader Service
+
+      A     "HMI_DB".ALL_SERVICE_ENABLE_SW; 
+      A     "HMI_DB".LOADER_SERVICE_ENABLE_SW; 
+      A     "HMI_DB".SERVICE_SW_3_STATUS; 
+      =     #MAIN_SERVICE_3_SW; 
+//;
+      A     #MAIN_SERVICE_3_SW; 
+      O     "M 74.7"; 
+      JNB   FEED; 
+
+      A     "HMI_DB".LOADER_LIFT_SERVICE_SSW; 
+      =     #LOADER_SERVICE_SW; 
+      S     "DB UTILITY".Conveyor_13_Disable; 
+      S     "DB UTILITY".Conveyor_23_Disable; 
+      R     "M 74.2"; 
+//;
+      A     #LOADER_SERVICE_SW; 
+      A     "HMI_DB".LOADER_LIFT_TOP_PB; 
+      =     #LOADER_LIFT_TOP_PB; 
+//;
+      A     #LOADER_SERVICE_SW; 
+      A     "HMI_DB".LOADER_LIFT_UP_PB; 
+      =     #LOADER_LIFT_UP_PB; 
+//;
+      A     #LOADER_SERVICE_SW; 
+      A     "HMI_DB".LOADER_LIFT_DN_PB; 
+      =     #LOADER_LIFT_DN_PB; 
+//;
+      AN    #MAIN_SERVICE_3_SW; 
+      ON    #LOADER_SERVICE_SW; 
+      R     "HMI_DB".LOADER_FING_SERVICE_SSW; 
+      R     "HMI_DB".LOADER_LIFT_SERVICE_SSW; 
+      R     "HMI_DB".LOADER_LIFT_TOP_PB; 
+      R     "HMI_DB".LOADER_LIFT_UP_PB; 
+      R     "HMI_DB".LOADER_LIFT_DN_PB; 
+      R     "DB UTILITY".Conveyor_13_Disable; 
+      R     "DB UTILITY".Conveyor_23_Disable; 
+
+FEED: R     #LOADER_SERVICE_SW; 
+      R     #LOADER_LIFT_TOP_PB; 
+      R     #LOADER_LIFT_UP_PB; 
+      R     #LOADER_LIFT_DN_PB; 
+      FP    "FP 159.6"; 
+      =     "M 74.7"; 
+NETWORK
+TITLE =Automatic Trigger
+
+      O     "M 9.1"; 
+      A     "S 2.6"; 
+      FP    "FP 169.6"; 
+      S     "M 74.2"; 
+//;
+      AN    "S 2.6"; 
+      R     "M 74.2"; 
+NETWORK
+TITLE =Loader Lift - Ready
+
+      A     "M 0.3"; 
+      AN    "M 7.0"; 
+      A     "E 0.5"; 
+      A     "E 12.5"; 
+      =     "M 74.0"; 
+NETWORK
+TITLE =Loader Lift - Manual Mode
+
+      A(    ; 
+      A     "M 75.0"; 
+      AN    "M 75.5"; 
+      O     ; 
+      A     "M 75.6"; 
+      AN    "M 76.0"; 
+      )     ; 
+      A     "M 74.0"; 
+      A     "M 190.4"; 
+      =     "M 74.4"; 
+NETWORK
+TITLE =Door Open Status
+
+      AN    "E 12.5"; 
+      A     "M 0.3"; 
+      S     "M 74.5"; 
+//;
+      A     "E 12.5"; 
+      A     "S 2.7"; 
+      R     "M 74.5"; 
+NETWORK
+TITLE =Loader - Hold 10s - Steps Chain Register Reset Timer
+
+      A     "S 2.7"; 
+      AN    "M 71.3"; 
+      A     "M 74.0"; 
+      L     S5T#10S; 
+      SD    "Timer 75"; 
+NETWORK
+TITLE =Loader - All Register Reset
+
+      A(    ; 
+      A     "M 190.4"; 
+      A     "M 171.4"; 
+      A     "M 171.5"; 
+      O     "Timer 75"; 
+      )     ; 
+      A     "M 74.0"; 
+      JC    M001; 
+
+      JU    M002; 
+
+M001: L     2#0; 
+      T     "MW 71"; 
+      T     "MW 75"; 
+
+M002: NOP   0; 
+NETWORK
+TITLE =Step 16N1 - Power On
+
+      A     "M 74.0"; 
+      S     "M 75.0"; 
+NETWORK
+TITLE =Step 16N2 - Loader Lift - Step Chain Run
+
+      A     "M 70.4"; 
+      A     "M 74.0"; 
+      A     "M 75.0"; 
+      S     "M 75.1"; 
+NETWORK
+TITLE =Step 16N3 - Loader Lift - Ready
+
+      A     "M 74.0"; 
+      A     "M 75.1"; 
+      S     "M 75.2"; 
+NETWORK
+TITLE =Step 16N4 - Loader Lift - Level Positionning
+
+      A(    ; 
+      A(    ; 
+      ON    "P 11.4"; 
+      ON    "P 11.5"; 
+      )     ; 
+      A     "M 73.6"; 
+      O     ; 
+      A(    ; 
+      ON    "P 13.1"; 
+      ON    "P 13.2"; 
+      )     ; 
+      A     "M 73.7"; 
+      )     ; 
+      A     "M 74.0"; 
+      A     "M 75.2"; 
+      S     "M 75.3"; 
+NETWORK
+TITLE =Step 16N5 - Loader Lift - At Loading Position
+
+      A(    ; 
+      AN    "P 11.4"; 
+      A     "M 73.6"; 
+      O     ; 
+      AN    "P 13.2"; 
+      A     "M 73.7"; 
+      )     ; 
+      A     "M 74.0"; 
+      A     "M 75.3"; 
+      S     "M 75.4"; 
+NETWORK
+TITLE =Step 16N6 - Loader Lift - Down with Delay - 300mS
+
+      A     "M 71.3"; 
+      AN    "M 71.6"; 
+      A     "M 74.0"; 
+      A     "M 75.4"; 
+      S     "M 75.5"; 
+NETWORK
+TITLE =Step 16N7 - Loader Lift - Down with Delay - 300mS
+
+      A     "M 75.5"; // 16N6 Lift Down Step (Set at Once, as v0.3)
+      L     S5T#300MS; // v0.7: Wait 300 mS
+      SD    "Timer 92"; 
+//;
+      A     "S 2.6"; 
+      A     #SAFETY_LIGHT_CURTAIN; 
+      A     "M 74.0"; 
+      A     "Timer 92"; // v0.7: Was "M 75.5" Directly
+      S     "M 75.6"; 
+NETWORK
+TITLE =Step 16N8 - Loader Lift - Delivery Position
+
+      A(    ; 
+      ON    "P 11.6"; 
+      ON    "P 11.7"; 
+      )     ; 
+      A     "M 74.0"; 
+      A     "M 75.6"; 
+      S     "M 75.7"; 
+NETWORK
+TITLE =Step 16N9 - Loader - Delivery Stand-By
+
+      AN    "P 11.7"; 
+      A     "M 74.0"; 
+      A     "M 75.7"; 
+      S     "M 76.0"; 
+NETWORK
+TITLE =Loader Lift Steps Chain Reset by Loader Fingers (MW71)
+
+      A     "M 76.0"; 
+      AN    "M 76.1"; 
+      A(    ; 
+      ON    "M 71.2"; 
+      O     "M 72.2"; 
+      )     ; 
+      A     "M 74.0"; 
+      JC    M003; 
+
+      JU    M004; 
+
+M003: L     2#0; 
+      T     "MW 75"; 
+
+M004: NOP   0; 
+NETWORK
+TITLE =Step 16N10 - Loader Hold Operation (Stop) 1
+
+      A     "S 3.4"; 
+      A     "M 71.5"; 
+      AN    "M 71.7"; 
+      A     "M 74.0"; 
+      A     "M 76.0"; 
+      S     "M 76.1"; 
+NETWORK
+TITLE =Step 16N11 - Loader Hold Operation (Stop) 2
+
+      AN    "P 11.5"; 
+      A     "M 74.0"; 
+      A     "M 76.1"; 
+      S     "M 76.2"; 
+NETWORK
+TITLE =Step 16N12 - Loader Hold Operation (Stop) 3
+
+      AN    "S 3.4"; 
+      A     "M 74.0"; 
+      A     "M 76.2"; 
+      S     "M 76.3"; 
+NETWORK
+TITLE =Step 16N13 - Loader Hold Operation (Stop) 4
+
+      A     "S 3.4"; 
+      A     "M 74.0"; 
+      A     "M 76.3"; 
+      S     "M 76.4"; 
+NETWORK
+TITLE =Step 16N14 - Loader Hold Operation (Stop) 4 - Fill MB76
+
+      A     "M 76.4"; 
+      A     "M 74.0"; 
+      JC    M005; 
+
+      JU    M006; 
+
+M005: L     2#11111100000000; 
+      T     "MW 75"; 
+
+M006: NOP   0; 
+NETWORK
+TITLE =Packets Movements - UpDate
+
+      A(    ; 
+      A     "P 11.4"; 
+      A     "M 73.6"; 
+      O     ; 
+      A     "P 13.2"; 
+      A     "M 73.7"; 
+      O     ; 
+      AN    "M 73.6"; 
+      AN    "M 73.7"; 
+      A     "P 11.5"; 
+      )     ; 
+      A     "M 74.2"; 
+      A     "M 75.2"; 
+      AN    "M 75.4"; 
+      O     ; 
+      A     "M 76.1"; 
+      AN    "M 76.2"; 
+      A     "P 11.4"; 
+      =     "M 9.0"; 
+NETWORK
+TITLE =v1.2 Park Request: Feeder OFF (S2.6) + RESET + Loader Empty -> Park at P11.5
+//S2.6 OFF still only STOPS the lift. RESET (M9.1) with S2.6 OFF and the loader
+//empty latches the request M74.1: the lift goes SLOW to P11.5 (first level slow
+//prox, just under C13) and stops there - the same place as the automatic with
+//no level selected / HOLD S3.4.
+//Direction (M74.3): at the bottom (P11.6 or P11.7) -> UP, anywhere higher ->
+//DOWN. Going down and the bottom slow prox P11.6 comes first (lift was under
+//P11.5) -> turns back UP.
+//Light curtain / door: the move FREEZES, the request stays. Cancelled by: S2.6
+//ON, loader service, packet loaded (M71.3), control voltage OFF (M0.3), P11.5
+//reached. No request during a C13 / C23 delivery or with the lift disabled.
+//Lift steps MW75 held at 0 while parking; waiting loading step 15N3 (M71.2) dropped.
+      A     "M 9.1"; // RESET Push Button (Deliberate Operator Action)
+      AN    "S 2.6"; // Feeder Switched OFF
+      A     "M 74.0"; // Lift Ready
+      AN    "M 71.3"; // No Packet Loaded (15N4) = Loader Empty
+      A(    ; 
+      AN    "M 67.4"; // No C13 Delivery Running
+      O     "M 67.5"; 
+      )     ; 
+      A(    ; 
+      AN    "M 87.4"; // No C23 Delivery Running
+      O     "M 87.5"; 
+      )     ; 
+      AN    #LOADER_SERVICE_SW; // Not in Loader Service
+      AN    "DB UTILITY".Loader_Lift_disable; // NS12 Disable Switch
+      A     "P 11.5"; // Not at P11.5 Yet (Prox Active Low)
+      AN    M     74.1; // Not Parking Yet (Direction Fixed Once)
+      JCN   PK01; 
+
+      S     M     74.1; // Park Request (Free Bit - Symbol Suggested "M 74.1")
+      R     "M 71.2"; // Loading Step 15N3 Dropped Back to 15N2 (Waiting, No Packet)
+      SET   ; 
+      R     M     74.3; // Direction: DOWN ...
+      AN    "P 11.6"; // ... UP if at the Bottom Slow Prox
+      ON    "P 11.7"; // ... or at the Bottom Stop Prox
+      S     M     74.3; // Park Direction UP (Free Bit - Symbol Suggested "M 74.3")
+
+PK01: A     M     74.1; // Going Down but the Bottom Slow Prox Comes First:
+      AN    M     74.3; // the Lift Was Under P11.5
+      AN    "P 11.6"; 
+      S     M     74.3; // -> Turn Back UP
+//;
+      O     "S 2.6"; // Feeder ON Again
+      O     #LOADER_SERVICE_SW; // Loader Service
+      O     "M 71.3"; // A Packet Loaded
+      ON    "M 0.3"; // Control Voltage OFF
+      ON    "P 11.5"; // At P11.5 = Parked
+      R     M     74.1; 
+      R     M     74.3; 
+//;
+      A     M     74.1; // v1.3: Lift Steps HELD at 0 During the WHOLE Park:
+      JCN   PK02; // 16N1...16N5 Must Not Rebuild (Fast + Slow Together,
+// "At Level" 16N5 -> OB40 Speed Stop / C13 - C23 Delivery Allowed)
+
+      L     0; 
+      T     "MW 75"; // Restart From 16N1 at S2.6 ON + RESET
+
+PK02: A     M     74.1; 
+      A     M     74.3; 
+      =     #PARK_UP; // Light Curtain / Door: Move Frozen by the Motion Checks
+//;
+      A     M     74.1; 
+      AN    M     74.3; 
+      =     #PARK_DN; 
+NETWORK
+TITLE =Loader Lift - Up Motion
+
+      A(    ; 
+      A     "M 9.0"; 
+      AN    #LOADER_SERVICE_SW; 
+      O     ; 
+      A     #LOADER_SERVICE_SW; 
+      A     #LOADER_LIFT_TOP_PB; 
+      A     #SAFETY_LIGHT_CURTAIN; // v0.3: Light Curtain E1.4 Clear
+
+      O     ; 
+      A     "P 11.4"; 
+      A     "M 74.4"; 
+      A     "M 161.0"; 
+
+      O     ; 
+      A     #LOADER_SERVICE_SW; 
+      A     #LOADER_LIFT_UP_PB; 
+      A     #SAFETY_LIGHT_CURTAIN; // v0.3: Light Curtain E1.4 Clear
+      A     "P 11.4"; 
+
+      O     ; 
+      A     #PARK_UP; // v1.2: Park UP to P11.5
+      A     #SAFETY_LIGHT_CURTAIN; // Light Curtain: Freeze
+      )     ; 
+      AN    "M 74.5"; 
+      AN    "A 50.1"; 
+      A     "M 74.0"; 
+      A     "P 13.2"; 
+      AN    "DB UTILITY".Loader_Lift_disable; // NS12 Disable Switch
+      =     "A 50.0"; 
+NETWORK
+TITLE =Loader Lift - Down Motion
+
+      A(    ; 
+      A     "M 75.6"; 
+      AN    "M 76.0"; 
+      AN    #LOADER_SERVICE_SW; 
+
+      O     ; 
+      A     "P 11.7"; 
+      A     "M 74.4"; 
+      A     "M 161.1"; 
+
+      O     ; 
+      A     #LOADER_SERVICE_SW; 
+      A     #LOADER_LIFT_DN_PB; 
+      O     #PARK_DN; // v1.2: Park DOWN to P11.5
+      )     ; 
+      A     #SAFETY_LIGHT_CURTAIN; 
+      AN    "A 50.0"; 
+      A     "M 74.0"; 
+      A     "P 11.7"; 
+      AN    "DB UTILITY".Loader_Lift_disable; // NS12 Disable Switch
+      =     "A 50.1"; 
+NETWORK
+TITLE =Loader Lift - Fast
+
+      CALL "DIS_AIRT" (// v0.9: Hold Interrupts (OB40 Loader Stop) Until EN_AIRT
+           RET_VAL                  := #AIRT_RET);
+
+      A(    ; 
+      A     "M 75.2"; 
+      AN    "M 75.3"; 
+      A(    ; 
+      O     "M 73.6"; // Level Low Selected
+      O     "M 73.7"; // Level High Selected
+      )     ; 
+      O     ; 
+      A     "M 75.6"; 
+      AN    "M 75.7"; 
+      )     ; // v0.2: Hold Move (M76.1) No More FAST
+      A     "M 74.0"; 
+      AN    "M 190.4"; 
+      AN    #LOADER_SERVICE_SW; 
+      =     "A 50.2"; 
+NETWORK
+TITLE =Loader Lift - Slow
+
+      A(    ; 
+      A     "M 75.3"; 
+      AN    "M 75.4"; 
+      O     ; 
+      A     "M 75.2"; // v0.2: No Level Selected - Up to P 11.5 SLOW
+      AN    "M 75.3"; 
+      AN    "M 73.6"; 
+      AN    "M 73.7"; 
+      O     ; 
+      A     "M 75.7"; 
+      AN    "M 76.0"; 
+      O     ; 
+      A     "M 76.1"; // v0.2: Hold Move - Up to P 11.5 SLOW
+      AN    "M 76.2"; 
+      O     ; 
+      A     "M 76.2"; 
+      AN    "M 76.3"; 
+      O     #PARK_UP; // v1.2: Park Moves Always SLOW
+      O     #PARK_DN; 
+      )     ; 
+      A     "M 74.0"; 
+      =     "A 50.3"; 
+//;
+      CALL "EN_AIRT" (// v0.9: Interrupts Released
+           RET_VAL                  := #AIRT_RET);
+NETWORK
+TITLE =Q PB-L - Status Lamp
+
+      A     "M 76.1"; 
+      AN    "M 76.4"; 
+      A     "M 145.4"; 
+      O     "Timer 0"; 
+      =     "A 49.6"; 
+END_FUNCTION
