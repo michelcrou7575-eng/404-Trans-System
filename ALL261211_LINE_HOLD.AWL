@@ -12068,8 +12068,12 @@ TITLE =NEW FC911 (was FC1011) - Conveyors - Clearing Function
 //removed
 //(M11.4 set, never reset or read).
 NAME : CLEARING
-VERSION : 0.5
-
+//v0.6 2026-12-17: CLEARING ONLY WITH THE ELEVATOR EMPTY (user): no packet on the
+//platform (ELEVATOR_PACKET_ON, B5.1, B5.2), elevator not going up / at top /
+//pushing (M15.6, M16.1, M16.2), pusher 0 home and not ordered out, C0 infeed
+//sequence idle (M132.2...M132.7). Broom (NS12) or F4 refused otherwise: the NS12
+//switch goes back OFF. The elevator stays down during the clearing (FC916 v1.3).
+VERSION : 0.6
 
 VAR_TEMP
   EMPTY_11 : BOOL ;	//Empty Conveyor 11
@@ -12077,7 +12081,8 @@ VAR_TEMP
   EMPTY_12_22 : BOOL ;	//Empty Conveyor 12 & 22
   EMPTY_13_23 : BOOL ;	//Empty Conveyor 13 & 23
   C10_EMPTY_TEST : BOOL ;	
-  CLEARING_ABORT : BOOL ;	
+  CLEARING_ABORT : BOOL ;
+  ELEV_EMPTY : BOOL ;	//v0.6: Elevator + Pusher 0 + C0 InFeed Empty -> Clearing Allowed	
 END_VAR
 BEGIN
 NETWORK
@@ -12124,7 +12129,6 @@ TITLE =New Order Seq - Conveyor 10 Full with New Order
 NETWORK
 TITLE =New Order Seq
 //New Order Seq - Waiting for the last Order Packets to Run out !
-
 
 NETWORK
 TITLE =Conveyor 11 - Ready
@@ -12343,7 +12347,25 @@ NETWORK
 TITLE =Clearing Command
 //Clearing Command
 
-
+NETWORK
+TITLE =v0.6 Elevator Empty - Clearing Allowed
+//No packet on the platform (memory + B5.1 / B5.2), elevator not in its up /
+//top / pusher 1 cycle (1N7...1N12), pusher 0 home and C0 infeed sequence idle
+//(steps M132.2...M132.7): nothing can still reach the elevator.
+      AN    "HMI_DB".ELEVATOR_PACKET_ON; // No Packet on Platform (Memory)
+      AN    "B 5.1"; // Platform Sensors Clear
+      AN    "B 5.2"; 
+      AN    "M 15.6"; // Elevator Not Going Up / at Top / Pushing
+      AN    "M 16.1"; 
+      AN    "M 16.2"; 
+      AN    "P 35.5"; // Pusher 0 Home (Prox Active Low)
+      AN    "K 62.2"; // Pusher 0 Not Ordered Out
+      AN    "M 132.2"; // C0 InFeed: No Packet Going In
+      AN    "M 132.3"; // ... No Pusher 0 Extend
+      AN    "M 132.5"; 
+      AN    "M 132.6"; 
+      AN    "M 132.7"; 
+      =     #ELEV_EMPTY; 
 NETWORK
 TITLE =Conveyors Clearing - Cmd
 
@@ -12353,7 +12375,13 @@ TITLE =Conveyors Clearing - Cmd
       O     ; 
       A     "M 150.4"; // F4
       )     ; 
+      A     #ELEV_EMPTY; // v0.6: Only With the Elevator Empty
       S     "M 10.0"; 
+//;
+      A     "M 5.2"; // v0.6: Broom Pressed but Elevator NOT Empty:
+      AN    "M 10.0"; 
+      AN    #ELEV_EMPTY; 
+      R     "HMI_DB".CLEARING_SSW_MAIN; // ... NS12 Switch Back OFF (Refused)
 //;
       A     "HMI_DB".CLEARING_SSW_MAIN; // Fix: Abort only on a real HMI Switch OFF
       FN    "FN 155.6"; 
@@ -12435,7 +12463,6 @@ TITLE =Elevator + Conveyor 1, 2 - Cleared -> Start Slat Clearing
 NETWORK
 TITLE =Clearing Sequence
 //Clearing Sequence from Slat 3 to Pivot 10 Conveyors
-
 
 NETWORK
 TITLE =Slat Conveyor 3 - Cleared -> Start Conveyor 4 Clearing
@@ -12630,7 +12657,6 @@ TITLE =Conveyors Clearing Stop - Ready
 NETWORK
 TITLE =New Order
 //New Order : Start Filling Conveyors
-
 
 NETWORK
 TITLE =Events UpDate - Elevator Packet IN
@@ -13405,8 +13431,12 @@ TITLE =NEW FC916 (was FC1016) - Elevator + Pusher 1 Pos.2
 //300 mS continuous pulse + auto cycle condition (a packet pulse was as short as
 //132 mS). Bits M133.2 First_Seen, M133.3 Extended_Seen (free). Timer 24 = 400 mS.
 NAME : POS_2
-VERSION : 1.2
-
+//v1.3 2026-12-17: ELEVATOR STAYS DOWN DURING A CLEARING (user): step 1N7 going
+//up (M15.6) needs M10.0 OFF (auto and round trip), so no packet is fed into a
+//clearing Trans-System. Clearing starts only with the elevator empty (FC911 v0.6).
+//Resumes when the clearing ends (M10.0 OFF, H57.0 solid). Manual service moves
+//(up / down PBs) unchanged.
+VERSION : 1.3
 
 VAR_TEMP
   ELEVATOR_UP_OUT : BOOL ;	
@@ -13442,6 +13472,7 @@ TITLE =Elevator - Service
       A     #MAIN_SERVICE_1_SW; 
       O     "M 14.1"; 
       JNB   PUS1; 
+
       A     "HMI_DB".HMI_ELEVATOR_SERVICE_SSW; 
       =     #ELEVATOR_SERVICE_SW; 
       S     "DB UTILITY".Pusher_0_Disable; 
@@ -13638,7 +13669,9 @@ TITLE =Step 1N7 - Elevator Going Up - Command
       A     "M 0.3"; 
       A     "M 15.5"; 
       AN    #MAIN_SERVICE_1_SW; 
+      AN    "M 10.0"; // v1.3: NOT While Clearing (No Packet Into a Clearing TS)
       O     #ELEVATOR_ROUNDTRIP; 
+      AN    "M 10.0"; // v1.3: Round Trip Too
       S     "M 15.6"; 
 NETWORK
 TITLE =Step 1N8 - Elevator Going Up - Trigger
@@ -13690,6 +13723,7 @@ TITLE =Soft Timer 15 Reset
       A     "M 14.3"; 
       A     "M 0.3"; 
       JCN   R151; 
+
       JU    E151; 
 
 R151: L     L#0; 
@@ -13745,6 +13779,7 @@ TITLE =Elevator Steps Register - Reset
       )     ; 
       A     "M 0.3"; 
       JC    M001; 
+
       JU    M002; 
 
 M001: L     W#16#0; 
@@ -13935,6 +13970,7 @@ TITLE =New Elevator VFD PARKER - Ready
       AN    "E 14.4"; // DRIVE TEST
       O     #BRAKE_CONTACTOR_KO; // Contactor Monitor = Contactor Malfunction !
       JCN   NFLT; // No fault
+
       S     "M 92.5"; // Set Fault Bit
       JU    OFF; // Turn Off
 NETWORK
@@ -13945,11 +13981,13 @@ NFLT: A     #ELEVATOR_UP_OUT; // VFD Release Command UP
       AN    "M 92.5"; // Fault Bit
       AN    "M 11.1"; // VFD NOT All Ready !
       JCN   UPLO; 
+
       S     "A 63.0"; // Release Drive - Go Up
       S     "A 63.2"; // Speed 2 / Speed 0.0
 //;
       A     #BRAKE_RELEASE_OK; // Release Brake - Confirm
       JCN   END; 
+
       =     "A 63.1"; // Speed 1
       =     "A 63.2"; // Speed 2 + Speed 1 = Fast
       R     "A 63.3"; // L = Forward (Up)
@@ -13960,11 +13998,13 @@ UPLO: A     #ELEVATOR_UP_OUT; // VFD Release Command UP
       AN    "M 92.5"; // Fault Bit
       AN    "M 11.1"; // VFD NOT All Ready !
       JCN   DNHI; 
+
       S     "A 63.0"; // Release Drive - Go Up
       S     "A 63.2"; // Speed 2 / Speed 0.0
 //;
       A     #BRAKE_RELEASE_OK; // Release Brake - Confirm
       JCN   END; 
+
       =     "A 63.1"; // Speed 1
       R     "A 63.2"; // Speed 2 = Off
       R     "A 63.3"; // L = Forward (Up)
@@ -13976,11 +14016,13 @@ DNHI: A     #ELEVATOR_DN_OUT; // VFD Release Command DN
       A     "M 92.3"; // Fast Speed Command
       AN    "M 92.5"; // Fault Bit
       JCN   DNLO; 
+
       S     "A 63.0"; // Release Drive - Go Dn
       S     "A 63.2"; // Speed 2 / Speed 0.0
 //;
       A     #BRAKE_RELEASE_OK; // Release Brake - Confirm
       JCN   END; 
+
       =     "A 63.1"; // Speed 1
       =     "A 63.2"; // Speed 2 + Speed 1 = Fast
       =     "A 63.3"; // H = Reverse (Dn)
@@ -13990,11 +14032,13 @@ DNLO: A     #ELEVATOR_DN_OUT; // VFD Release Command DN
       A     "M 92.2"; // Slow Speed Command
       AN    "M 92.5"; // Fault Bit
       JCN   OFF; 
+
       S     "A 63.0"; // Release Drive - Go Dn
       S     "A 63.2"; // Speed 2 / Speed 0.0
 //;
       A     #BRAKE_RELEASE_OK; // Release Brake - Confirm
       JCN   END; 
+
       =     "A 63.1"; // Speed 1
       R     "A 63.2"; // Speed 2 = Off
       =     "A 63.3"; // H = Reverse (Dn)
