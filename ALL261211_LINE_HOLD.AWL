@@ -13119,8 +13119,13 @@ TITLE =NEW FC912 (was FC1012) - Conveyor 0 & Pusher 0
 //change (E34.7 opened or closed) and every packet at B35.3. No automatic
 //restart by activity after a stop / timeout. VFD not all ready (M11.1) as before.
 //Edge memories FP147.4, FP156.1, FP156.2 (free).
+//v1.1 2026-12-17: GOES THROUGH TIMEOUT (20 min, user v1.0) also held while B35.3
+//(C0 infeed) or B35.4 (C0 length) is ACTIVE (was: B35.3 rising edge only), so a
+//paper strip or a half packet under those sensors keeps it going; the 20 min
+//restart when both are clear. E34.7 flap door changes as before. Built on the
+//PLC v1.0 (ALL261217). Layout: blank line after JNB PUS0.
 NAME : 'Pos.1'
-VERSION : 1.0
+VERSION : 1.1
 
 
 VAR_TEMP
@@ -13146,6 +13151,7 @@ TITLE =Conveyor 0 - Service
       A     #MAIN_SERVICE_1_SW; 
       O     "M 14.0"; 
       JNB   PUS0; 
+
       A     "HMI_DB".HMI_ROLLER_TEST_FWD_SSW; 
       FP    "FP 168.3"; 
       R     "HMI_DB".HMI_ROLLER_TEST_REV_SSW; 
@@ -13226,9 +13232,9 @@ TITLE =Packet goes Through (Tuber Setup) - Start / Stop at S28.3 or NS1
 // TimeOut restarted at every 2145 flap door change (E34.7 opened OR closed) and
 // every packet at the C0 infeed (B35.3). No more automatic restart by activity
 // after a stop / timeout (was: switch still ON + E34.7 / M37.1 / B35.3).
-      A     "B 35.3"; 
-      FP    "FP 168.1"; 
-      =     #TIMER_RESET; // Packet at C0 InFeed -> TimeOut Restart
+      O     "B 35.3"; // v1.1: C0 InFeed Sensor ACTIVE ...
+      O     "B 35.4"; // ... or C0 Length Sensor ACTIVE (Paper Strip, Half Packet)
+      =     #TIMER_RESET; // -> TimeOut Held at 0, Restarts When Both Clear
 //;
       A     "E 34.7"; // 2145 Flap Door ...
       X     "FP 147.4"; // ... Changed Since Last Scan (Opened or Closed)
