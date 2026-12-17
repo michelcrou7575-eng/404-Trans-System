@@ -20094,8 +20094,13 @@ TITLE =NEW FC974 (was FC1074) - Feeder Lift Pos. 16
 //result. Held interrupts run right after EN_AIRT. Logic unchanged. Replaces the
 //v0.8 file (contained the withdrawn v0.6 change). Switch ON: DB40.DBX0.7 = 1.
 NAME : FEEDER
-VERSION : 0.9
-
+//v1.0 2026-12-17: FEEDER OFF -> PARK (user): S2.6 switched OFF with the loader
+//EMPTY (no packet loading / loaded: M71.2 / M71.3 off), lift ready, not in loader
+//service, not disabled -> the lift goes DOWN to the rest position P11.7 (fast to
+//P11.6, slow to P11.7, light curtain as usual) and stops. The lift step chain
+//(MW75) is reset while parking: S2.6 ON + RESET restarts it from 16N1. Built on
+//the PLC v0.9 (interrupt hold, down 300 mS).
+VERSION : 1.0
 
 VAR_TEMP
   MAIN_SERVICE_3_SW : BOOL ;	
@@ -20108,6 +20113,7 @@ VAR_TEMP
   LOADER_LIFT_DN_PB : BOOL ;	
   LOADER_LIFT_JOG_UP : BOOL ;	
   AIRT_RET : INT ;	//v0.9: SFC41 / SFC42 Return
+  PARK : BOOL ;	//v1.0: Feeder OFF + Loader Empty -> Down to the Rest Position (P11.7)
 END_VAR
 BEGIN
 NETWORK
@@ -20130,6 +20136,7 @@ TITLE =Loader Service
       A     #MAIN_SERVICE_3_SW; 
       O     "M 74.7"; 
       JNB   FEED; 
+
       A     "HMI_DB".LOADER_LIFT_SERVICE_SSW; 
       =     #LOADER_SERVICE_SW; 
       S     "DB UTILITY".Conveyor_13_Disable; 
@@ -20224,6 +20231,7 @@ TITLE =Loader - All Register Reset
       )     ; 
       A     "M 74.0"; 
       JC    M001; 
+
       JU    M002; 
 
 M001: L     2#0; 
@@ -20329,6 +20337,7 @@ TITLE =Loader Lift Steps Chain Reset by Loader Fingers (MW71)
       )     ; 
       A     "M 74.0"; 
       JC    M003; 
+
       JU    M004; 
 
 M003: L     2#0; 
@@ -20371,6 +20380,7 @@ TITLE =Step 16N14 - Loader Hold Operation (Stop) 4 - Fill MB76
       A     "M 76.4"; 
       A     "M 74.0"; 
       JC    M005; 
+
       JU    M006; 
 
 M005: L     2#11111100000000; 
@@ -20399,6 +20409,28 @@ TITLE =Packets Movements - UpDate
       AN    "M 76.2"; 
       A     "P 11.4"; 
       =     "M 9.0"; 
+NETWORK
+TITLE =v1.0 Feeder OFF (S2.6) + Loader Empty -> Park at the Rest Position (P11.7)
+//Operator switches the feeder OFF: if no packet is loading / loaded on the
+//fingers, the lift goes DOWN (fast to P11.6, slow to P11.7) and stops at the
+//bottom. The lift step chain is reset meanwhile: S2.6 ON + RESET restarts it
+//from 16N1 (up to the selected level as before). Light curtain as for every
+//down move. A packet on the fingers: the lift stays (as before).
+      AN    "S 2.6"; // Feeder Switched OFF
+      A     "M 74.0"; // Lift Ready
+      AN    "M 71.2"; // Fingers Not Loading (15N3)
+      AN    "M 71.3"; // No Packet Loaded (15N4) = Loader Empty
+      AN    #LOADER_SERVICE_SW; // Not in Loader Service
+      AN    "DB UTILITY".Loader_Lift_disable; // NS12 Disable Switch
+      A     "P 11.7"; // Not at the Bottom Yet (Prox Active Low)
+      =     #PARK; 
+      A     #PARK; 
+      JCN   PK01; 
+
+      L     0; // Lift Steps Reset (Restart From 16N1 at S2.6 ON + RESET)
+      T     "MW 75"; 
+
+PK01: NOP   0; 
 NETWORK
 TITLE =Loader Lift - Up Motion
 
@@ -20443,6 +20475,7 @@ TITLE =Loader Lift - Down Motion
       O     ; 
       A     #LOADER_SERVICE_SW; 
       A     #LOADER_LIFT_DN_PB; 
+      O     #PARK; // v1.0: Feeder OFF + Empty -> Park Down
       )     ; 
       A     #SAFETY_LIGHT_CURTAIN; 
       AN    "A 50.0"; 
@@ -20466,6 +20499,9 @@ TITLE =Loader Lift - Fast
       O     ; 
       A     "M 75.6"; 
       AN    "M 75.7"; 
+      O     ; 
+      A     #PARK; // v1.0: Park Down FAST ...
+      A     "P 11.6"; // ... Until the Bottom Slow Prox
       )     ; // v0.2: Hold Move (M76.1) No More FAST
       A     "M 74.0"; 
       AN    "M 190.4"; 
@@ -20491,6 +20527,9 @@ TITLE =Loader Lift - Slow
       O     ; 
       A     "M 76.2"; 
       AN    "M 76.3"; 
+      O     ; 
+      A     #PARK; // v1.0: Park Down SLOW ...
+      AN    "P 11.6"; // ... From the Bottom Slow Prox to P11.7
       )     ; 
       A     "M 74.0"; 
       =     "A 50.3"; 
