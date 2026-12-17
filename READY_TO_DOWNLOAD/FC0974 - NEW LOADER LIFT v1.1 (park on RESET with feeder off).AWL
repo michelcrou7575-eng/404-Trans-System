@@ -21,14 +21,15 @@ TITLE =NEW FC974 (was FC1074) - Feeder Lift Pos. 16
 //result. Held interrupts run right after EN_AIRT. Logic unchanged. Replaces the
 //v0.8 file (contained the withdrawn v0.6 change). Switch ON: DB40.DBX0.7 = 1.
 NAME : FEEDER
-//v1.0 2026-12-17: FEEDER OFF -> PARK (user): S2.6 switched OFF with the loader
-//EMPTY (no packet loading / loaded: M71.2 / M71.3 off), lift ready, not in loader
-//service, not disabled -> the lift goes DOWN to the rest position P11.7 (fast to
-//P11.6, slow to P11.7, light curtain as usual) and stops. The lift step chain
-//(MW75) is reset and a waiting loading step 15N3 (M71.2) dropped while parking:
-//S2.6 ON + RESET restarts from 16N1. No park during a C13 / C23 delivery. Built on
+//v1.1 2026-12-17: PARK ON REQUEST (user): S2.6 OFF still only stops the lift.
+//Park = RESET pressed with S2.6 OFF + loader empty (no packet loaded, no C13 /
+//C23 delivery, not disabled) -> request M74.1 latched -> lift down to the rest
+//position P11.7 (fast to P11.6, slow to P11.7). Light curtain / door freeze the
+//move, they don't cancel it. Cancel: S2.6 ON, loader service, packet loaded,
+//control voltage OFF, bottom reached. MW75 reset + step 15N3 (M71.2) dropped
+//on request. v1.0 (park on S2.6 OFF alone) never loaded - replaced. Built on
 //the PLC v0.9 (interrupt hold, down 300 mS).
-VERSION : 1.0
+VERSION : 1.1
 
 VAR_TEMP
   MAIN_SERVICE_3_SW : BOOL ;	
@@ -41,7 +42,7 @@ VAR_TEMP
   LOADER_LIFT_DN_PB : BOOL ;	
   LOADER_LIFT_JOG_UP : BOOL ;	
   AIRT_RET : INT ;	//v0.9: SFC41 / SFC42 Return
-  PARK : BOOL ;	//v1.0: Feeder OFF + Loader Empty -> Down to the Rest Position (P11.7)
+  PARK : BOOL ;	//v1.1: Park Request M74.1 Active -> Down to the Rest Position (P11.7)
 END_VAR
 BEGIN
 NETWORK
@@ -338,13 +339,17 @@ TITLE =Packets Movements - UpDate
       A     "P 11.4"; 
       =     "M 9.0"; 
 NETWORK
-TITLE =v1.0 Feeder OFF (S2.6) + Loader Empty -> Park at the Rest Position (P11.7)
-//Operator switches the feeder OFF: if no packet is loaded on the fingers and
-//no C13 / C23 delivery is running, the lift goes DOWN (fast to P11.6, slow to
-//P11.7) and stops at the bottom. The lift step chain is reset meanwhile, and a
-//waiting loading step 15N3 (M71.2) is dropped back to 15N2: S2.6 ON + RESET
-//restarts from 16N1 (up to the selected level as before). Light curtain as for
-//every down move. A packet on the fingers: the lift stays (as before).
+TITLE =v1.1 Park Request: Feeder OFF (S2.6) + RESET + Loader Empty -> Rest Position (P11.7)
+//S2.6 OFF still only STOPS the lift (as always). To PARK, the operator presses
+//RESET (M9.1) with S2.6 OFF and the loader empty: the request M74.1 latches and
+//the lift goes DOWN (fast to P11.6, slow to P11.7) and stops at the bottom.
+//Light curtain / door: the move FREEZES (existing down checks) but the request
+//stays and resumes. Cancelled by: S2.6 ON, loader service, packet loaded (M71.3),
+//control voltage OFF (M0.3), bottom reached (P11.7).
+//No request during a C13 / C23 delivery or with the lift disabled (NS12).
+//On request: lift steps MW75 reset + waiting loading step 15N3 (M71.2) dropped,
+//so S2.6 ON + RESET restarts from 16N1 (up to the selected level as before).
+      A     "M 9.1"; // RESET Push Button (Deliberate Operator Action)
       AN    "S 2.6"; // Feeder Switched OFF
       A     "M 74.0"; // Lift Ready
       AN    "M 71.3"; // No Packet Loaded (15N4) = Loader Empty
@@ -359,15 +364,21 @@ TITLE =v1.0 Feeder OFF (S2.6) + Loader Empty -> Park at the Rest Position (P11.7
       AN    #LOADER_SERVICE_SW; // Not in Loader Service
       AN    "DB UTILITY".Loader_Lift_disable; // NS12 Disable Switch
       A     "P 11.7"; // Not at the Bottom Yet (Prox Active Low)
-      =     #PARK; 
-      A     #PARK; 
       JCN   PK01; 
 
+      S     M     74.1; // Park Request (Free Bit - Symbol Suggested "M 74.1")
       L     0; // Lift Steps Reset (Restart From 16N1 at S2.6 ON + RESET)
       T     "MW 75"; 
       R     "M 71.2"; // Loading Step 15N3 Dropped Back to 15N2 (Waiting, No Packet)
 
-PK01: NOP   0; 
+PK01: O     "S 2.6"; // Feeder ON Again
+      O     #LOADER_SERVICE_SW; // Loader Service
+      O     "M 71.3"; // A Packet Loaded
+      ON    "M 0.3"; // Control Voltage OFF
+      ON    "P 11.7"; // At the Bottom = Parked
+      R     M     74.1; 
+      A     M     74.1; 
+      =     #PARK; // Light Curtain / Door: Down Move Frozen by the Down Checks
 NETWORK
 TITLE =Loader Lift - Up Motion
 
