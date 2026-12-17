@@ -3645,7 +3645,7 @@ VERSION : 0.5
 
 
   STRUCT 	
-   Enable_C9 : BOOL ;	//DBX0.0 1 = C9 Stop by Interrupt (I16.3 Wired + HW Config Set)
+   Enable_C9 : BOOL  := TRUE;	//DBX0.0 1 = C9 Stop by Interrupt (I16.3 Wired + HW Config Set)
    Enable_C4_Len : BOOL  := TRUE;	//DBX0.1 1 = C4 Length by Interrupt (I16.0 Wired + HW Config Set)
    C4_On_Valid : BOOL ;	//DBX0.2 OB40: Count at B6.7 ON Latched (Cleared by FC932)
    C4_Off_Valid : BOOL ;	//DBX0.3 OB40: Count at B6.7 OFF Latched (Cleared by FC932)
@@ -3682,14 +3682,14 @@ VERSION : 0.5
    C10_Used_Count : INT ;	//v0.5: Edge Corrections Used by FC1210 (DBW42)
   END_STRUCT ;	
 BEGIN
-   Enable_C9 := FALSE; 
-   Enable_C4_Len := FALSE; 
+   Enable_C9 := TRUE; 
+   Enable_C4_Len := TRUE; 
    C4_On_Valid := FALSE; 
    C4_Off_Valid := FALSE; 
    C9_Armed := FALSE; 
-   Enable_C13 := FALSE; 
-   Enable_C23 := FALSE; 
-   Enable_Loader := FALSE; 
+   Enable_C13 := TRUE; 
+   Enable_C23 := TRUE; 
+   Enable_Loader := TRUE; 
    C9_Offset_ms := 25; 
    C4_Cnt_On := 0; 
    C4_Cnt_Off := 0; 
@@ -3705,7 +3705,7 @@ BEGIN
    Loader_Stop_Count_2L := 0; 
    C13_Next_Count := 0; 
    C23_Next_Count := 0; 
-   Enable_C10_Width := FALSE; 
+   Enable_C10_Width := TRUE; 
    C10_V5 := FALSE; 
    C10_D5 := FALSE; 
    C10_V6 := FALSE; 
@@ -23492,7 +23492,7 @@ CCW1: T     "HMI_DB".FLIPPER_CCW;
 
 CW1:  T     "HMI_DB".FLIPPER_CW; 
 
-      L     6; 
+      L     3; 
       A     "M 42.0"; 
       JC    FLON; 
 
@@ -23813,7 +23813,8 @@ P141: NOP   0;
 
 NETWORK
 TITLE =v1.6 Clearing - Conveyor Had a Packet (DB12.DBX186.0...188.0)
-//Set while clearing (M10.0) as soon as the conveyor is NOT empty; all cleared when
+//Set while clearing (M10.0) as soon as the conveyor is NOT empty; all cleared 
+//when
 //clearing is off. Colour words: black (8) only if the bit is set AND empty now.
       A     "M 10.0"; // Clearing Active
       JC    K6S; 
@@ -26979,27 +26980,34 @@ END_FUNCTION
 
 FUNCTION "LINE HOLD" : VOID
 TITLE =LINE HOLD - Station OK / Transfer GO / NS12 HOLD Bits (DB45)
-//v0.1 2026-12-11: called by OB1 v1.9 before C10. Writes ONLY DB45. The conveyor blocks
+//v0.1 2026-12-11: called by OB1 v1.9 before C10. Writes ONLY DB45. The conveyor 
+//blocks
 //(FC954 / FC958 / FC962 / FC966 / FC978 / FC982 / FC986) read the GO / OK bits:
 //no new transfer into a station with a problem, a running transfer pauses (motor
 //off) and continues by itself when the problem is gone. Waiting-while-filling
 //timeouts paused while the station is not OK. DB45.DBX0.0 = 0: no effect at all.
 //Symbol: FC 1230 "LINE HOLD".
-//v0.2 2026-12-11: a SERVICE screen switched OFF (falling edge of SERVICE_SW_1 / 2 /
-//3_STATUS) resets ALL the Disable switches (DB1) of that screen. Independent of the
+//v0.2 2026-12-11: a SERVICE screen switched OFF (falling edge of SERVICE_SW_1 / 
+//2 /
+//3_STATUS) resets ALL the Disable switches (DB1) of that screen. Independent of 
+//the
 //Line Hold Enable. Service 1: Pusher 0, Elevator, Pusher 1, C1, C2, C3, C4.
 //Service 2: C4 ... C9, Pusher 2, C10, Pivot, C11 ... C13, C21 ... C23.
 //Service 3: Loader lift, Loader fingers.
-//v0.3 2026-12-12: SERVICE ON alone no longer holds anything (user: "Service 2 ON, with
-//no Disabled should not stop anything"). OK = Power (incl. Disable) + no VFD fault
+//v0.3 2026-12-12: SERVICE ON alone no longer holds anything (user: "Service 2 
+//ON, with
+//no Disabled should not stop anything"). OK = Power (incl. Disable) + no VFD faul
+//t
 //(+ C13 / C23 fault, loader ready). DB45.DBX0.1 / 0.2 / 0.3 kept as info only.
-//v0.4 2026-12-12: LINE HOLD phase 2: OK bits C5 ... C10 (DBB4) and NS12 HOLD signs
-//C4 ... C9 (DBB5). Read by FC932 / 934 / 938 / 942 / 948 / 950 / 954 (C4 ... C10).
+//v0.4 2026-12-12: LINE HOLD phase 2: OK bits C5 ... C10 (DBB4) and NS12 HOLD 
+//signs
+//C4 ... C9 (DBB5). Read by FC932 / 934 / 938 / 942 / 948 / 950 / 954 (C4 ... 
+//C10).
 VERSION : 0.4
 
 BEGIN
 NETWORK
-TITLE =v0.2 SERVICE 1 Switched OFF -> Reset All Disable Switches of That S
+TITLE =v0.2 SERVICE 1 Switched OFF -> Reset All Disable Switches of Tha
 
       A     "HMI_DB".SERVICE_SW_1_STATUS; 
       FN    "LINE HOLD DB".FN_Svc1; // Falling Edge = Service 1 OFF
@@ -27013,7 +27021,7 @@ TITLE =v0.2 SERVICE 1 Switched OFF -> Reset All Disable Switches of That S
       R     "DB UTILITY".Conveyor_4_Disable; 
 S1X:  NOP   0; 
 NETWORK
-TITLE =v0.2 SERVICE 2 Switched OFF -> Reset All Disable Switches of That S
+TITLE =v0.2 SERVICE 2 Switched OFF -> Reset All Disable Switches of Tha
 
       A     "HMI_DB".SERVICE_SW_2_STATUS; 
       FN    "LINE HOLD DB".FN_Svc2; // Falling Edge = Service 2 OFF
@@ -27035,7 +27043,7 @@ TITLE =v0.2 SERVICE 2 Switched OFF -> Reset All Disable Switches of That S
       R     "DB UTILITY".Conveyor_23_Disable; 
 S2X:  NOP   0; 
 NETWORK
-TITLE =v0.2 SERVICE 3 Switched OFF -> Reset All Disable Switches of That S
+TITLE =v0.2 SERVICE 3 Switched OFF -> Reset All Disable Switches of Tha
 
       A     "HMI_DB".SERVICE_SW_3_STATUS; 
       FN    "LINE HOLD DB".FN_Svc3; // Falling Edge = Service 3 OFF
@@ -27079,7 +27087,7 @@ TITLE =C12 OK: Power (incl. Disable) + No VFD Fault U48.6
       )     ; 
       =     "LINE HOLD DB".C12_OK; 
 NETWORK
-TITLE =C13 OK: Power (incl. Disable) + No VFD Fault U49.0 + No C13 Fault
+TITLE =C13 OK: Power (incl. Disable) + No VFD Fault U49.0 + No C13 Faul
 
       ON    "LINE HOLD DB".Enable; // Line Hold OFF -> Always OK
       O(    ; 
@@ -27107,7 +27115,7 @@ TITLE =C22 OK: Power (incl. Disable) + No VFD Fault U53.4
       )     ; 
       =     "LINE HOLD DB".C22_OK; 
 NETWORK
-TITLE =C23 OK: Power (incl. Disable) + No VFD Fault U54.0 + No C23 Fault
+TITLE =C23 OK: Power (incl. Disable) + No VFD Fault U54.0 + No C23 Faul
 
       ON    "LINE HOLD DB".Enable; // Line Hold OFF -> Always OK
       O(    ; 
@@ -27117,7 +27125,7 @@ TITLE =C23 OK: Power (incl. Disable) + No VFD Fault U54.0 + No C23 Fault
       )     ; 
       =     "LINE HOLD DB".C23_OK; 
 NETWORK
-TITLE =Loader OK: Feeder Power + Lift Ready + No Disable + No VFD Fault U5
+TITLE =Loader OK: Feeder Power + Lift Ready + No Disable + No VFD Fault
 
       ON    "LINE HOLD DB".Enable; // Line Hold OFF -> Always OK
       O(    ; 
@@ -27207,7 +27215,7 @@ TITLE =C23 -> Loader GO: Loader OK
       )     ; 
       =     "LINE HOLD DB".C23_Go; 
 NETWORK
-TITLE =NS12 HOLD Bits (Upstream Held Because the Next Station Is Not OK)
+TITLE =NS12 HOLD Bits (Upstream Held Because the Next Station Is Not OK
 
       A     "LINE HOLD DB".Enable; 
       AN    "LINE HOLD DB".C11_OK; 
@@ -27252,7 +27260,7 @@ TITLE =v0.4 C6 OK: Power (incl. Disable) + No VFD Fault U45.3
       )     ; 
       =     "LINE HOLD DB".C6_OK; 
 NETWORK
-TITLE =v0.4 C7 OK: Power + Door, No Disable, No VFD Fault U45.6 / U46.0, N
+TITLE =v0.4 C7 OK: Power + Door, No Disable, No VFD Fault U45.6 / U46.0
 
       ON    "LINE HOLD DB".Enable; // Line Hold OFF -> Always OK
       O(    ; 
@@ -27264,7 +27272,7 @@ TITLE =v0.4 C7 OK: Power + Door, No Disable, No VFD Fault U45.6 / U46.0, N
       )     ; 
       =     "LINE HOLD DB".C7_OK; 
 NETWORK
-TITLE =v0.4 C8 OK: TurnTable Enable M46.3 (Power, Disable, Door, Jam, U47.
+TITLE =v0.4 C8 OK: TurnTable Enable M46.3 (Power, Disable, Door, Jam, U
 
       ON    "LINE HOLD DB".Enable; // Line Hold OFF -> Always OK
       O(    ; 
@@ -27283,7 +27291,7 @@ TITLE =v0.4 C9 OK: Power + No Disable + No VFD Fault U47.5
       )     ; 
       =     "LINE HOLD DB".C9_OK; 
 NETWORK
-TITLE =v0.4 C10 OK: Power + No Disable + No VFD Fault U48.0 + No C10 Fault
+TITLE =v0.4 C10 OK: Power + No Disable + No VFD Fault U48.0 + No C10 Fa
 
       ON    "LINE HOLD DB".Enable; // Line Hold OFF -> Always OK
       O(    ; 
@@ -28655,7 +28663,7 @@ TITLE =Elevator / Pusher 0 Shadow Test (FC1310 -> DB19, Measurement Onl
 NETWORK
 TITLE =
 
-      CALL "HMI CHANGE RECORDER" ;
+//      CALL  "HMI CHANGE RECORDER"
 
 END_ORGANIZATION_BLOCK
 
