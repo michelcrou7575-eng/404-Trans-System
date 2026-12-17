@@ -43,6 +43,10 @@ NAME : POS_15_H
 //the beam edge: a short OFF started a delivery to nowhere. Now the C23 motor runs
 //in the delivery step ONLY with the lift at the loading position (M75.4 16N5, not
 //M75.5 16N6 going down) of level 2 (P13.2) (M 73.7). Otherwise it waits.
+//Also (user 2026-12-17: a packet can hardly be removed by hand): the resync
+//start of 24N5 from Timer 78 (B 15.7 OFF >= 300 mS) is REMOVED with its network:
+//24N5 starts only by the normal path (lift at the level, fingers ready, GO).
+//Timer 78 is free.
 VERSION : 0.7
 
 VAR_TEMP
@@ -169,13 +173,6 @@ TITLE =Step     24N4 - Conveyor 23 - No Vacancy
       A     "M 87.2"; 
       S     "M 87.3"; 
 NETWORK
-TITLE =Conveyor 23 - Exit Sens OFF >= 300 mS While Packets Present (v0.
-
-      AN    "B 15.7"; // Exit Sens
-      A     "M 87.3"; // Packets Present
-      L     S5T#300MS; 
-      SD    "Timer 78"; 
-NETWORK
 TITLE =Loader Fingers - Ready to Receive (v0.3)
 
       A     "M 134.5"; // Fingers Home (Latched, FC970)
@@ -196,7 +193,6 @@ TITLE =Step     24N5 - Conveyor 23 - Delivery
       A     "M 73.7"; 
       A     #FINGERS_READY; // v0.3: Loader Fingers Ready
       A     "LINE HOLD DB".C23_Go; // v0.6: LINE HOLD - Loader OK (GO)
-      O     "Timer 78"; // v0.2: Exit Sens OFF >= 300 mS (Was ON "B 15.7")
       )     ; 
       AN    "M 86.7"; 
       A     "M 86.0"; 
