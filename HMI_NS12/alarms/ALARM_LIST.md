@@ -151,3 +151,4 @@ Address format from the NS12 project: `SERIALA:DB0013_DBXbbbbb.ii`
 `Alarm_DB13_add_1.4.csv`: alarm 73 (feeder light curtain).
 `Alarm_DB13_add_3.6_3.7_1.5.csv`: alarms 74 / 75 / 76 (loader, FC1220 v1.6).
 `Alarm_SensorCheck_DB3_DB13_1.6.csv`: alarms 77...135 (sensor check, FC9 v0.4 / DB3 v0.4): 1 summary in DB13 + 34 light barriers + 24 proxes in DB3.
+| 136 | `SERIALA:DB0013_DBX00001.07` | Fault | PUSHER 2 NOT MOVING - CHECK CONTACTOR (FC950 v1.9 / FC1220 v1.9) | K47.6 ON 5 s (T35) AND P10.0 = 0 (still home) -> M50.2, reset M9.1 |

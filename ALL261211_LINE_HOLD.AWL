@@ -18178,8 +18178,12 @@ TITLE =NEW FC950 (was FC1050) - Conveyor 9 / Pusher 2 Pos.11
 //a disabled C8 blocked pusher 2 -> C9 held for nothing). Blocked instead only 
 //during
 //the C9 roller service test (#CONVEYOR_9_RUN, which also sets the C8 Disable).
+//v1.9 2026-12-17: PUSHER 2 NOT MOVING FAULT (user: old contactor, sometimes no
+//move): FWD K47.6 ON 5 s (T35) with pusher 2 still at home (P10.0 = 0) -> fault
+//M50.2 -> FWD OFF, steps kept, NS12 alarm DB13.DBX1.7 (FC1220 v1.9, red bar).
+//RESET M9.1 clears it, pusher 2 tries again. Service stroke ended by the fault.
 NAME : POS_11
-VERSION : 1.8
+VERSION : 1.9
 
 
 VAR_TEMP
@@ -18248,6 +18252,7 @@ TITLE =Service - Pusher 2 Test = One Full Stroke Out and Back (v1.3)
       ON    #MAIN_SERVICE_2_SW; // Service OFF
       O     "M 98.2"; // Pivot / Conveyor Conflict
       O     "DB UTILITY".Pusher_2_Disable; 
+      O     M     50.2; // v1.9: Not Moving Fault Ends the Service Stroke
       R     "M 133.7"; 
 //;
       A     "M 133.7"; 
@@ -18443,6 +18448,23 @@ TITLE =Events UpDate - Pusher 2 - Forward
       AN    "K 47.7"; 
       =     "M 9.0"; 
 NETWORK
+TITLE =v1.9 Pusher 2 Not Moving Out: FWD 5 s and Still Home -> Fault M50.2
+//Old contactor: sometimes pusher 2 does not move. FWD output K47.6 ON for 5 s
+//while pusher 2 is still at HOME (P10.0 = 0, active low) -> fault M50.2 (NS12
+//alarm DB13.DBX1.7, RED bar, FC1220 v1.9). FWD switched OFF, the steps are kept
+//(packet stays on C9, step 10N8). RESET (M9.1: S0.7 / S2.7 / E34.1) clears the
+//fault and pusher 2 tries again. Timer T35 and M50.2 were free.
+      A     "K 47.6"; // Pusher 2 FWD Ordered ...
+      AN    "P 10.0"; // ... and Still at Home
+      L     S5T#5S; 
+      SD    T     35; // Start TimeOut 5 s
+//;
+      A     T     35; 
+      S     M     50.2; // Pusher 2 NOT MOVING - Fault (Symbol Suggested "M 50.2")
+//;
+      A     "M 9.1"; // RESET
+      R     M     50.2; 
+NETWORK
 TITLE =Pusher 2 - Forward
 
       A(    ; 
@@ -18461,6 +18483,7 @@ TITLE =Pusher 2 - Forward
       A     #PUSHER_PUSH; 
       )     ; 
       AN    "DB UTILITY".Pusher_2_Disable; 
+      AN    M     50.2; // v1.9: Not Moving Fault -> FWD OFF Until RESET
       AN    "M 11.1"; // VFD NOT All Ready !
       AN    "K 47.5"; 
       A     "P 10.1"; 
@@ -26563,7 +26586,10 @@ TITLE =HMI Alarms - NS12 (DB13)
 //v1.8 2026-12-17: NEVER BOTH BARS (user: alarm and warning bars tried to display
 //together): YELLOW DBX9.7 only while there is NO fault (DBX9.6 OFF). A fault
 //shows the RED bar alone; the yellow comes back when the faults are cleared.
-VERSION : 1.8
+//v1.9 2026-12-17: + DB13.DBX1.7 (was spare) = PUSHER 2 NOT MOVING - CHECK
+//CONTACTOR (M50.2 from FC950 v1.9), a FAULT: red bar mask DW#16#FF87FF3F,
+//yellow mask DW#16#7800C0. NS12: add alarm text for DB0013_DBX00001.07.
+VERSION : 1.9
 
 
 VAR_TEMP
@@ -26932,6 +26958,12 @@ TITLE =Elevator / Pusher 0 Interlock Alarms (v1.3)
       A     "Timer 19"; 
       =     "HMI ALARMS".Spare_8_7; // ELEVATOR WAITS - PUSHER 0 NOT CLEAR
 NETWORK
+TITLE =v1.9 PUSHER 2 NOT MOVING (DB13.DBX1.7, Fault - RED Bar)
+//FC950 v1.9: FWD K47.6 ON 5 s with pusher 2 still at home -> M50.2, cleared by
+//RESET (M9.1). Old contactor.
+      A     M     50.2; 
+      =     "HMI ALARMS".Spare_1_7; // DBX1.7 PUSHER 2 NOT MOVING - CHECK CONTACTOR
+NETWORK
 TITLE =v1.8 RED Bar = Faults (DBX9.6) / YELLOW Bar = Warnings + Status, No
 //RED  DBX9.6 Any_Fault  : 0.0-0.7 general / E-stops, 1.0-1.2 doors, 2.0-3.5
 //                         conveyor faults, 4.0-5.7 drives.
@@ -26941,7 +26973,7 @@ TITLE =v1.8 RED Bar = Faults (DBX9.6) / YELLOW Bar = Warnings + Status, No
 //                         elevator / pusher 0 waits, 9.0-9.5 status.
 //Spare bits are never set.
       L     DB13.DBD    0; // Bytes 0...3
-      L     DW#16#FF07FF3F; // Faults: B0 all, B1 0-2, B2 all, B3 0-5
+      L     DW#16#FF87FF3F; // Faults: B0 all, B1 0-2 + 7 (v1.9), B2 all, B3 0-5
       AD    ; 
       L     L#0; 
       <>D   ; 
@@ -26953,7 +26985,7 @@ TITLE =v1.8 RED Bar = Faults (DBX9.6) / YELLOW Bar = Warnings + Status, No
       =     "HMI ALARMS".Any_Fault; // DBX9.6 RED Bar
 //;
       L     DB13.DBD    0; // Bytes 0...3
-      L     DW#16#F800C0; // Warnings: B1 3-7, B3 6-7
+      L     DW#16#7800C0; // Warnings: B1 3-6 (v1.9: 1.7 = Fault), B3 6-7
       AD    ; 
       L     L#0; 
       <>D   ; 
