@@ -13124,8 +13124,10 @@ TITLE =NEW FC912 (was FC1012) - Conveyor 0 & Pusher 0
 //paper strip or a half packet under those sensors keeps it going; the 20 min
 //restart when both are clear. E34.7 flap door changes as before. Built on the
 //PLC v1.0 (ALL261217). Layout: blank line after JNB PUS0.
+//v1.2 2026-12-17: CLEARING LAPS RESET Timer 12 S5T#7S -> S5T#2S (user change
+//made in the PLC, ALL261217_2). No other change.
 NAME : 'Pos.1'
-VERSION : 1.1
+VERSION : 1.2
 
 
 VAR_TEMP
@@ -13482,7 +13484,7 @@ TITLE =Rollers Conveyor - Clearing Laps - Resets
       A     "M 133.1"; 
       AN    "Timer 16"; 
       AN    "M 133.5"; 
-      L     S5T#2S; 
+      L     S5T#2S; // v1.2: was 7 s (user)
       SD    "Timer 12"; 
 //;
       A     "Timer 12"; 
