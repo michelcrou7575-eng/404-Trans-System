@@ -12778,6 +12778,11 @@ TITLE =NEW FC912 (was FC1012) - Conveyor 0 & Pusher 0
 //while pusher 0 extends (K62.2), pusher 0 never extends while the rollers run, all
 //modes. Service logic unchanged.
 NAME : 'Pos.1'
+//v0.17 2026-12-17: FIX v0.16 (user: S28.3 OFF -> no start from the NS12): the
+//"both switches OFF" stop read M111.0, which FC1100 makes AFTER the NS12 press,
+//and reset the NS12 switch -> every NS12 press undone at once. Now that check
+//also reads the NS12 switch itself (DB12.DBX21.2) and only resets goes through
+//(M133.4), never the NS12 switch.
 //v0.16 2026-12-17: GOES THROUGH = TUBER SETUP (user): with S28.3 AND the NS12
 //Roller switch both OFF (and the VFDs ready, M11.1 OFF), goes through is forced
 //OFF every scan = normal C0 run, whatever happened before (also after a restart
@@ -12788,7 +12793,7 @@ NAME : 'Pos.1'
 //change (E34.7 opened or closed) and every packet at B35.3. No automatic
 //restart by activity after a stop / timeout. VFD not all ready (M11.1) as before.
 //Edge memories FP147.4, FP156.1, FP156.2 (free).
-VERSION : 0.16
+VERSION : 0.17
 
 
 VAR_TEMP
@@ -12929,11 +12934,6 @@ TITLE =Packet goes Through (Tuber Setup) - Start / Stop at S28.3 or NS12 - TimeO
       AN    "M 11.1"; 
       FP    "FP 157.7"; // VFDs Ready Again
       )     ; 
-      O(    ; // v0.16: BOTH Switches OFF (+ VFDs Ready) = NORMAL C0 Run,
-      AN    "S 28.3"; // ... Whatever Happened Before (Tuber Setup Ended)
-      AN    "M 111.0"; 
-      AN    "M 11.1"; 
-      )     ; 
       =     #GT_STOP; 
 //;
       A     #GT_START; 
@@ -12954,6 +12954,12 @@ GT01: A     "M 133.4"; // Goes Through Running
       O     "Timer 34"; // TimeOut 10m
       R     "M 133.4"; // Goes Through - Stop
       R     "HMI_DB".ROLLER_SSW_MAIN; // NS12 Switch Follows (OFF)
+//;
+      AN    "S 28.3"; // v0.17: BOTH Switches OFF (+ VFDs Ready) = NORMAL C0 Run
+      AN    "HMI_DB".ROLLER_SSW_MAIN; // NS12 Switch ITSELF (Not M111.0: Made Later
+      AN    "M 111.0"; // by FC1100 - a Fresh NS12 Press Must Not Be Undone)
+      AN    "M 11.1"; 
+      R     "M 133.4"; // Goes Through OFF Only (NS12 Switch Not Touched)
 NETWORK
 TITLE =
 //
