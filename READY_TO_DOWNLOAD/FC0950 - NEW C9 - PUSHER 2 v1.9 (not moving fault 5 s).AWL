@@ -313,7 +313,7 @@ TITLE =Events UpDate - Pusher 2 - Forward
       AN    "K 47.7"; 
       =     "M 9.0"; 
 NETWORK
-TITLE =v1.9 Pusher 2 Not Moving Out: FWD 5 s and Still Home -> Fault M50.2
+TITLE =v1.9 Pusher 2 Not Moving: FWD 5 s and Still Home -> Fault M50.2
 //Old contactor: sometimes pusher 2 does not move. FWD output K47.6 ON for 5 s
 //while pusher 2 is still at HOME (P10.0 = 0, active low) -> fault M50.2 (NS12
 //alarm DB13.DBX1.7, RED bar, FC1220 v1.9). FWD switched OFF, the steps are kept

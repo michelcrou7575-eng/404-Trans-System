@@ -3938,7 +3938,7 @@ VERSION : 0.3
    Spare_5_7 : BOOL ;	//DBX5.7
   END_STRUCT ;	
 BEGIN
-   Enable := FALSE; 
+   Enable := TRUE; 
    Svc_Low := FALSE; 
    Svc_High := FALSE; 
    Svc_Loader := FALSE; 
@@ -13482,7 +13482,7 @@ TITLE =Rollers Conveyor - Clearing Laps - Resets
       A     "M 133.1"; 
       AN    "Timer 16"; 
       AN    "M 133.5"; 
-      L     S5T#7S; 
+      L     S5T#2S; 
       SD    "Timer 12"; 
 //;
       A     "Timer 12"; 
@@ -18448,7 +18448,7 @@ TITLE =Events UpDate - Pusher 2 - Forward
       AN    "K 47.7"; 
       =     "M 9.0"; 
 NETWORK
-TITLE =v1.9 Pusher 2 Not Moving Out: FWD 5 s and Still Home -> Fault M50.2
+TITLE =v1.9 Pusher 2 Not Moving Out: FWD 5 s and Still Home -> Fault M5
 //Old contactor: sometimes pusher 2 does not move. FWD output K47.6 ON for 5 s
 //while pusher 2 is still at HOME (P10.0 = 0, active low) -> fault M50.2 (NS12
 //alarm DB13.DBX1.7, RED bar, FC1220 v1.9). FWD switched OFF, the steps are kept
