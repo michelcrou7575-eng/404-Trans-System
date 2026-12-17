@@ -20098,7 +20098,8 @@ NAME : FEEDER
 //EMPTY (no packet loading / loaded: M71.2 / M71.3 off), lift ready, not in loader
 //service, not disabled -> the lift goes DOWN to the rest position P11.7 (fast to
 //P11.6, slow to P11.7, light curtain as usual) and stops. The lift step chain
-//(MW75) is reset while parking: S2.6 ON + RESET restarts it from 16N1. Built on
+//(MW75) is reset and a waiting loading step 15N3 (M71.2) dropped while parking:
+//S2.6 ON + RESET restarts from 16N1. No park during a C13 / C23 delivery. Built on
 //the PLC v0.9 (interrupt hold, down 300 mS).
 VERSION : 1.0
 
@@ -20411,15 +20412,23 @@ TITLE =Packets Movements - UpDate
       =     "M 9.0"; 
 NETWORK
 TITLE =v1.0 Feeder OFF (S2.6) + Loader Empty -> Park at the Rest Position (P11.7)
-//Operator switches the feeder OFF: if no packet is loading / loaded on the
-//fingers, the lift goes DOWN (fast to P11.6, slow to P11.7) and stops at the
-//bottom. The lift step chain is reset meanwhile: S2.6 ON + RESET restarts it
-//from 16N1 (up to the selected level as before). Light curtain as for every
-//down move. A packet on the fingers: the lift stays (as before).
+//Operator switches the feeder OFF: if no packet is loaded on the fingers and
+//no C13 / C23 delivery is running, the lift goes DOWN (fast to P11.6, slow to
+//P11.7) and stops at the bottom. The lift step chain is reset meanwhile, and a
+//waiting loading step 15N3 (M71.2) is dropped back to 15N2: S2.6 ON + RESET
+//restarts from 16N1 (up to the selected level as before). Light curtain as for
+//every down move. A packet on the fingers: the lift stays (as before).
       AN    "S 2.6"; // Feeder Switched OFF
       A     "M 74.0"; // Lift Ready
-      AN    "M 71.2"; // Fingers Not Loading (15N3)
       AN    "M 71.3"; // No Packet Loaded (15N4) = Loader Empty
+      A(    ; 
+      AN    "M 67.4"; // No C13 Delivery Running
+      O     "M 67.5"; 
+      )     ; 
+      A(    ; 
+      AN    "M 87.4"; // No C23 Delivery Running
+      O     "M 87.5"; 
+      )     ; 
       AN    #LOADER_SERVICE_SW; // Not in Loader Service
       AN    "DB UTILITY".Loader_Lift_disable; // NS12 Disable Switch
       A     "P 11.7"; // Not at the Bottom Yet (Prox Active Low)
@@ -20429,6 +20438,7 @@ TITLE =v1.0 Feeder OFF (S2.6) + Loader Empty -> Park at the Rest Position (P11.7
 
       L     0; // Lift Steps Reset (Restart From 16N1 at S2.6 ON + RESET)
       T     "MW 75"; 
+      R     "M 71.2"; // Loading Step 15N3 Dropped Back to 15N2 (Waiting, No Packet)
 
 PK01: NOP   0; 
 NETWORK
