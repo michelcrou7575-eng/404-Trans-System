@@ -22073,7 +22073,12 @@ TITLE =HMI Communications
 //while clearing as soon as the conveyor is not empty, all cleared when clearing
 //is off. Built on the PLC v1.5 (flipper OFF colour 0).
 NAME : HMI_COMM
-VERSION : 1.6
+//v1.7 2026-12-17: prox status bits DB12.DBX14.3...16.2 (proxes 9...24: flipper
+//fingers / turntable, pusher 2, pivot 10, loader levels / bottom / fingers) are
+//written on EVERY call again, whatever screen is displayed (v0.3 wrote them only
+//on screen 0 / 2 resp. 3 -> frozen on any other screen). Bits change only when
+//a prox changes, so no extra NS12 redraw.
+VERSION : 1.7
 
 VAR_TEMP
   UPDATE_PULSE_0 : BOOL ;	
@@ -22513,10 +22518,7 @@ TITLE =HMI Prox Sensors Status - Elevator - Proxs
 L105: NOP   0; 
 NETWORK
 TITLE =HMI Prox Sensors Status - Flipper / TurnTable - Proxs
-//v0.3: only when its screen is displayed.
-      A     #SCR_02; 
-      JCN   L106; 
-
+//v1.7: EVERY call (was only when its screen is displayed, v0.3).
       AN    "P 8.0"; 
       =     "HMI_DB".PROX_8_STATUS; 
 //;
@@ -22534,14 +22536,9 @@ TITLE =HMI Prox Sensors Status - Flipper / TurnTable - Proxs
 //;
       AN    "P 9.3"; 
       =     "HMI_DB".PROX_12_STATUS; 
-
-L106: NOP   0; 
 NETWORK
 TITLE =HMI Prox Sensors Status - Pusher 2 / Pivot 10 - Proxs
-//v0.3: only when its screen is displayed.
-      A     #SCR_02; 
-      JCN   L107; 
-
+//v1.7: EVERY call (was only when its screen is displayed, v0.3).
       AN    "P 10.0"; 
       =     "HMI_DB".PROX_13_STATUS; 
 //;
@@ -22553,14 +22550,9 @@ TITLE =HMI Prox Sensors Status - Pusher 2 / Pivot 10 - Proxs
 //;
       A     "P 15.1"; 
       =     "HMI_DB".PROX_16_STATUS; 
-
-L107: NOP   0; 
 NETWORK
 TITLE =HMI Prox Sensors Status - Feeder - Proxs
-//v0.3: only when its screen is displayed.
-      A     #SCR_3; 
-      JCN   L108; 
-
+//v1.7: EVERY call (was only when its screen is displayed, v0.3).
       AN    "P 13.2"; // Second Level - Stop
       =     "HMI_DB".PROX_17_STATUS; 
 //;
@@ -22584,8 +22576,6 @@ TITLE =HMI Prox Sensors Status - Feeder - Proxs
 //;
       A     "P 12.1"; 
       =     "HMI_DB".PROX_24_STATUS; 
-
-L108: NOP   0; 
 NETWORK
 TITLE =HMI - Pusher 0 - Graphic (v1.4: 5 Positions, Learns the Stroke T
 //v1.4: DB12.DBB4, bit ON = position: .0 Home (P 35.5), .2 / .3 / .5 moving, .7 
