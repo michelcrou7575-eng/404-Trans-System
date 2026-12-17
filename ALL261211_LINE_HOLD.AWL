@@ -22122,7 +22122,12 @@ NAME : HMI_COMM
 //written on EVERY call again, whatever screen is displayed (v0.3 wrote them only
 //on screen 0 / 2 resp. 3 -> frozen on any other screen). Bits change only when
 //a prox changes, so no extra NS12 redraw.
-VERSION : 1.7
+//v1.8 2026-12-17: CLEARING - ELEVATOR, C1, C2 BLACK AT ONCE (user): a clearing
+//now starts only with the elevator empty and the elevator stays down (FC911 v0.6
+/// FC916 v1.3), so nothing can reach them any more: elevator and C1 black (8)
+//whenever empty during the clearing, C2 black when empty and C1 empty. C3...C23
+//unchanged (black after their last packet). Includes v1.7.
+VERSION : 1.8
 
 VAR_TEMP
   UPDATE_PULSE_0 : BOOL ;	
@@ -23408,17 +23413,17 @@ TITLE =v1.6 Clearing - Conveyor Had a Packet (DB12.DBX186.0...188.0)
       T     DB12.DBW  188; 
       JU    K6Z; 
 
-K6S:  L     "HMI_DB".PUSHER_1_PACK_PRESENCE; // Elevator Not Empty -> Had a Packet
-      L     0; 
-      <>I   ; 
-      S     DB12.DBX  186.0; 
-      L     "HMI_DB".CONVEYOR_1_PACK_PRESENCE; // C1 Not Empty -> Had a Packet
-      L     0; 
-      <>I   ; 
-      S     DB12.DBX  186.1; 
+K6S:  SET   ; // v1.8: Elevator + C1 Can Get NO More Packet (Clearing Starts
+      S     DB12.DBX  186.0; // Only With the Elevator Empty, Elevator Kept Down,
+      S     DB12.DBX  186.1; // FC911 v0.6 / FC916 v1.3) -> Black as Soon as Empty
       L     "HMI_DB".CONVEYOR_2_PACK_PRESENCE; // C2 Not Empty -> Had a Packet
       L     0; 
       <>I   ; 
+      O(    ; // v1.8: or C1 Empty -> Nothing More Can Reach C2
+      L     "HMI_DB".CONVEYOR_1_PACK_PRESENCE; 
+      L     0; 
+      ==I   ; 
+      )     ; 
       S     DB12.DBX  186.2; 
       L     "HMI_DB".CONV_3_COUNT; // C3 Not Empty -> Had a Packet
       L     0; 
