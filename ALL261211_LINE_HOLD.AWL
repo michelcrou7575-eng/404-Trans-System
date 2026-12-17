@@ -10849,7 +10849,11 @@ TITLE =General Faults
 //waits for RESET S2.7: feeder ON (S2.6), lift ready (M74.0), AUTOMATIC FEEDER
 //M74.2 = 0 (cleared by a loader service) and packets waiting on C13 or C23
 //(M67.3 / M87.3). Faults keep the FAST blink. Same condition as NS12 alarm 76.
-VERSION : 0.4
+//v0.5 2026-12-17: H40.3 SLOW blink for RESET S2.7 no longer needs packets on
+//C13 / C23 (user: after a loader park, S2.6 ON, the RESET was needed but not
+//lit). Now: feeder ON (S2.6) + lift ready (M74.0) + AUTOMATIC FEEDER M74.2 OFF.
+//Faults keep the FAST blink. NS12 alarm 76 (DB13.DBX1.5) unchanged.
+VERSION : 0.5
 
 
 VAR_TEMP
@@ -11586,15 +11590,11 @@ TITLE =Fault Status Lamp X121
       A     "M 145.0"; 
       O     "M 1.5"; 
       O     "M 74.5"; 
-      O(    ; // v0.4: Loader Waits for RESET S2.7 - SLOW Blink
+      O(    ; // v0.5: Loader Waits for RESET S2.7 (Automatic OFF) - SLOW Blink
       A     "S 2.6"; // Feeder ON
       A     "M 74.0"; // Lift Ready
       AN    "M 74.2"; // AUTOMATIC FEEDER Not Set
-      A(    ; 
-      O     "M 67.3"; // C13 Packets Present
-      O     "M 87.3"; // C23 Packets Present
-      )     ; 
-      A     "M 145.4"; // Blinker SLOW
+      A     "M 145.4"; // Blinker SLOW (v0.5: Packets on C13 / C23 No More Needed)
       )     ; 
       O     "Timer 0"; 
       =     "H 40.3"; 
