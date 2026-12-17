@@ -19278,8 +19278,15 @@ TITLE =NEW FC966 (was FC1066) - Conveyor 13 - Delivery First Level
 //of the delivery (empty sensor 3 s) count only with the motor on. Built from 
 //ALL261211.
 NAME : POS_15_L
-VERSION : 0.6
-
+//v0.7 2026-12-17: FIX packets delivered over the edge with the loader at the
+//OTHER level (user saw: lift at level 2, C13 packets dropped). Step 14N5 can also
+//start from the exit-sensor resync timer (sensor OFF >= 300 mS while packets
+//present, v0.2) WITHOUT any loader check, and the motor in 14N5 only checked
+//fingers ready + GO. With the precise interrupt stop the packet stops right at
+//the beam edge: a short OFF started a delivery to nowhere. Now the C13 motor runs
+//in the delivery step ONLY with the lift at the loading position (M75.4 16N5, not
+//M75.5 16N6 going down) of level 1 (P11.4) (M 73.6). Otherwise it waits.
+VERSION : 0.7
 
 VAR_TEMP
   MAIN_SERVICE_2_SW : BOOL ;	
@@ -19301,6 +19308,7 @@ TITLE =Conveyor 13 - Service
       A     #MAIN_SERVICE_2_SW; 
       O     "M 66.1"; 
       JNB   CO13; 
+
 //;
       A     "HMI_DB".HMI_CONVEYOR_13_TEST_SSW; 
       =     #SERVICE_RUN; 
@@ -19448,6 +19456,7 @@ TITLE =Write 1 to Steps 0-3 Byte Register MB67
       A     "M 67.4"; 
       A     "M 66.0"; 
       JC    M001; 
+
       JU    M002; 
 
 M001: L     2#1111; 
@@ -19492,6 +19501,7 @@ TITLE =Steps Register - Reset
       )     ; 
       A     "M 66.0"; 
       JC    M003; 
+
       JU    M004; 
 
 M003: L     2#0; 
@@ -19510,6 +19520,9 @@ TITLE =Conveyor 13 VFD - Release
       O     ; 
       A     "M 67.4"; 
       AN    "M 67.5"; 
+      A     "M 75.4"; // v0.7: Loader Lift at the Loading Position (16N5) ...
+      AN    "M 75.5"; // v0.7: ... Not Going Down Yet (16N6) ...
+      A     "M 73.6"; // v0.7: ... at Level 1 (P11.4)
       A     "M 70.0"; 
       A     #FINGERS_READY; // v0.3: No Delivery Unless Fingers Ready
       A     "LINE HOLD DB".C13_Go; // v0.6: LINE HOLD - Delivery Pauses if the Loader Is Not OK
@@ -20861,8 +20874,15 @@ TITLE =NEW FC986 (was FC1086) - Conveyor 23 - Delivery Second Level
 //of the delivery (empty sensor 3 s) count only with the motor on. Built from 
 //ALL261211.
 NAME : POS_15_H
-VERSION : 0.6
-
+//v0.7 2026-12-17: FIX packets delivered over the edge with the loader at the
+//OTHER level (user saw: lift at level 2, C23 packets dropped). Step 24N5 can also
+//start from the exit-sensor resync timer (sensor OFF >= 300 mS while packets
+//present, v0.2) WITHOUT any loader check, and the motor in 24N5 only checked
+//fingers ready + GO. With the precise interrupt stop the packet stops right at
+//the beam edge: a short OFF started a delivery to nowhere. Now the C23 motor runs
+//in the delivery step ONLY with the lift at the loading position (M75.4 16N5, not
+//M75.5 16N6 going down) of level 2 (P13.2) (M 73.7). Otherwise it waits.
+VERSION : 0.7
 
 VAR_TEMP
   MAIN_SERVICE_2_SW : BOOL ;	
@@ -20883,6 +20903,7 @@ TITLE =Conveyor 23 - Service
       A     #MAIN_SERVICE_2_SW; 
       O     "M 86.1"; 
       JNB   CO23; 
+
 //;
       A     "HMI_DB".HMI_CONVEYOR_23_TEST_SSW; 
       =     #SERVICE_RUN; 
@@ -21030,6 +21051,7 @@ TITLE =Write 1 to Steps 0-3 Byte Register MB87
       A     "M 87.4"; 
       A     "M 86.0"; 
       JC    M001; 
+
       JU    M002; 
 
 M001: L     2#1111; 
@@ -21074,6 +21096,7 @@ TITLE =Steps Register - Reset
       )     ; 
       A     "M 86.0"; 
       JC    M003; 
+
       JU    M004; 
 
 M003: L     2#0; 
@@ -21092,6 +21115,9 @@ TITLE =Conveyor  23 VFD - Release
       O     ; 
       A     "M 87.4"; 
       AN    "M 87.5"; 
+      A     "M 75.4"; // v0.7: Loader Lift at the Loading Position (16N5) ...
+      AN    "M 75.5"; // v0.7: ... Not Going Down Yet (16N6) ...
+      A     "M 73.7"; // v0.7: ... at Level 2 (P13.2)
       A     "M 70.0"; 
       A     #FINGERS_READY; // v0.3: No Delivery Unless Fingers Ready
       A     "LINE HOLD DB".C23_Go; // v0.6: LINE HOLD - Delivery Pauses if the Loader Is Not OK
