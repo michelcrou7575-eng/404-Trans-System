@@ -12778,11 +12778,19 @@ TITLE =NEW FC912 (was FC1012) - Conveyor 0 & Pusher 0
 //while pusher 0 extends (K62.2), pusher 0 never extends while the rollers run, all
 //modes. Service logic unchanged.
 NAME : 'Pos.1'
-VERSION : 0.14
+//v0.15 2026-12-17: PACKET GOES THROUGH - START / STOP AT BOTH PLACES (user):
+//S28.3 (2145 desk) or the NS12 Roller switch, the last change wins; the NS12
+//switch follows the real state. TimeOut 10 min restarted at every 2145 flap door
+//change (E34.7 opened or closed) and every packet at B35.3. No automatic
+//restart by activity after a stop / timeout. VFD not all ready (M11.1) as before.
+//Edge memories FP147.4, FP156.1, FP156.2 (free).
+VERSION : 0.15
 
 
 VAR_TEMP
   TIMER_RESET : BOOL ;	
+  GT_START : BOOL ;	//v0.15: Goes Through - Start Event (S28.3 / NS12 / VFD)
+  GT_STOP : BOOL ;	//v0.15: Goes Through - Stop Event (S28.3 / NS12 / VFD Ready)
   MAIN_SERVICE_1_SW : BOOL ;	
   CONV_0_SERVICE_FWD : BOOL ;	
   CONV_0_SERVICE_REV : BOOL ;	
@@ -12870,52 +12878,72 @@ TITLE =Function Keys <F5 > on HMI - Reset
       AN    "M 153.7"; 
       R     "M 150.3"; 
 NETWORK
-TITLE =Packet goes Through - 2145 Desk R-21 - Run / Timeout
-
+TITLE =Packet goes Through - Start / Stop at S28.3 or NS12 - TimeOut 10m (v0.15)
+//v0.15: START / STOP at BOTH places, the last change wins:
+// START: S28.3 turned ON, NS12 Roller switch turned ON (M111.0), VFD not all
+//        ready (M11.1). STOP: S28.3 turned OFF, NS12 switch turned OFF, VFDs
+//        ready again, or TimeOut 10 min.
+// The NS12 switch follows (set at a start with the NS12 in control, reset at a
+// stop), so it always shows the real state. S28.3 is a selector: after a stop
+// at the NS12, turn it OFF and ON again to restart from the desk.
+// TimeOut restarted at every 2145 flap door change (E34.7 opened OR closed) and
+// every packet at the C0 infeed (B35.3). No more automatic restart by activity
+// after a stop / timeout (was: switch still ON + E34.7 / M37.1 / B35.3).
       A     "B 35.3"; 
       FP    "FP 168.1"; 
-      =     #TIMER_RESET; // TimeOut - Reset Trigger
+      =     #TIMER_RESET; // Packet at C0 InFeed -> TimeOut Restart
+//;
+      A     "E 34.7"; // 2145 Flap Door ...
+      X     "FP 147.4"; // ... Changed Since Last Scan (Opened or Closed)
+      O     #TIMER_RESET; 
+      =     #TIMER_RESET; // -> TimeOut Restart
+      A     "E 34.7"; 
+      =     "FP 147.4"; // Previous State
 //;
       A     "S 28.3"; 
-      O     "M 111.0"; 
-      O     "M 11.1"; // VFD NOT All Ready !... Goes Through
-      AN    #TIMER_RESET; // TimeOut - Reset Action
-      L     S5T#10M; 
-      SD    "Timer 34"; // TimeOut 10m
-//;
-      A     "S 28.3"; // R-21 Operator Switch
-      O     "M 111.0"; // New HMI SSW
-      O     "M 11.1"; // VFD NOT All Ready !... Goes Through
-      FP    "FP 168.2"; // Turn ON - Pulse
-      S     "M 133.4"; // Goes Through - Set
-//;
-      A     "S 28.3"; // Goes Through - Refresh
-      O     "M 111.0"; 
-      O     "M 11.1"; // VFD NOT All Ready !... Goes Through
-      A(    ; 
-      O     "E 34.7"; // Turn ON - Refresh
-      O     "M 37.1"; 
-      O     "B 35.3"; // Turn ON - Refresh
-      )     ; 
-      S     "M 133.4"; // Goes Through - Set
+      FP    "FP 168.2"; // S28.3 Turned ON
+      =     #GT_START; 
+      A     "M 111.0"; 
+      FP    "FP 156.1"; // NS12 Switch Turned ON
+      O     #GT_START; 
+      =     #GT_START; 
+      A     "M 11.1"; 
+      FP    "FP 156.2"; // VFD NOT All Ready -> Goes Through
+      O     #GT_START; 
+      =     #GT_START; 
 //;
       A(    ; 
-      O(    ; 
       AN    "S 28.3"; 
-      FP    "FP 147.1"; // Turn OFF - Pulse
+      FP    "FP 147.1"; // S28.3 Turned OFF
       )     ; 
       O(    ; 
       AN    "M 111.0"; 
-      FP    "FP 147.3"; // Turn OFF - Pulse
-      O     "Timer 34"; // TimeOut 10m - Flag
+      FP    "FP 147.3"; // NS12 Switch Turned OFF
       )     ; 
       O(    ; 
-      AN    "M 11.1"; // VFD NOT All Ready !... Goes Through - Reset
-      FP    "FP 157.7"; 
+      AN    "M 11.1"; 
+      FP    "FP 157.7"; // VFDs Ready Again
       )     ; 
-      )     ; 
-      R     "M 133.4"; // Goes Through
-      R     "HMI_DB".ROLLER_SSW_MAIN; 
+      =     #GT_STOP; 
+//;
+      A     #GT_START; 
+      AN    #GT_STOP; 
+      JCN   GT01; 
+
+      S     "M 133.4"; // Goes Through - Set
+      A     "M 140.3"; // NS12 in Control:
+      S     "HMI_DB".ROLLER_SSW_MAIN; // ... NS12 Switch Follows (ON)
+
+GT01: A     "M 133.4"; // Goes Through Running
+      AN    #TIMER_RESET; // Restart on Activity
+      AN    #GT_START; // ... and on a (Re)Start
+      L     S5T#10M; 
+      SD    "Timer 34"; // TimeOut 10m
+//;
+      A     #GT_STOP; 
+      O     "Timer 34"; // TimeOut 10m
+      R     "M 133.4"; // Goes Through - Stop
+      R     "HMI_DB".ROLLER_SSW_MAIN; // NS12 Switch Follows (OFF)
 NETWORK
 TITLE =
 //
