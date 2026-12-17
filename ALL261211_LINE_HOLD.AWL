@@ -12778,13 +12778,17 @@ TITLE =NEW FC912 (was FC1012) - Conveyor 0 & Pusher 0
 //while pusher 0 extends (K62.2), pusher 0 never extends while the rollers run, all
 //modes. Service logic unchanged.
 NAME : 'Pos.1'
+//v0.16 2026-12-17: GOES THROUGH = TUBER SETUP (user): with S28.3 AND the NS12
+//Roller switch both OFF (and the VFDs ready, M11.1 OFF), goes through is forced
+//OFF every scan = normal C0 run, whatever happened before (also after a restart
+//or a download). Includes v0.15 (never loaded).
 //v0.15 2026-12-17: PACKET GOES THROUGH - START / STOP AT BOTH PLACES (user):
 //S28.3 (2145 desk) or the NS12 Roller switch, the last change wins; the NS12
 //switch follows the real state. TimeOut 10 min restarted at every 2145 flap door
 //change (E34.7 opened or closed) and every packet at B35.3. No automatic
 //restart by activity after a stop / timeout. VFD not all ready (M11.1) as before.
 //Edge memories FP147.4, FP156.1, FP156.2 (free).
-VERSION : 0.15
+VERSION : 0.16
 
 
 VAR_TEMP
@@ -12878,11 +12882,12 @@ TITLE =Function Keys <F5 > on HMI - Reset
       AN    "M 153.7"; 
       R     "M 150.3"; 
 NETWORK
-TITLE =Packet goes Through - Start / Stop at S28.3 or NS12 - TimeOut 10m (v0.15)
+TITLE =Packet goes Through (Tuber Setup) - Start / Stop at S28.3 or NS12 - TimeOut 10m (v0.16)
 //v0.15: START / STOP at BOTH places, the last change wins:
 // START: S28.3 turned ON, NS12 Roller switch turned ON (M111.0), VFD not all
 //        ready (M11.1). STOP: S28.3 turned OFF, NS12 switch turned OFF, VFDs
-//        ready again, or TimeOut 10 min.
+//        ready again, or TimeOut 10 min. v0.16: and ALWAYS while S28.3 and the
+//        NS12 switch are both OFF (tuber setup ended = normal C0 run).
 // The NS12 switch follows (set at a start with the NS12 in control, reset at a
 // stop), so it always shows the real state. S28.3 is a selector: after a stop
 // at the NS12, turn it OFF and ON again to restart from the desk.
@@ -12923,6 +12928,11 @@ TITLE =Packet goes Through - Start / Stop at S28.3 or NS12 - TimeOut 10m (v0.15)
       O(    ; 
       AN    "M 11.1"; 
       FP    "FP 157.7"; // VFDs Ready Again
+      )     ; 
+      O(    ; // v0.16: BOTH Switches OFF (+ VFDs Ready) = NORMAL C0 Run,
+      AN    "S 28.3"; // ... Whatever Happened Before (Tuber Setup Ended)
+      AN    "M 111.0"; 
+      AN    "M 11.1"; 
       )     ; 
       =     #GT_STOP; 
 //;
