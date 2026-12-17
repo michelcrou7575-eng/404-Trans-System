@@ -3988,6 +3988,334 @@ BEGIN
    Spare_5_7 := FALSE; 
 END_DATA_BLOCK
 
+DATA_BLOCK "HMI CHANGE REC DB"
+TITLE =HMI Change Recorder - Pusher 1 Out (P4.5)
+//v0.1 2026-12-16: written ONLY by FC1240 (measurement only, no effect on the
+//machine). At each rising edge of Pusher 1 Out (P4.5 = 0) the bytes of DB12
+//(0...189) and DB13 (0...9) that change during Window_ms are recorded as BITMAPS,
+//compared with the snapshot taken just before the edge:
+// one bit per byte: bitmap byte = Base + (Index / 8), bit = Index MOD 8,
+// Index 0...189 = DB12.DBB0...189, Index 192...201 = DB13.DBB0...9.
+// LAST = last event, PKT = all events WITH a packet (ELEVATOR_PACKET_ON was 1),
+// EMP = all events WITHOUT a packet. Culprit = bits in PKT that are not in EMP.
+// DBX0.0 Enable (1 = record) | DBX0.1 Reset (bitmaps + counters, auto reset)
+// DBX0.2 Armed | DBX0.3 Last event had a packet | DBX0.4 edge memory
+// DBW2 Window_ms | DBD4 T_Start | DBW8 Events_Pkt | DBW10 Events_Empty
+// DBB16...205 PREV DB12 | DBB206...215 PREV DB13
+// LAST DBB216...241 | PKT DBB242...267 | EMP DBB268...293
+VERSION : 0.1
+
+
+  STRUCT 	
+   Enable : BOOL  := TRUE;	//DBX0.0 1 = Record
+   Reset : BOOL ;	//DBX0.1 1 = Clear Bitmaps + Counters (Auto Reset)
+   Armed : BOOL ;	//DBX0.2 Window Running
+   Last_Pkt : BOOL ;	//DBX0.3 Last Event: Packet Was on the Platform
+   FP_Trig : BOOL ;	//DBX0.4 Edge Memory P4.5
+   Window_ms : INT  := 1500;	//DBW2 Recording Time After the Edge [mS]
+   T_Start : DINT ;	//DBD4 SFC64 Time at the Edge [mS]
+   Events_Pkt : INT ;	//DBW8 Events With a Packet
+   Events_Empty : INT ;	//DBW10 Events Without a Packet
+   Spare_12 : INT ;	//DBW12
+   Spare_14 : INT ;	//DBW14
+   Prev_DB12 : ARRAY  [0 .. 189 ] OF BYTE ;	//DBB16...205 Snapshot DB12 Before the Edge
+   Prev_DB13 : ARRAY  [0 .. 9 ] OF BYTE ;	//DBB206...215 Snapshot DB13 Before the Edge
+   Last_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB216...241 Changed Bytes - Last Event
+   Pkt_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB242...267 Changed Bytes - All Events With a Packet
+   Emp_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB268...293 Changed Bytes - All Events Without a Packet
+  END_STRUCT ;	
+BEGIN
+   Enable := TRUE; 
+   Reset := FALSE; 
+   Armed := FALSE; 
+   Last_Pkt := FALSE; 
+   FP_Trig := FALSE; 
+   Window_ms := 1500; 
+   T_Start := L#0; 
+   Events_Pkt := 0; 
+   Events_Empty := 0; 
+   Spare_12 := 0; 
+   Spare_14 := 0; 
+   Prev_DB12[0] := B#16#0; 
+   Prev_DB12[1] := B#16#0; 
+   Prev_DB12[2] := B#16#0; 
+   Prev_DB12[3] := B#16#0; 
+   Prev_DB12[4] := B#16#0; 
+   Prev_DB12[5] := B#16#0; 
+   Prev_DB12[6] := B#16#0; 
+   Prev_DB12[7] := B#16#0; 
+   Prev_DB12[8] := B#16#0; 
+   Prev_DB12[9] := B#16#0; 
+   Prev_DB12[10] := B#16#0; 
+   Prev_DB12[11] := B#16#0; 
+   Prev_DB12[12] := B#16#0; 
+   Prev_DB12[13] := B#16#0; 
+   Prev_DB12[14] := B#16#0; 
+   Prev_DB12[15] := B#16#0; 
+   Prev_DB12[16] := B#16#0; 
+   Prev_DB12[17] := B#16#0; 
+   Prev_DB12[18] := B#16#0; 
+   Prev_DB12[19] := B#16#0; 
+   Prev_DB12[20] := B#16#0; 
+   Prev_DB12[21] := B#16#0; 
+   Prev_DB12[22] := B#16#0; 
+   Prev_DB12[23] := B#16#0; 
+   Prev_DB12[24] := B#16#0; 
+   Prev_DB12[25] := B#16#0; 
+   Prev_DB12[26] := B#16#0; 
+   Prev_DB12[27] := B#16#0; 
+   Prev_DB12[28] := B#16#0; 
+   Prev_DB12[29] := B#16#0; 
+   Prev_DB12[30] := B#16#0; 
+   Prev_DB12[31] := B#16#0; 
+   Prev_DB12[32] := B#16#0; 
+   Prev_DB12[33] := B#16#0; 
+   Prev_DB12[34] := B#16#0; 
+   Prev_DB12[35] := B#16#0; 
+   Prev_DB12[36] := B#16#0; 
+   Prev_DB12[37] := B#16#0; 
+   Prev_DB12[38] := B#16#0; 
+   Prev_DB12[39] := B#16#0; 
+   Prev_DB12[40] := B#16#0; 
+   Prev_DB12[41] := B#16#0; 
+   Prev_DB12[42] := B#16#0; 
+   Prev_DB12[43] := B#16#0; 
+   Prev_DB12[44] := B#16#0; 
+   Prev_DB12[45] := B#16#0; 
+   Prev_DB12[46] := B#16#0; 
+   Prev_DB12[47] := B#16#0; 
+   Prev_DB12[48] := B#16#0; 
+   Prev_DB12[49] := B#16#0; 
+   Prev_DB12[50] := B#16#0; 
+   Prev_DB12[51] := B#16#0; 
+   Prev_DB12[52] := B#16#0; 
+   Prev_DB12[53] := B#16#0; 
+   Prev_DB12[54] := B#16#0; 
+   Prev_DB12[55] := B#16#0; 
+   Prev_DB12[56] := B#16#0; 
+   Prev_DB12[57] := B#16#0; 
+   Prev_DB12[58] := B#16#0; 
+   Prev_DB12[59] := B#16#0; 
+   Prev_DB12[60] := B#16#0; 
+   Prev_DB12[61] := B#16#0; 
+   Prev_DB12[62] := B#16#0; 
+   Prev_DB12[63] := B#16#0; 
+   Prev_DB12[64] := B#16#0; 
+   Prev_DB12[65] := B#16#0; 
+   Prev_DB12[66] := B#16#0; 
+   Prev_DB12[67] := B#16#0; 
+   Prev_DB12[68] := B#16#0; 
+   Prev_DB12[69] := B#16#0; 
+   Prev_DB12[70] := B#16#0; 
+   Prev_DB12[71] := B#16#0; 
+   Prev_DB12[72] := B#16#0; 
+   Prev_DB12[73] := B#16#0; 
+   Prev_DB12[74] := B#16#0; 
+   Prev_DB12[75] := B#16#0; 
+   Prev_DB12[76] := B#16#0; 
+   Prev_DB12[77] := B#16#0; 
+   Prev_DB12[78] := B#16#0; 
+   Prev_DB12[79] := B#16#0; 
+   Prev_DB12[80] := B#16#0; 
+   Prev_DB12[81] := B#16#0; 
+   Prev_DB12[82] := B#16#0; 
+   Prev_DB12[83] := B#16#0; 
+   Prev_DB12[84] := B#16#0; 
+   Prev_DB12[85] := B#16#0; 
+   Prev_DB12[86] := B#16#0; 
+   Prev_DB12[87] := B#16#0; 
+   Prev_DB12[88] := B#16#0; 
+   Prev_DB12[89] := B#16#0; 
+   Prev_DB12[90] := B#16#0; 
+   Prev_DB12[91] := B#16#0; 
+   Prev_DB12[92] := B#16#0; 
+   Prev_DB12[93] := B#16#0; 
+   Prev_DB12[94] := B#16#0; 
+   Prev_DB12[95] := B#16#0; 
+   Prev_DB12[96] := B#16#0; 
+   Prev_DB12[97] := B#16#0; 
+   Prev_DB12[98] := B#16#0; 
+   Prev_DB12[99] := B#16#0; 
+   Prev_DB12[100] := B#16#0; 
+   Prev_DB12[101] := B#16#0; 
+   Prev_DB12[102] := B#16#0; 
+   Prev_DB12[103] := B#16#0; 
+   Prev_DB12[104] := B#16#0; 
+   Prev_DB12[105] := B#16#0; 
+   Prev_DB12[106] := B#16#0; 
+   Prev_DB12[107] := B#16#0; 
+   Prev_DB12[108] := B#16#0; 
+   Prev_DB12[109] := B#16#0; 
+   Prev_DB12[110] := B#16#0; 
+   Prev_DB12[111] := B#16#0; 
+   Prev_DB12[112] := B#16#0; 
+   Prev_DB12[113] := B#16#0; 
+   Prev_DB12[114] := B#16#0; 
+   Prev_DB12[115] := B#16#0; 
+   Prev_DB12[116] := B#16#0; 
+   Prev_DB12[117] := B#16#0; 
+   Prev_DB12[118] := B#16#0; 
+   Prev_DB12[119] := B#16#0; 
+   Prev_DB12[120] := B#16#0; 
+   Prev_DB12[121] := B#16#0; 
+   Prev_DB12[122] := B#16#0; 
+   Prev_DB12[123] := B#16#0; 
+   Prev_DB12[124] := B#16#0; 
+   Prev_DB12[125] := B#16#0; 
+   Prev_DB12[126] := B#16#0; 
+   Prev_DB12[127] := B#16#0; 
+   Prev_DB12[128] := B#16#0; 
+   Prev_DB12[129] := B#16#0; 
+   Prev_DB12[130] := B#16#0; 
+   Prev_DB12[131] := B#16#0; 
+   Prev_DB12[132] := B#16#0; 
+   Prev_DB12[133] := B#16#0; 
+   Prev_DB12[134] := B#16#0; 
+   Prev_DB12[135] := B#16#0; 
+   Prev_DB12[136] := B#16#0; 
+   Prev_DB12[137] := B#16#0; 
+   Prev_DB12[138] := B#16#0; 
+   Prev_DB12[139] := B#16#0; 
+   Prev_DB12[140] := B#16#0; 
+   Prev_DB12[141] := B#16#0; 
+   Prev_DB12[142] := B#16#0; 
+   Prev_DB12[143] := B#16#0; 
+   Prev_DB12[144] := B#16#0; 
+   Prev_DB12[145] := B#16#0; 
+   Prev_DB12[146] := B#16#0; 
+   Prev_DB12[147] := B#16#0; 
+   Prev_DB12[148] := B#16#0; 
+   Prev_DB12[149] := B#16#0; 
+   Prev_DB12[150] := B#16#0; 
+   Prev_DB12[151] := B#16#0; 
+   Prev_DB12[152] := B#16#0; 
+   Prev_DB12[153] := B#16#0; 
+   Prev_DB12[154] := B#16#0; 
+   Prev_DB12[155] := B#16#0; 
+   Prev_DB12[156] := B#16#0; 
+   Prev_DB12[157] := B#16#0; 
+   Prev_DB12[158] := B#16#0; 
+   Prev_DB12[159] := B#16#0; 
+   Prev_DB12[160] := B#16#0; 
+   Prev_DB12[161] := B#16#0; 
+   Prev_DB12[162] := B#16#0; 
+   Prev_DB12[163] := B#16#0; 
+   Prev_DB12[164] := B#16#0; 
+   Prev_DB12[165] := B#16#0; 
+   Prev_DB12[166] := B#16#0; 
+   Prev_DB12[167] := B#16#0; 
+   Prev_DB12[168] := B#16#0; 
+   Prev_DB12[169] := B#16#0; 
+   Prev_DB12[170] := B#16#0; 
+   Prev_DB12[171] := B#16#0; 
+   Prev_DB12[172] := B#16#0; 
+   Prev_DB12[173] := B#16#0; 
+   Prev_DB12[174] := B#16#0; 
+   Prev_DB12[175] := B#16#0; 
+   Prev_DB12[176] := B#16#0; 
+   Prev_DB12[177] := B#16#0; 
+   Prev_DB12[178] := B#16#0; 
+   Prev_DB12[179] := B#16#0; 
+   Prev_DB12[180] := B#16#0; 
+   Prev_DB12[181] := B#16#0; 
+   Prev_DB12[182] := B#16#0; 
+   Prev_DB12[183] := B#16#0; 
+   Prev_DB12[184] := B#16#0; 
+   Prev_DB12[185] := B#16#0; 
+   Prev_DB12[186] := B#16#0; 
+   Prev_DB12[187] := B#16#0; 
+   Prev_DB12[188] := B#16#0; 
+   Prev_DB12[189] := B#16#0; 
+   Prev_DB13[0] := B#16#0; 
+   Prev_DB13[1] := B#16#0; 
+   Prev_DB13[2] := B#16#0; 
+   Prev_DB13[3] := B#16#0; 
+   Prev_DB13[4] := B#16#0; 
+   Prev_DB13[5] := B#16#0; 
+   Prev_DB13[6] := B#16#0; 
+   Prev_DB13[7] := B#16#0; 
+   Prev_DB13[8] := B#16#0; 
+   Prev_DB13[9] := B#16#0; 
+   Last_Map[0] := B#16#0; 
+   Last_Map[1] := B#16#0; 
+   Last_Map[2] := B#16#0; 
+   Last_Map[3] := B#16#0; 
+   Last_Map[4] := B#16#0; 
+   Last_Map[5] := B#16#0; 
+   Last_Map[6] := B#16#0; 
+   Last_Map[7] := B#16#0; 
+   Last_Map[8] := B#16#0; 
+   Last_Map[9] := B#16#0; 
+   Last_Map[10] := B#16#0; 
+   Last_Map[11] := B#16#0; 
+   Last_Map[12] := B#16#0; 
+   Last_Map[13] := B#16#0; 
+   Last_Map[14] := B#16#0; 
+   Last_Map[15] := B#16#0; 
+   Last_Map[16] := B#16#0; 
+   Last_Map[17] := B#16#0; 
+   Last_Map[18] := B#16#0; 
+   Last_Map[19] := B#16#0; 
+   Last_Map[20] := B#16#0; 
+   Last_Map[21] := B#16#0; 
+   Last_Map[22] := B#16#0; 
+   Last_Map[23] := B#16#0; 
+   Last_Map[24] := B#16#0; 
+   Last_Map[25] := B#16#0; 
+   Pkt_Map[0] := B#16#0; 
+   Pkt_Map[1] := B#16#0; 
+   Pkt_Map[2] := B#16#0; 
+   Pkt_Map[3] := B#16#0; 
+   Pkt_Map[4] := B#16#0; 
+   Pkt_Map[5] := B#16#0; 
+   Pkt_Map[6] := B#16#0; 
+   Pkt_Map[7] := B#16#0; 
+   Pkt_Map[8] := B#16#0; 
+   Pkt_Map[9] := B#16#0; 
+   Pkt_Map[10] := B#16#0; 
+   Pkt_Map[11] := B#16#0; 
+   Pkt_Map[12] := B#16#0; 
+   Pkt_Map[13] := B#16#0; 
+   Pkt_Map[14] := B#16#0; 
+   Pkt_Map[15] := B#16#0; 
+   Pkt_Map[16] := B#16#0; 
+   Pkt_Map[17] := B#16#0; 
+   Pkt_Map[18] := B#16#0; 
+   Pkt_Map[19] := B#16#0; 
+   Pkt_Map[20] := B#16#0; 
+   Pkt_Map[21] := B#16#0; 
+   Pkt_Map[22] := B#16#0; 
+   Pkt_Map[23] := B#16#0; 
+   Pkt_Map[24] := B#16#0; 
+   Pkt_Map[25] := B#16#0; 
+   Emp_Map[0] := B#16#0; 
+   Emp_Map[1] := B#16#0; 
+   Emp_Map[2] := B#16#0; 
+   Emp_Map[3] := B#16#0; 
+   Emp_Map[4] := B#16#0; 
+   Emp_Map[5] := B#16#0; 
+   Emp_Map[6] := B#16#0; 
+   Emp_Map[7] := B#16#0; 
+   Emp_Map[8] := B#16#0; 
+   Emp_Map[9] := B#16#0; 
+   Emp_Map[10] := B#16#0; 
+   Emp_Map[11] := B#16#0; 
+   Emp_Map[12] := B#16#0; 
+   Emp_Map[13] := B#16#0; 
+   Emp_Map[14] := B#16#0; 
+   Emp_Map[15] := B#16#0; 
+   Emp_Map[16] := B#16#0; 
+   Emp_Map[17] := B#16#0; 
+   Emp_Map[18] := B#16#0; 
+   Emp_Map[19] := B#16#0; 
+   Emp_Map[20] := B#16#0; 
+   Emp_Map[21] := B#16#0; 
+   Emp_Map[22] := B#16#0; 
+   Emp_Map[23] := B#16#0; 
+   Emp_Map[24] := B#16#0; 
+   Emp_Map[25] := B#16#0; 
+END_DATA_BLOCK
+
 DATA_BLOCK "DB LAUER"
 TITLE =
 VERSION : 0.0
@@ -12067,13 +12395,14 @@ TITLE =NEW FC911 (was FC1011) - Conveyors - Clearing Function
 //v0.5 2026-12-03: cleanup: network "Elevator + Conveyor 1, 2 - NOT Empty Alarm" 
 //removed
 //(M11.4 set, never reset or read).
-NAME : CLEARING
 //v0.6 2026-12-17: CLEARING ONLY WITH THE ELEVATOR EMPTY (user): no packet on the
 //platform (ELEVATOR_PACKET_ON, B5.1, B5.2), elevator not going up / at top /
 //pushing (M15.6, M16.1, M16.2), pusher 0 home and not ordered out, C0 infeed
 //sequence idle (M132.2...M132.7). Broom (NS12) or F4 refused otherwise: the NS12
 //switch goes back OFF. The elevator stays down during the clearing (FC916 v1.3).
+NAME : CLEARING
 VERSION : 0.6
+
 
 VAR_TEMP
   EMPTY_11 : BOOL ;	//Empty Conveyor 11
@@ -12081,7 +12410,7 @@ VAR_TEMP
   EMPTY_12_22 : BOOL ;	//Empty Conveyor 12 & 22
   EMPTY_13_23 : BOOL ;	//Empty Conveyor 13 & 23
   C10_EMPTY_TEST : BOOL ;	
-  CLEARING_ABORT : BOOL ;
+  CLEARING_ABORT : BOOL ;	
   ELEV_EMPTY : BOOL ;	//v0.6: Elevator + Pusher 0 + C0 InFeed Empty -> Clearing Allowed	
 END_VAR
 BEGIN
@@ -12129,7 +12458,6 @@ TITLE =New Order Seq - Conveyor 10 Full with New Order
 NETWORK
 TITLE =New Order Seq
 //New Order Seq - Waiting for the last Order Packets to Run out !
-
 NETWORK
 TITLE =Conveyor 11 - Ready
 
@@ -12346,7 +12674,6 @@ TITLE =Clearing Done - Ready
 NETWORK
 TITLE =Clearing Command
 //Clearing Command
-
 NETWORK
 TITLE =v0.6 Elevator Empty - Clearing Allowed
 //No packet on the platform (memory + B5.1 / B5.2), elevator not in its up /
@@ -12463,7 +12790,6 @@ TITLE =Elevator + Conveyor 1, 2 - Cleared -> Start Slat Clearing
 NETWORK
 TITLE =Clearing Sequence
 //Clearing Sequence from Slat 3 to Pivot 10 Conveyors
-
 NETWORK
 TITLE =Slat Conveyor 3 - Cleared -> Start Conveyor 4 Clearing
 
@@ -12657,7 +12983,6 @@ TITLE =Conveyors Clearing Stop - Ready
 NETWORK
 TITLE =New Order
 //New Order : Start Filling Conveyors
-
 NETWORK
 TITLE =Events UpDate - Elevator Packet IN
 
@@ -12774,10 +13099,11 @@ TITLE =NEW FC912 (was FC1012) - Conveyor 0 & Pusher 0
 // T 29 = off-delay of FWD (blocks REV), T 32 = off-delay of REV (blocks FWD).
 //Same for auto, hand feed (F18) and service. Start from standstill unchanged
 //(timer not running). Delay = S5T#1S in this block (2 places).
-//v0.14 2026-12-12 (v0.13 withdrawn, never loaded): C0 rollers (K62.0 / K62.1) NEVER
-//while pusher 0 extends (K62.2), pusher 0 never extends while the rollers run, all
+//v0.14 2026-12-12 (v0.13 withdrawn, never loaded): C0 rollers (K62.0 / K62.1) 
+//NEVER
+//while pusher 0 extends (K62.2), pusher 0 never extends while the rollers run, al
+//l
 //modes. Service logic unchanged.
-NAME : 'Pos.1'
 //v0.17 2026-12-17: FIX v0.16 (user: S28.3 OFF -> no start from the NS12): the
 //"both switches OFF" stop read M111.0, which FC1100 makes AFTER the NS12 press,
 //and reset the NS12 switch -> every NS12 press undone at once. Now that check
@@ -12793,7 +13119,8 @@ NAME : 'Pos.1'
 //change (E34.7 opened or closed) and every packet at B35.3. No automatic
 //restart by activity after a stop / timeout. VFD not all ready (M11.1) as before.
 //Edge memories FP147.4, FP156.1, FP156.2 (free).
-VERSION : 0.17
+NAME : 'Pos.1'
+VERSION : 1.0
 
 
 VAR_TEMP
@@ -12887,7 +13214,7 @@ TITLE =Function Keys <F5 > on HMI - Reset
       AN    "M 153.7"; 
       R     "M 150.3"; 
 NETWORK
-TITLE =Packet goes Through (Tuber Setup) - Start / Stop at S28.3 or NS12 - TimeOut 10m (v0.16)
+TITLE =Packet goes Through (Tuber Setup) - Start / Stop at S28.3 or NS1
 //v0.15: START / STOP at BOTH places, the last change wins:
 // START: S28.3 turned ON, NS12 Roller switch turned ON (M111.0), VFD not all
 //        ready (M11.1). STOP: S28.3 turned OFF, NS12 switch turned OFF, VFDs
@@ -12947,11 +13274,11 @@ TITLE =Packet goes Through (Tuber Setup) - Start / Stop at S28.3 or NS12 - TimeO
 GT01: A     "M 133.4"; // Goes Through Running
       AN    #TIMER_RESET; // Restart on Activity
       AN    #GT_START; // ... and on a (Re)Start
-      L     S5T#10M; 
-      SD    "Timer 34"; // TimeOut 10m
+      L     S5T#20M; 
+      SD    "Timer 34"; // TimeOut 20m
 //;
       A     #GT_STOP; 
-      O     "Timer 34"; // TimeOut 10m
+      O     "Timer 34"; // TimeOut 20m
       R     "M 133.4"; // Goes Through - Stop
       R     "HMI_DB".ROLLER_SSW_MAIN; // NS12 Switch Follows (OFF)
 //;
@@ -12960,25 +13287,6 @@ GT01: A     "M 133.4"; // Goes Through Running
       AN    "M 111.0"; // by FC1100 - a Fresh NS12 Press Must Not Be Undone)
       AN    "M 11.1"; 
       R     "M 133.4"; // Goes Through OFF Only (NS12 Switch Not Touched)
-NETWORK
-TITLE =
-//
-//      A     "E 2.4"
-//      S     "M 33.0"                    // Solid Detected ?
-////;
-//      A     "M 33.0"                    // Delay Timer - Start
-//      L     S5T#300MS
-//      SD    "Timer 26"                  // Debouncer 300mS
-////;
-//      A     "Timer 26"                  // Delayed Test Pulse
-//      AN    "E 2.4"                     // Foul Detection
-//      R     "M 33.0"                    // Not Detected !
-////;
-//      A     "Timer 26"                  // Delayed Test Pulse
-//      A     "M 33.0"                    // Detection Comfirm !
-//      =     "M 33.1"                    // Packet Height OK
-//      R     "M 33.0"                    // Reset
-//
 NETWORK
 TITLE =Packet Height - Sensing / Debouncing
 
@@ -13474,13 +13782,14 @@ TITLE =NEW FC916 (was FC1016) - Elevator + Pusher 1 Pos.2
 //the
 //300 mS continuous pulse + auto cycle condition (a packet pulse was as short as
 //132 mS). Bits M133.2 First_Seen, M133.3 Extended_Seen (free). Timer 24 = 400 mS.
-NAME : POS_2
 //v1.3 2026-12-17: ELEVATOR STAYS DOWN DURING A CLEARING (user): step 1N7 going
 //up (M15.6) needs M10.0 OFF (auto and round trip), so no packet is fed into a
 //clearing Trans-System. Clearing starts only with the elevator empty (FC911 v0.6).
 //Resumes when the clearing ends (M10.0 OFF, H57.0 solid). Manual service moves
 //(up / down PBs) unchanged.
+NAME : POS_2
 VERSION : 1.3
+
 
 VAR_TEMP
   ELEVATOR_UP_OUT : BOOL ;	
@@ -19365,7 +19674,6 @@ TITLE =NEW FC966 (was FC1066) - Conveyor 13 - Delivery First Level
 //Timeouts
 //of the delivery (empty sensor 3 s) count only with the motor on. Built from 
 //ALL261211.
-NAME : POS_15_L
 //v0.7 2026-12-17: FIX packets delivered over the edge with the loader at the
 //OTHER level (user saw: lift at level 2, C13 packets dropped). Step 14N5 can also
 //start from the exit-sensor resync timer (sensor OFF >= 300 mS while packets
@@ -19381,7 +19689,9 @@ NAME : POS_15_L
 //Also (user 2026-12-17): Service TEST HELD >= 1 s (Timer 77, freed above) runs C13
 //SLOW over the end sensor B 11.2, regardless of the steps, while held (jammed
 //packet pushed over the edge). Brief press = one transfer as before.
+NAME : POS_15_L
 VERSION : 0.7
+
 
 VAR_TEMP
   MAIN_SERVICE_2_SW : BOOL ;	
@@ -20181,7 +20491,6 @@ TITLE =NEW FC974 (was FC1074) - Feeder Lift Pos. 16
 //I17.4 / I17.5) cannot be overwritten in the middle by an old A50.2 / A50.3
 //result. Held interrupts run right after EN_AIRT. Logic unchanged. Replaces the
 //v0.8 file (contained the withdrawn v0.6 change). Switch ON: DB40.DBX0.7 = 1.
-NAME : FEEDER
 //v1.4 2026-12-17: PARK POSITION = P11.5 ALONE (user): going down from the top
 //the lift passes P13.2 / P13.1 / P11.4 (P11.5 can be seen together with them):
 //it now stops only where P11.5 is seen and P11.4, P13.1, P13.2 are NOT (#AT_REST).
@@ -20204,7 +20513,9 @@ NAME : FEEDER
 //control voltage OFF, bottom reached. MW75 reset + step 15N3 (M71.2) dropped
 //on request. v1.0 (park on S2.6 OFF alone) never loaded - replaced. Built on
 //the PLC v0.9 (interrupt hold, down 300 mS).
+NAME : FEEDER
 VERSION : 1.4
+
 
 VAR_TEMP
   MAIN_SERVICE_3_SW : BOOL ;	
@@ -20516,7 +20827,7 @@ TITLE =Packets Movements - UpDate
       A     "P 11.4"; 
       =     "M 9.0"; 
 NETWORK
-TITLE =v1.2 Park Request: Feeder OFF (S2.6) + RESET + Loader Empty -> Park at P11.5
+TITLE =v1.2 Park Request: Feeder OFF (S2.6) + RESET + Loader Empty -> Park
 //S2.6 OFF still only STOPS the lift. RESET (M9.1) with S2.6 OFF and the loader
 //empty latches the request M74.1: the lift goes SLOW to P11.5 (first level slow
 //prox, just under C13) and stops there - the same place as the automatic with
@@ -20549,10 +20860,10 @@ TITLE =v1.2 Park Request: Feeder OFF (S2.6) + RESET + Loader Empty -> Park at P1
       AN    #LOADER_SERVICE_SW; // Not in Loader Service
       AN    "DB UTILITY".Loader_Lift_disable; // NS12 Disable Switch
       AN    #AT_REST; // v1.4: Not at the Park Position Yet
-      AN    M     74.1; // Not Parking Yet (Direction Fixed Once)
+      AN    "M 74.1"; // Not Parking Yet (Direction Fixed Once)
       JCN   PK01; 
 
-      S     M     74.1; // Park Request (Free Bit - Symbol Suggested "M 74.1")
+      S     "M 74.1"; // Park Request (Free Bit - Symbol Suggested "M 74.1")
       R     "M 71.2"; // Loading Step 15N3 Dropped Back to 15N2 (Waiting, No Packet)
       SET   ; 
       R     M     74.3; // Direction: DOWN ...
@@ -20560,7 +20871,7 @@ TITLE =v1.2 Park Request: Feeder OFF (S2.6) + RESET + Loader Empty -> Park at P1
       ON    "P 11.7"; // ... or at the Bottom Stop Prox
       S     M     74.3; // Park Direction UP (Free Bit - Symbol Suggested "M 74.3")
 
-PK01: A     M     74.1; // Going Down but the Bottom Slow Prox Comes First:
+PK01: A     "M 74.1"; // Going Down but the Bottom Slow Prox Comes First:
       AN    M     74.3; // the Lift Was Under P11.5
       AN    "P 11.6"; 
       S     M     74.3; // -> Turn Back UP
@@ -20570,21 +20881,21 @@ PK01: A     M     74.1; // Going Down but the Bottom Slow Prox Comes First:
       O     "M 71.3"; // A Packet Loaded
       ON    "M 0.3"; // Control Voltage OFF
       O     #AT_REST; // v1.4: P11.5 ALONE = Parked (Passes P13.2 / P13.1 / P11.4)
-      R     M     74.1; 
+      R     "M 74.1"; 
       R     M     74.3; 
 //;
-      A     M     74.1; // v1.3: Lift Steps HELD at 0 During the WHOLE Park:
+      A     "M 74.1"; // v1.3: Lift Steps HELD at 0 During the WHOLE Park:
       JCN   PK02; // 16N1...16N5 Must Not Rebuild (Fast + Slow Together,
 // "At Level" 16N5 -> OB40 Speed Stop / C13 - C23 Delivery Allowed)
 
       L     0; 
       T     "MW 75"; // Restart From 16N1 at S2.6 ON + RESET
 
-PK02: A     M     74.1; 
+PK02: A     "M 74.1"; 
       A     M     74.3; 
       =     #PARK_UP; // Light Curtain / Door: Move Frozen by the Motion Checks
 //;
-      A     M     74.1; 
+      A     "M 74.1"; 
       AN    M     74.3; 
       =     #PARK_DN; 
 NETWORK
@@ -21085,7 +21396,6 @@ TITLE =NEW FC986 (was FC1086) - Conveyor 23 - Delivery Second Level
 //Timeouts
 //of the delivery (empty sensor 3 s) count only with the motor on. Built from 
 //ALL261211.
-NAME : POS_15_H
 //v0.7 2026-12-17: FIX packets delivered over the edge with the loader at the
 //OTHER level (user saw: lift at level 2, C23 packets dropped). Step 24N5 can also
 //start from the exit-sensor resync timer (sensor OFF >= 300 mS while packets
@@ -21101,7 +21411,9 @@ NAME : POS_15_H
 //Also (user 2026-12-17): Service TEST HELD >= 1 s (Timer 78, freed above) runs C23
 //SLOW over the end sensor B 15.7, regardless of the steps, while held (jammed
 //packet pushed over the edge). Brief press = one transfer as before.
+NAME : POS_15_H
 VERSION : 0.7
+
 
 VAR_TEMP
   MAIN_SERVICE_2_SW : BOOL ;	
@@ -22207,7 +22519,6 @@ TITLE =HMI Communications
 //C1, C2, C3...C13 (186.3...187.5), C21 / C22 / C23 (187.6 / 187.7 / 188.0), set
 //while clearing as soon as the conveyor is not empty, all cleared when clearing
 //is off. Built on the PLC v1.5 (flipper OFF colour 0).
-NAME : HMI_COMM
 //v1.7 2026-12-17: prox status bits DB12.DBX14.3...16.2 (proxes 9...24: flipper
 //fingers / turntable, pusher 2, pivot 10, loader levels / bottom / fingers) are
 //written on EVERY call again, whatever screen is displayed (v0.3 wrote them only
@@ -22218,7 +22529,9 @@ NAME : HMI_COMM
 /// FC916 v1.3), so nothing can reach them any more: elevator and C1 black (8)
 //whenever empty during the clearing, C2 black when empty and C1 empty. C3...C23
 //unchanged (black after their last packet). Includes v1.7.
+NAME : HMI_COMM
 VERSION : 1.8
+
 
 VAR_TEMP
   UPDATE_PULSE_0 : BOOL ;	
@@ -23500,8 +23813,8 @@ TITLE =v1.6 Clearing - Conveyor Had a Packet (DB12.DBX186.0...188.0)
       JC    K6S; 
 
       L     0; // Clearing Off -> All Cleared
-      T     DB12.DBW  186; 
-      T     DB12.DBW  188; 
+      T     "HMI_DB".SPAREWORD4; 
+      T     "HMI_DB".SPAREWORD5; 
       JU    K6Z; 
 
 K6S:  SET   ; // v1.8: Elevator + C1 Can Get NO More Packet (Clearing Starts
@@ -26612,7 +26925,7 @@ TITLE =Elevator / Pusher 0 Interlock Alarms (v1.3)
       A     "Timer 19"; 
       =     "HMI ALARMS".Spare_8_7; // ELEVATOR WAITS - PUSHER 0 NOT CLEAR
 NETWORK
-TITLE =v1.8 RED Bar = Faults (DBX9.6) / YELLOW Bar = Warnings + Status, No Fault (DBX9.7)
+TITLE =v1.8 RED Bar = Faults (DBX9.6) / YELLOW Bar = Warnings + Status, No
 //RED  DBX9.6 Any_Fault  : 0.0-0.7 general / E-stops, 1.0-1.2 doors, 2.0-3.5
 //                         conveyor faults, 4.0-5.7 drives.
 //YELLOW DBX9.7 Any_Alarm (= Any WARNING now): 1.3 TS full, 1.4 light curtain,
@@ -26995,6 +27308,265 @@ TITLE =v0.4 NS12 HOLD Bits C4 ... C9 (Next Station Not OK)
       A     "LINE HOLD DB".Enable; 
       AN    "LINE HOLD DB".C10_OK; 
       =     "LINE HOLD DB".C9_Hold; // C9 held: C10
+END_FUNCTION
+
+FUNCTION "HMI CHANGE RECORDER" : VOID
+TITLE =HMI Change Recorder - Which DB12 / DB13 Bytes Change at Pusher 1 Ou
+//v0.1 2026-12-16: MEASUREMENT ONLY (writes DB46 only). Called at the END of OB1
+//(after HMI COMMS). Idle: snapshot DB12 (190 bytes) + DB13 (10 bytes) into DB46
+//every scan. Rising edge of Pusher 1 Out (P4.5 = 0): event classified "packet" /
+//"no packet" from the snapshot (DB12.DBX21.6 ELEVATOR_PACKET_ON before the edge),
+//then for DB46.Window_ms every scan each DB12 / DB13 byte that differs from the
+//snapshot sets its bit in LAST + PKT or EMP (see DB46). Off: DB46.DBX0.0 = 0.
+//About 1...2 mS more scan time during the 1.5 s window only.
+NAME : HMI_REC
+VERSION : 0.1
+
+
+VAR_TEMP
+  TRIG : BOOL ;	//Rising Edge Pusher 1 Out
+  PKT : BOOL ;	//This Event: Packet
+  DONE : BOOL ;	//Window Over
+  I : INT ;	//Loop Index
+  NOW : TIME ;	//SFC64
+  RET : INT ;	//SFC20 / SFC64 Return
+  P_SRC : DWORD ;	//Pointer Current Byte (DB12 / DB13)
+  P_PRV : DWORD ;	//Pointer Snapshot Byte (DB46)
+  P_BIT : DWORD ;	//Pointer Bitmap Bit (DB46)
+END_VAR
+BEGIN
+NETWORK
+TITLE =Enable / Reset
+
+      AN    "HMI CHANGE REC DB".Enable; // Enable = 0 -> Nothing
+      BEC   ; 
+      A     "HMI CHANGE REC DB".Reset; // Reset Request
+      JCN   R001; 
+
+      L     0; 
+      T     "HMI CHANGE REC DB".Events_Pkt; // Events_Pkt
+      T     "HMI CHANGE REC DB".Events_Empty; // Events_Empty
+      CLR   ; 
+      =     "HMI CHANGE REC DB".Armed; // Armed
+      =     "HMI CHANGE REC DB".Reset; // Reset Done
+      OPN   DI    46; 
+      L     216; // Clear All Bitmaps DBB216...293
+      T     #I; 
+
+R002: L     #I; 
+      L     294; 
+      >=I   ; 
+      JC    R001; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_BIT; 
+      L     0; 
+      T     DIB [#P_BIT]; 
+      L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    R002; 
+
+R001: NOP   0; 
+NETWORK
+TITLE =Trigger - Pusher 1 Out (P4.5 Active Low)
+
+      AN    "P 4.5"; // Pusher 1 Extended
+      FP    "HMI CHANGE REC DB".FP_Trig; 
+      =     #TRIG; 
+      A     #TRIG; 
+      AN    "HMI CHANGE REC DB".Armed; // Not Already Armed
+      JCN   T001; 
+
+      A     DB46.DBX   37.6; // Snapshot DB12.DBX21.6 (16 + 21 = 37) ELEVATOR_PACKET_ON
+      =     "HMI CHANGE REC DB".Last_Pkt; // This Event: Packet
+      SET   ; 
+      S     "HMI CHANGE REC DB".Armed; // Armed
+      CALL "TIME_TCK" (
+           RET_VAL                  := #NOW);
+      L     #NOW; 
+      T     "HMI CHANGE REC DB".T_Start; // T_Start
+      A     "HMI CHANGE REC DB".Last_Pkt; 
+      JCN   T002; 
+
+      L     "HMI CHANGE REC DB".Events_Pkt; // Events_Pkt + 1
+      L     1; 
+      +I    ; 
+      T     "HMI CHANGE REC DB".Events_Pkt; 
+      JU    T003; 
+
+T002: L     "HMI CHANGE REC DB".Events_Empty; // Events_Empty + 1
+      L     1; 
+      +I    ; 
+      T     "HMI CHANGE REC DB".Events_Empty; 
+
+T003: OPN   DI    46; 
+      L     216; // Clear LAST Bitmap DBB216...241
+      T     #I; 
+
+T004: L     #I; 
+      L     242; 
+      >=I   ; 
+      JC    T001; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_BIT; 
+      L     0; 
+      T     DIB [#P_BIT]; 
+      L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    T004; 
+
+T001: NOP   0; 
+NETWORK
+TITLE =Window Running: Record Changed Bytes / Idle: Snapshot
+
+      AN    "HMI CHANGE REC DB".Armed; // Not Armed -> Snapshot
+      JC    S000; 
+
+      A     "HMI CHANGE REC DB".Last_Pkt; // Event Class (Read Before the DB Register Changes)
+      =     #PKT; 
+      CALL "TIME_TCK" (
+           RET_VAL                  := #NOW);
+      L     #NOW; 
+      L     "HMI CHANGE REC DB".T_Start; 
+      -D    ; 
+      L     "HMI CHANGE REC DB".Window_ms; // Window_ms
+      ITD   ; 
+      >=D   ; 
+      =     #DONE; 
+//; DB12 Bytes 0...189 (Index 0...189)
+      OPN   DI    46; 
+      OPN   "HMI_DB"; 
+      L     0; 
+      T     #I; 
+
+C012: L     #I; 
+      L     190; 
+      >=I   ; 
+      JC    C013; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_SRC; 
+      L     #I; 
+      L     16; 
+      +I    ; 
+      SLD   3; 
+      T     #P_PRV; 
+      L     DBB [#P_SRC]; 
+      L     DIB [#P_PRV]; 
+      ==I   ; 
+      JC    N012; 
+
+      L     #I; // Changed: Bit = 216 x 8 + Index
+      ITD   ; 
+      L     L#1728; 
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // LAST
+      L     #P_BIT; 
+      L     L#208; // + 26 Bytes = PKT
+      +D    ; 
+      T     #P_BIT; 
+      A     #PKT; 
+      JCN   E012; 
+
+      SET   ; 
+      S     DIX [#P_BIT]; // PKT
+      JU    N012; 
+
+E012: L     #P_BIT; 
+      L     L#208; // + 26 Bytes = EMP
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // EMP
+
+N012: L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    C012; 
+
+//; DB13 Bytes 0...9 (Index 192...201)
+C013: OPN   "HMI ALARMS"; 
+      L     0; 
+      T     #I; 
+
+C113: L     #I; 
+      L     10; 
+      >=I   ; 
+      JC    C200; 
+
+      L     #I; 
+      SLD   3; 
+      T     #P_SRC; 
+      L     #I; 
+      L     206; 
+      +I    ; 
+      SLD   3; 
+      T     #P_PRV; 
+      L     DBB [#P_SRC]; 
+      L     DIB [#P_PRV]; 
+      ==I   ; 
+      JC    N113; 
+
+      L     #I; // Changed: Bit = 216 x 8 + 192 + Index
+      ITD   ; 
+      L     L#1920; 
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // LAST
+      L     #P_BIT; 
+      L     L#208; 
+      +D    ; 
+      T     #P_BIT; 
+      A     #PKT; 
+      JCN   E113; 
+
+      SET   ; 
+      S     DIX [#P_BIT]; // PKT
+      JU    N113; 
+
+E113: L     #P_BIT; 
+      L     L#208; 
+      +D    ; 
+      T     #P_BIT; 
+      SET   ; 
+      S     DIX [#P_BIT]; // EMP
+
+N113: L     #I; 
+      L     1; 
+      +I    ; 
+      T     #I; 
+      JU    C113; 
+
+C200: A     #DONE; // Window Over -> Disarm
+      JCN   C999; 
+
+      R     DIX    0.2; // DB46.DBX0.2 Armed
+      JU    C999; 
+
+//; Idle: Snapshot DB12 + DB13 Into DB46 Every Scan
+
+S000: CALL "BLKMOV" (
+           SRCBLK                   := P#DB12.DBX0.0 BYTE 190,
+           RET_VAL                  := #RET,
+           DSTBLK                   := "HMI CHANGE REC DB".Prev_DB12);
+      CALL "BLKMOV" (
+           SRCBLK                   := P#DB13.DBX0.0 BYTE 10,
+           RET_VAL                  := #RET,
+           DSTBLK                   := "HMI CHANGE REC DB".Prev_DB13);
+
+C999: NOP   0; 
 END_FUNCTION
 
 FUNCTION "SCAN PROFILER" : VOID
@@ -27883,315 +28455,6 @@ TITLE =Snapshot of the Sensors at the Last Event
 SN01: NOP   0; 
 END_FUNCTION
 
-DATA_BLOCK DB 46
-TITLE =HMI Change Recorder - Pusher 1 Out (P4.5)
-//v0.1 2026-12-16: written ONLY by FC1240 (measurement only, no effect on the
-//machine). At each rising edge of Pusher 1 Out (P4.5 = 0) the bytes of DB12
-//(0...189) and DB13 (0...9) that change during Window_ms are recorded as BITMAPS,
-//compared with the snapshot taken just before the edge:
-// one bit per byte: bitmap byte = Base + (Index / 8), bit = Index MOD 8,
-// Index 0...189 = DB12.DBB0...189, Index 192...201 = DB13.DBB0...9.
-// LAST = last event, PKT = all events WITH a packet (ELEVATOR_PACKET_ON was 1),
-// EMP = all events WITHOUT a packet. Culprit = bits in PKT that are not in EMP.
-// DBX0.0 Enable (1 = record) | DBX0.1 Reset (bitmaps + counters, auto reset)
-// DBX0.2 Armed | DBX0.3 Last event had a packet | DBX0.4 edge memory
-// DBW2 Window_ms | DBD4 T_Start | DBW8 Events_Pkt | DBW10 Events_Empty
-// DBB16...205 PREV DB12 | DBB206...215 PREV DB13
-// LAST DBB216...241 | PKT DBB242...267 | EMP DBB268...293
-VERSION : 0.1
-
-
-  STRUCT 	
-   Enable : BOOL  := TRUE;	//DBX0.0 1 = Record
-   Reset : BOOL ;	//DBX0.1 1 = Clear Bitmaps + Counters (Auto Reset)
-   Armed : BOOL ;	//DBX0.2 Window Running
-   Last_Pkt : BOOL ;	//DBX0.3 Last Event: Packet Was on the Platform
-   FP_Trig : BOOL ;	//DBX0.4 Edge Memory P4.5
-   Window_ms : INT  := 1500;	//DBW2 Recording Time After the Edge [mS]
-   T_Start : DINT ;	//DBD4 SFC64 Time at the Edge [mS]
-   Events_Pkt : INT ;	//DBW8 Events With a Packet
-   Events_Empty : INT ;	//DBW10 Events Without a Packet
-   Spare_12 : INT ;	//DBW12
-   Spare_14 : INT ;	//DBW14
-   Prev_DB12 : ARRAY  [0 .. 189 ] OF BYTE ;	//DBB16...205 Snapshot DB12 Before the Edge
-   Prev_DB13 : ARRAY  [0 .. 9 ] OF BYTE ;	//DBB206...215 Snapshot DB13 Before the Edge
-   Last_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB216...241 Changed Bytes - Last Event
-   Pkt_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB242...267 Changed Bytes - All Events With a Packet
-   Emp_Map : ARRAY  [0 .. 25 ] OF BYTE ;	//DBB268...293 Changed Bytes - All Events Without a Packet
-  END_STRUCT ;	
-BEGIN
-   Enable := TRUE; 
-   Reset := FALSE; 
-   Armed := FALSE; 
-   Last_Pkt := FALSE; 
-   FP_Trig := FALSE; 
-   Window_ms := 1500; 
-   T_Start := L#0; 
-   Events_Pkt := 0; 
-   Events_Empty := 0; 
-   Spare_12 := 0; 
-   Spare_14 := 0; 
-END_DATA_BLOCK
-
-FUNCTION FC 1240 : VOID
-TITLE =HMI Change Recorder - Which DB12 / DB13 Bytes Change at Pusher 1 Out
-//v0.1 2026-12-16: MEASUREMENT ONLY (writes DB46 only). Called at the END of OB1
-//(after HMI COMMS). Idle: snapshot DB12 (190 bytes) + DB13 (10 bytes) into DB46
-//every scan. Rising edge of Pusher 1 Out (P4.5 = 0): event classified "packet" /
-//"no packet" from the snapshot (DB12.DBX21.6 ELEVATOR_PACKET_ON before the edge),
-//then for DB46.Window_ms every scan each DB12 / DB13 byte that differs from the
-//snapshot sets its bit in LAST + PKT or EMP (see DB46). Off: DB46.DBX0.0 = 0.
-//About 1...2 mS more scan time during the 1.5 s window only.
-NAME : HMI_REC
-VERSION : 0.1
-
-
-VAR_TEMP
-  TRIG : BOOL ;	//Rising Edge Pusher 1 Out
-  PKT : BOOL ;	//This Event: Packet
-  DONE : BOOL ;	//Window Over
-  I : INT ;	//Loop Index
-  NOW : TIME ;	//SFC64
-  RET : INT ;	//SFC20 / SFC64 Return
-  P_SRC : DWORD ;	//Pointer Current Byte (DB12 / DB13)
-  P_PRV : DWORD ;	//Pointer Snapshot Byte (DB46)
-  P_BIT : DWORD ;	//Pointer Bitmap Bit (DB46)
-END_VAR
-BEGIN
-NETWORK
-TITLE =Enable / Reset
-
-      AN    DB46.DBX    0.0; // Enable = 0 -> Nothing
-      BEC   ; 
-      A     DB46.DBX    0.1; // Reset Request
-      JCN   R001; 
-
-      L     0; 
-      T     DB46.DBW    8; // Events_Pkt
-      T     DB46.DBW   10; // Events_Empty
-      CLR   ; 
-      =     DB46.DBX    0.2; // Armed
-      =     DB46.DBX    0.1; // Reset Done
-      OPN   DI    46; 
-      L     216; // Clear All Bitmaps DBB216...293
-      T     #I; 
-
-R002: L     #I; 
-      L     294; 
-      >=I   ; 
-      JC    R001; 
-
-      L     #I; 
-      SLD   3; 
-      T     #P_BIT; 
-      L     0; 
-      T     DIB [#P_BIT]; 
-      L     #I; 
-      L     1; 
-      +I    ; 
-      T     #I; 
-      JU    R002; 
-
-R001: NOP   0; 
-NETWORK
-TITLE =Trigger - Pusher 1 Out (P4.5 Active Low)
-
-      AN    "P 4.5"; // Pusher 1 Extended
-      FP    DB46.DBX    0.4; 
-      =     #TRIG; 
-      A     #TRIG; 
-      AN    DB46.DBX    0.2; // Not Already Armed
-      JCN   T001; 
-
-      A     DB46.DBX   37.6; // Snapshot DB12.DBX21.6 (16 + 21 = 37) ELEVATOR_PACKET_ON
-      =     DB46.DBX    0.3; // This Event: Packet
-      SET   ; 
-      S     DB46.DBX    0.2; // Armed
-      CALL "TIME_TCK" (
-           RET_VAL                  := #NOW);
-      L     #NOW; 
-      T     DB46.DBD    4; // T_Start
-      A     DB46.DBX    0.3; 
-      JCN   T002; 
-
-      L     DB46.DBW    8; // Events_Pkt + 1
-      L     1; 
-      +I    ; 
-      T     DB46.DBW    8; 
-      JU    T003; 
-
-T002: L     DB46.DBW   10; // Events_Empty + 1
-      L     1; 
-      +I    ; 
-      T     DB46.DBW   10; 
-
-T003: OPN   DI    46; 
-      L     216; // Clear LAST Bitmap DBB216...241
-      T     #I; 
-
-T004: L     #I; 
-      L     242; 
-      >=I   ; 
-      JC    T001; 
-
-      L     #I; 
-      SLD   3; 
-      T     #P_BIT; 
-      L     0; 
-      T     DIB [#P_BIT]; 
-      L     #I; 
-      L     1; 
-      +I    ; 
-      T     #I; 
-      JU    T004; 
-
-T001: NOP   0; 
-NETWORK
-TITLE =Window Running: Record Changed Bytes / Idle: Snapshot
-
-      AN    DB46.DBX    0.2; // Not Armed -> Snapshot
-      JC    S000; 
-
-      A     DB46.DBX    0.3; // Event Class (Read Before the DB Register Changes)
-      =     #PKT; 
-      CALL "TIME_TCK" (
-           RET_VAL                  := #NOW);
-      L     #NOW; 
-      L     DB46.DBD    4; 
-      -D    ; 
-      L     DB46.DBW    2; // Window_ms
-      ITD   ; 
-      >=D   ; 
-      =     #DONE; 
-//; DB12 Bytes 0...189 (Index 0...189)
-      OPN   DI    46; 
-      OPN   DB    12; 
-      L     0; 
-      T     #I; 
-
-C012: L     #I; 
-      L     190; 
-      >=I   ; 
-      JC    C013; 
-
-      L     #I; 
-      SLD   3; 
-      T     #P_SRC; 
-      L     #I; 
-      L     16; 
-      +I    ; 
-      SLD   3; 
-      T     #P_PRV; 
-      L     DBB [#P_SRC]; 
-      L     DIB [#P_PRV]; 
-      ==I   ; 
-      JC    N012; 
-
-      L     #I; // Changed: Bit = 216 x 8 + Index
-      ITD   ; 
-      L     L#1728; 
-      +D    ; 
-      T     #P_BIT; 
-      SET   ; 
-      S     DIX [#P_BIT]; // LAST
-      L     #P_BIT; 
-      L     L#208; // + 26 Bytes = PKT
-      +D    ; 
-      T     #P_BIT; 
-      A     #PKT; 
-      JCN   E012; 
-
-      SET   ; 
-      S     DIX [#P_BIT]; // PKT
-      JU    N012; 
-
-E012: L     #P_BIT; 
-      L     L#208; // + 26 Bytes = EMP
-      +D    ; 
-      T     #P_BIT; 
-      SET   ; 
-      S     DIX [#P_BIT]; // EMP
-
-N012: L     #I; 
-      L     1; 
-      +I    ; 
-      T     #I; 
-      JU    C012; 
-
-//; DB13 Bytes 0...9 (Index 192...201)
-C013: OPN   DB    13; 
-      L     0; 
-      T     #I; 
-
-C113: L     #I; 
-      L     10; 
-      >=I   ; 
-      JC    C200; 
-
-      L     #I; 
-      SLD   3; 
-      T     #P_SRC; 
-      L     #I; 
-      L     206; 
-      +I    ; 
-      SLD   3; 
-      T     #P_PRV; 
-      L     DBB [#P_SRC]; 
-      L     DIB [#P_PRV]; 
-      ==I   ; 
-      JC    N113; 
-
-      L     #I; // Changed: Bit = 216 x 8 + 192 + Index
-      ITD   ; 
-      L     L#1920; 
-      +D    ; 
-      T     #P_BIT; 
-      SET   ; 
-      S     DIX [#P_BIT]; // LAST
-      L     #P_BIT; 
-      L     L#208; 
-      +D    ; 
-      T     #P_BIT; 
-      A     #PKT; 
-      JCN   E113; 
-
-      SET   ; 
-      S     DIX [#P_BIT]; // PKT
-      JU    N113; 
-
-E113: L     #P_BIT; 
-      L     L#208; 
-      +D    ; 
-      T     #P_BIT; 
-      SET   ; 
-      S     DIX [#P_BIT]; // EMP
-
-N113: L     #I; 
-      L     1; 
-      +I    ; 
-      T     #I; 
-      JU    C113; 
-
-C200: A     #DONE; // Window Over -> Disarm
-      JCN   C999; 
-
-      R     DIX    0.2; // DB46.DBX0.2 Armed
-      JU    C999; 
-
-//; Idle: Snapshot DB12 + DB13 Into DB46 Every Scan
-
-S000: CALL SFC   20 (
-           SRCBLK                   := P#DB12.DBX 0.0 BYTE 190,
-           RET_VAL                  := #RET,
-           DSTBLK                   := P#DB46.DBX 16.0 BYTE 190);
-      CALL SFC   20 (
-           SRCBLK                   := P#DB13.DBX 0.0 BYTE 10,
-           RET_VAL                  := #RET,
-           DSTBLK                   := P#DB46.DBX 206.0 BYTE 10);
-
-C999: NOP   0; 
-END_FUNCTION
-
 ORGANIZATION_BLOCK "CYCLIC"
 TITLE =Main Cycle
 //v0.1 2026-11-20: FC9xx switches read from DB111 (kept at power-off) instead of
@@ -28223,10 +28486,8 @@ TITLE =Main Cycle
 //v1.9 2026-12-11: + CALL FC 1230 "LINE HOLD" before C10 (DB45; no effect while
 //DB45.DBX0.0 = 0). From the PLC copy ALL261211 (v1.7). v1.8 (file, never loaded) 
 //skipped.
-//v1.10 2026-12-16: + CALL FC 1240 "HMI CHANGE RECORDER" as the LAST network (after
-//HMI COMMS and the shadow test): measurement only, writes DB46 only (which DB12 /
-//DB13 bytes change at Pusher 1 Out). Off: DB46.DBX0.0 = 0. Remove: load OB1 v1.9.
-VERSION : 1.10
+VERSION : 1.9
+
 
 VAR_TEMP
   OB1_EV_CLASS : BYTE ;	//Bits 0-3 = 1 (Coming event), Bits 4-7 = 1 (Event class 1)
@@ -28269,6 +28530,7 @@ TITLE =Packet Counters
 //
 //
 //  CALL  "ELEVATOR TEST FUNCTION"
+
 
 NETWORK
 TITLE =Lauer Comms
@@ -28322,13 +28584,13 @@ NETWORK
 TITLE =Sensor Check - Foul Switching Counters (FC9 -> FC3, DB3) (v1.6)
 //   CALL  "SENSOR CHECK CALLS"        // FC9 - Measurement Only
 
+
 NETWORK
 TITLE =Program Init - Switch ON
 
       A     "M 0.3"; 
       A     "S 2.2"; 
       JNB   M022; 
-
       CALL "SETUP" ;
 
 M022: NOP   0; 
@@ -28376,7 +28638,6 @@ TITLE =NS12 HMI Data - Every 100 mS (Rising Edge of M6.1) (v1.7)
 //;
       A     #HMI_100MS; 
       JCN   H050; 
-
       CALL "HMI COMMS" ;// FC1200 v0.6
 
 H050: NOP   0; 
@@ -28386,9 +28647,9 @@ TITLE =Elevator / Pusher 0 Shadow Test (FC1310 -> DB19, Measurement Onl
       CALL "ELEVATOR SAFETY TEST" ;
 
 NETWORK
-TITLE =v1.10 HMI Change Recorder (FC1240 -> DB46, Measurement Only)
+TITLE =
 
-      CALL FC  1240 ;
+      CALL "HMI CHANGE RECORDER" ;
 
 END_ORGANIZATION_BLOCK
 
