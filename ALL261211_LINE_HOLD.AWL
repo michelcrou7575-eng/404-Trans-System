@@ -26240,7 +26240,10 @@ TITLE =HMI Alarms - NS12 (DB13)
 //Any_Alarm = YELLOW bar, warnings + status only (TS full, light curtain, loader
 //waits / not in auto, sensor checks / flicker, elevator / pusher 0 waits,
 //status 9.0-9.5) - faults no longer included. DB13 unchanged (no download).
-VERSION : 1.7
+//v1.8 2026-12-17: NEVER BOTH BARS (user: alarm and warning bars tried to display
+//together): YELLOW DBX9.7 only while there is NO fault (DBX9.6 OFF). A fault
+//shows the RED bar alone; the yellow comes back when the faults are cleared.
+VERSION : 1.8
 
 
 VAR_TEMP
@@ -26609,7 +26612,7 @@ TITLE =Elevator / Pusher 0 Interlock Alarms (v1.3)
       A     "Timer 19"; 
       =     "HMI ALARMS".Spare_8_7; // ELEVATOR WAITS - PUSHER 0 NOT CLEAR
 NETWORK
-TITLE =v1.7 RED Bar = Faults (DBX9.6) / YELLOW Bar = Warnings + Status (DBX9.7)
+TITLE =v1.8 RED Bar = Faults (DBX9.6) / YELLOW Bar = Warnings + Status, No Fault (DBX9.7)
 //RED  DBX9.6 Any_Fault  : 0.0-0.7 general / E-stops, 1.0-1.2 doors, 2.0-3.5
 //                         conveyor faults, 4.0-5.7 drives.
 //YELLOW DBX9.7 Any_Alarm (= Any WARNING now): 1.3 TS full, 1.4 light curtain,
@@ -26651,6 +26654,7 @@ TITLE =v1.7 RED Bar = Faults (DBX9.6) / YELLOW Bar = Warnings + Status (DBX9.7)
       L     0; 
       <>I   ; 
       )     ; 
+      AN    "HMI ALARMS".Any_Fault; // v1.8: RED Bar Has Priority - Never Both
       =     "HMI ALARMS".Any_Alarm; // DBX9.7 YELLOW Bar (Warnings + Status)
 END_FUNCTION
 
