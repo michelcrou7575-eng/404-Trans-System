@@ -47,6 +47,9 @@ NAME : POS_15_H
 //start of 24N5 from Timer 78 (B 15.7 OFF >= 300 mS) is REMOVED with its network:
 //24N5 starts only by the normal path (lift at the level, fingers ready, GO).
 //Timer 78 is free.
+//Also (user 2026-12-17): Service TEST HELD >= 1 s (Timer 78, freed above) runs C23
+//SLOW over the end sensor B 15.7, regardless of the steps, while held (jammed
+//packet pushed over the edge). Brief press = one transfer as before.
 VERSION : 0.7
 
 VAR_TEMP
@@ -55,6 +58,7 @@ VAR_TEMP
   INITIALISATION : BOOL ;	//NS12 INIT PB (Service)
   AIRT_RET : INT ;	//v0.5: SFC41 / SFC42 Return
   FINGERS_READY : BOOL ;	//v0.3: Loader Fingers Ready to Receive
+  PUSH_HELD : BOOL ;	//v0.7: Service TEST Held >= 1 s -> Push Over the End Sensor
 END_VAR
 BEGIN
 NETWORK
@@ -83,6 +87,20 @@ CO23: R     #SERVICE_RUN;
       R     #INITIALISATION; 
       FP    "FP 149.3"; 
       =     "M 86.1"; 
+NETWORK
+TITLE =v0.7 C23 - Service TEST HELD >= 1 s: Push Over the End Sensor
+//Service 2 + C21 section: TEST pressed briefly = one transfer (as before);
+//TEST HELD >= 1 s = C23 runs SLOW regardless of the end sensor B 15.7 and the steps
+//(jammed packet pushed over the edge, maintenance). Released -> stops.
+      A     #MAIN_SERVICE_2_SW; 
+      A     "HMI_DB".HMI_CONVEYOR_23_TEST_SSW; 
+      L     S5T#1S; 
+      SD    "Timer 78"; // Held >= 1 s
+//;
+      A     "Timer 78"; 
+      A     #MAIN_SERVICE_2_SW; 
+      A     "M 86.0"; // C23 Power Enable
+      =     #PUSH_HELD; 
 NETWORK
 TITLE =Delivery Conveyor 23 - Running TimeOut  30s
 
@@ -282,6 +300,7 @@ TITLE =Conveyor  23 VFD - Release
       A     "M 87.5"; 
       AN    "M 87.6"; 
       O     "M 86.4"; 
+      O     #PUSH_HELD; // v0.7: Service TEST Held - Push Over the End Sensor
       )     ; 
       A     "M 86.0"; 
       =     "A 54.0"; 
@@ -291,6 +310,7 @@ TITLE =Conveyor 23 Filling - Fast
       A     "M 87.1"; 
       AN    "M 87.2"; 
       A     "M 86.0"; 
+      AN    #PUSH_HELD; // v0.7: Held Push = SLOW Only
       =     "A 54.1"; 
 NETWORK
 TITLE =Conveyor 23 Delivery - Slow
@@ -302,6 +322,7 @@ TITLE =Conveyor 23 Delivery - Slow
       A     "M 87.4"; 
       AN    "M 87.6"; 
       O     "M 86.4"; 
+      O     #PUSH_HELD; // v0.7: Held Push = SLOW
       )     ; 
       A     "M 86.0"; 
       =     "A 54.2"; 
