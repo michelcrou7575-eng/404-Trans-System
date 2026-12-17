@@ -21945,9 +21945,15 @@ TITLE =HMI Communications
 //Elevator DBW150, C1 DBW158, C2 (belt, lift roller, roller) DBW172, C3...C6 /
 //C10...C13 / C21...C23 CONV_x_COUNT, C7 / C8 / C9 FLIPPER / TURNTABLE / ROLLER
 //presence. Fault 5 keeps priority. C0, pushers and loader unchanged.
+//v1.6 2026-12-17: CLEARING DISPLAY CORRECTED (user): a conveyor turns black (8)
+//only when it becomes EMPTY AFTER ITS LAST PACKET of this clearing, not when it
+//was already empty (empty TS + 1 packet: only the conveyors that carried it).
+//"Had a packet" bits DB12.DBX186.0...188.0 (SPAREWORD4 / 5, were free): Elevator,
+//C1, C2, C3...C13 (186.3...187.5), C21 / C22 / C23 (187.6 / 187.7 / 188.0), set
+//while clearing as soon as the conveyor is not empty, all cleared when clearing
+//is off. Built on the PLC v1.5 (flipper OFF colour 0).
 NAME : HMI_COMM
-VERSION : 1.5
-
+VERSION : 1.6
 
 VAR_TEMP
   UPDATE_PULSE_0 : BOOL ;	
@@ -23236,7 +23242,88 @@ M122: NOP   0;
 
 P141: NOP   0; 
 
+NETWORK
+TITLE =v1.6 Clearing - Conveyor Had a Packet (DB12.DBX186.0...188.0)
+//Set while clearing (M10.0) as soon as the conveyor is NOT empty; all cleared when
+//clearing is off. Colour words: black (8) only if the bit is set AND empty now.
+      A     "M 10.0"; // Clearing Active
+      JC    K6S; 
 
+      L     0; // Clearing Off -> All Cleared
+      T     DB12.DBW  186; 
+      T     DB12.DBW  188; 
+      JU    K6Z; 
+
+K6S:  L     "HMI_DB".PUSHER_1_PACK_PRESENCE; // Elevator Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  186.0; 
+      L     "HMI_DB".CONVEYOR_1_PACK_PRESENCE; // C1 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  186.1; 
+      L     "HMI_DB".CONVEYOR_2_PACK_PRESENCE; // C2 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  186.2; 
+      L     "HMI_DB".CONV_3_COUNT; // C3 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  186.3; 
+      L     "HMI_DB".CONV_4_COUNT; // C4 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  186.4; 
+      L     "HMI_DB".CONV_5_COUNT; // C5 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  186.5; 
+      L     "HMI_DB".CONV_6_COUNT; // C6 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  186.6; 
+      L     "HMI_DB".FLIPPER_PACK_PRESENCE; // C7 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  186.7; 
+      L     "HMI_DB".TURNTABLE_PACK_PRESENCE; // C8 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  187.0; 
+      L     "HMI_DB".ROLLER_PACK_PRESENCE; // C9 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  187.1; 
+      L     "HMI_DB".CONV_10_COUNT; // C10 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  187.2; 
+      L     "HMI_DB".CONV_11_COUNT; // C11 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  187.3; 
+      L     "HMI_DB".CONV_12_COUNT; // C12 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  187.4; 
+      L     "HMI_DB".CONV_13_COUNT; // C13 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  187.5; 
+      L     "HMI_DB".CONV_21_COUNT; // C21 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  187.6; 
+      L     "HMI_DB".CONV_22_COUNT; // C22 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  187.7; 
+      L     "HMI_DB".CONV_23_COUNT; // C23 Not Empty -> Had a Packet
+      L     0; 
+      <>I   ; 
+      S     DB12.DBX  188.0; 
+
+K6Z:  NOP   0; 
 NETWORK
 TITLE =HMI - Motor Run Status
 //v0.2: no gate, copied every call (was: only on change / update pulse).
@@ -23282,8 +23369,9 @@ Q420: T     #CW; // v0.8: Colour as Before
 
       SET   ; 
       A     "DB UTILITY".Elevator_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.0; // Elevator Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".PUSHER_1_PACK_PRESENCE; 
       L     0; 
@@ -23313,8 +23401,9 @@ Q430: T     #CW; // v0.8: Colour as Before
 
       SET   ; 
       A     "DB UTILITY".Conveyor_1_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.1; // C1 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONVEYOR_1_PACK_PRESENCE; 
       L     0; 
@@ -23353,8 +23442,9 @@ Q434: T     #CW; // v0.8: Colour as Before
 
       SET   ; 
       A     "DB UTILITY".Conveyor_2_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.2; // C2 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONVEYOR_2_PACK_PRESENCE; 
       L     0; 
@@ -23384,8 +23474,9 @@ Q436: T     #CW; // v0.8: Colour as Before
 
       SET   ; 
       A     "DB UTILITY".Conveyor_2_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.2; // C2 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONVEYOR_2_PACK_PRESENCE; 
       L     0; 
@@ -23415,8 +23506,9 @@ Q435: T     #CW; // v0.8: Colour as Before
 
       SET   ; 
       A     "DB UTILITY".Conveyor_2_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.2; // C2 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONVEYOR_2_PACK_PRESENCE; 
       L     0; 
@@ -23446,8 +23538,9 @@ Q440: T     #CW; // v0.8: Colour as Before
 
       SET   ; 
       A     "DB UTILITY".Conveyor_3_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.3; // C3 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_3_COUNT; 
       L     0; 
@@ -23501,8 +23594,9 @@ Q443: T     #CW; // v0.8: Colour as Before
 
 X07A: SET   ; 
       A     "DB UTILITY".Conveyor_4_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.4; // C4 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_4_COUNT; 
       L     0; 
@@ -23555,8 +23649,9 @@ Q450: T     #CW; // v0.8: Colour as Before
 
 X08A: SET   ; 
       A     "DB UTILITY".Conveyor_5_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.5; // C5 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_5_COUNT; 
       L     0; 
@@ -23609,8 +23704,9 @@ Q453: T     #CW; // v0.8: Colour as Before
 
 X09A: SET   ; 
       A     "DB UTILITY".Conveyor_6_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.6; // C6 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_6_COUNT; 
       L     0; 
@@ -23663,8 +23759,9 @@ Q456: T     #CW; // v0.8: Colour as Before
 
 X10A: SET   ; 
       A     "DB UTILITY".Conveyor_7_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  186.7; // C7 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".FLIPPER_PACK_PRESENCE; 
       L     0; 
@@ -23733,8 +23830,9 @@ Q464: T     #CW; // v0.8: Colour as Before
 
 X11A: SET   ; 
       A     "DB UTILITY".Conveyor_8_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  187.0; // C8 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".TURNTABLE_PACK_PRESENCE; 
       L     0; 
@@ -23778,8 +23876,9 @@ Q475: T     #CW; // v0.8: Colour as Before
 
 X12A: SET   ; 
       A     "DB UTILITY".Conveyor_9_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  187.1; // C9 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".ROLLER_PACK_PRESENCE; 
       L     0; 
@@ -23845,8 +23944,9 @@ Q480: T     #CW; // v0.8: Colour as Before
 
 X13A: SET   ; 
       A     "DB UTILITY".Conveyor_10_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  187.2; // C10 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_10_COUNT; 
       L     0; 
@@ -23872,7 +23972,6 @@ X13C: L     #CW;
       T     "HMI_DB".CONV_10_COLOR_WORD; 
 
 M555: NOP   0; 
-
 
       L     0; 
       A     "A 48.3"; 
@@ -23903,8 +24002,9 @@ Q483: T     #CW; // v0.8: Colour as Before
 
 X14A: SET   ; 
       A     "DB UTILITY".Conveyor_11_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  187.3; // C11 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_11_COUNT; 
       L     0; 
@@ -23948,8 +24048,9 @@ Q486: T     #CW; // v0.8: Colour as Before
 
 X15A: SET   ; 
       A     "DB UTILITY".Conveyor_12_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  187.4; // C12 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_12_COUNT; 
       L     0; 
@@ -24002,8 +24103,9 @@ Q490: T     #CW; // v0.8: Colour as Before
 
 X16A: SET   ; 
       A     "DB UTILITY".Conveyor_13_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  187.5; // C13 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_13_COUNT; 
       L     0; 
@@ -24047,8 +24149,9 @@ Q534: T     #CW; // v0.8: Colour as Before
 
 X17A: SET   ; 
       A     "DB UTILITY".Conveyor_21_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  187.6; // C21 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_21_COUNT; 
       L     0; 
@@ -24092,8 +24195,9 @@ Q536: T     #CW; // v0.8: Colour as Before
 
 X18A: SET   ; 
       A     "DB UTILITY".Conveyor_22_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  187.7; // C22 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_22_COUNT; 
       L     0; 
@@ -24146,8 +24250,9 @@ Q540: T     #CW; // v0.8: Colour as Before
 
 X19A: SET   ; 
       A     "DB UTILITY".Conveyor_23_Disable; 
-      O(    ; // v1.5: Clearing + Conveyor Empty -> Shown as DISABLED (8)
+      O(    ; // v1.6: Clearing + Had a Packet + Now Empty -> DISABLED (8)
       A     "M 10.0"; // Clearing Active
+      A     DB12.DBX  188.0; // C23 Had a Packet This Clearing
       A(    ; 
       L     "HMI_DB".CONV_23_COUNT; 
       L     0; 
