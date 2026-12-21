@@ -10893,7 +10893,12 @@ END_FUNCTION
 
 FUNCTION "CONTROL" : VOID
 TITLE =Controls
-VERSION : 0.0
+//v0.1 2026-12-21: NEW HMI BOX buttons read directly (user change, ALL261221_1):
+//SIGNAL E34.1 = start signal like S2.0 (OR), ON E34.0 = START like S2.2 (OR),
+//OFF E34.2 = STOP like S2.1 (NC contact: 1 = not pressed; start needs it, 0
+//resets M0.3). Defective start display / M5.0 from E34.1. M146.0 / 146.1 / 146.2
+//no longer used.
+VERSION : 0.1
 
 BEGIN
 NETWORK
@@ -11015,17 +11020,17 @@ TITLE =Start Signal
       A     "E 0.0"; 
       A(    ; 
       O     "S 2.0"; 
-//   O     "M 146.1"
+      O     "E 34.1"; 
       )     ; 
       A     "S 2.1"; 
-//      A     "M 146.2"
+      A     "E 34.2"; 
       AN    "M 0.4"; 
       AN    "M 0.5"; 
       =     "M 0.1"; 
 NETWORK
 TITLE =Defective Start Display
 
-      A     "M 146.1"; 
+      A     "E 34.1"; 
       AN    "M 0.1"; 
       L     S5T#3S; 
       SE    "Timer 2"; 
@@ -11040,7 +11045,7 @@ TITLE =Defective Start Display
 //;
       A     "Timer 2"; 
       FN    "FN 155.4"; 
-      A     "M 146.1"; 
+      A     "E 34.1"; 
       =     "M 5.0"; 
 NETWORK
 TITLE =Signal TimeOut
@@ -11071,16 +11076,16 @@ TITLE =Control Voltage
       A     "M 0.2"; 
       AN    "S 2.0"; 
       A     "S 2.1"; 
-//    A    "M 146.2"
+      A     "E 34.2"; 
       A(    ; 
       O     "S 2.2"; 
-      O     "M 146.0"; 
+      O     "E 34.0"; 
       )     ; 
       S     "M 0.3"; 
 //;
       A(    ; 
       ON    "S 2.1"; 
-//    ON    "M 146.2"
+      ON    "E 34.2"; 
       ON    "E 0.0"; 
       O     "M 0.4"; 
       O     "M 0.5"; 
@@ -22125,7 +22130,10 @@ TITLE =HMI Control - Screen 0 SSW Inputs
 //(FC948)
 //unchanged.
 NAME : HMI_CTRL
-VERSION : 1.1
+//v1.2 2026-12-21: new HMI box copies M146.0 (E34.0), M146.1 (E34.1), M146.3
+//(E28.7) removed (user change, ALL261221_1): FC211 reads the inputs directly;
+//E-STOP lamp H57.3 = E28.7. No other change.
+VERSION : 1.2
 
 
 VAR_TEMP
@@ -22141,14 +22149,14 @@ BEGIN
 NETWORK
 TITLE =New HMI Panel Switches
 
-      A     "E 34.0"; 
-      =     "M 146.0"; 
+//     A     "E 34.0"
+//     =     "M 146.0"
 //;
-      A     "E 34.1"; 
-      =     "M 146.1"; 
+//    A     "E 34.1"
+//   =     "M 146.1"
 //;
-      A     "E 28.7"; 
-      =     "M 146.3"; 
+//      A     "E 28.7"
+//     =     "M 146.3"
 //;
       A     "H 40.1"; 
       =     "H 57.1"; 
@@ -22165,7 +22173,7 @@ TITLE =New HMI Panel Switches
       O     "M 5.5"; // Alarm Red
       =     "H 57.2"; 
 //;
-      A     "M 146.3"; 
+      A     "E 28.7"; 
       =     "H 57.3"; 
 NETWORK
 TITLE =NS12 in Control - "Tst" Held 2 s Toggles TST_SWITCH_STATUS (DB12
