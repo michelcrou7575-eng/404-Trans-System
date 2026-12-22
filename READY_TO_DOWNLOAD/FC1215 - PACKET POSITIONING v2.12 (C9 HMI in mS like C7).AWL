@@ -75,7 +75,11 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Le
 //written in mS the same scan).
 //v2.11 2026-12-22: (user) CONV_9_POS_mS = C9_Time_Used_ms x 10, written after
 //the S5TIME conversion (NS12 main-screen field scaling).
-VERSION : 2.11
+//v2.12 2026-12-22: x 10 removed: CONV_9_POS_mS = C9 time used in mS, like
+//CONV_7_POS_mS. The NS12 field shows the word as is (the small value seen
+//before was SETUP's old 15, gone with FC2 v0.10); with x 10 one 10 mS arrow
+//step showed +100.
+VERSION : 2.12
 
 
 VAR_TEMP
@@ -537,9 +541,7 @@ C031: T     #T_NEW; // Time Used This Scan
       T     "PACKET POSITION DB".C9_Stop_S5T; 
 //;
       L     "PACKET POSITION DB".C9_Time_Used_ms; 
-      L     10; 
-      *I    ; 
-      T     "HMI_DB".CONV_9_POS_mS; // v2.10: NS12 Main Screen Reads DB12 Only [mS]
+      T     "HMI_DB".CONV_9_POS_mS; // v2.12: NS12 Main Screen [mS], Same as C7 (No x 10)
 
 C032: NOP   0; 
 NETWORK
