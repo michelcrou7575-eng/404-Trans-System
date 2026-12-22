@@ -2845,7 +2845,9 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Lengt
 //(B7.4 ON time vs C4 length), B7.4 -> finger 4 = 910 mm (280 + 3 x 210), tail
 //= speed x time + coast - 910, front = tail + length (both from finger 4).
 //v2.3 2026-12-01: C7_B74_F4_mm = 1000 (measured: B7.4 to finger 4 exactly 1000 mm).
-VERSION : 2.3
+//v2.4 2026-12-22: (user) Spare_12 renamed Enabled_Memory (DBX104.7 = M140.3 last
+//scan, FC1215 v2.8). Name only, layout unchanged.
+VERSION : 2.4
 
 
   STRUCT 	
@@ -2890,7 +2892,7 @@ VERSION : 2.3
    FP_Tst_On : BOOL ;	//Edge Memory - M140.3 (NS12 Takes Over) (DBX104.4)
    C9_FP_Plus : BOOL ;	//Edge Memory C9 Arrow -> (DBX104.5)
    C9_FP_Minus : BOOL ;	//Edge Memory C9 Arrow <- (DBX104.6)
-   Spare_12 : BOOL ;	
+   Enabled_Memory : BOOL ;	//M140.3 Last Scan (FC1215 v2.8) (DBX104.7)
    C9_Stop_S5T : S5TIME ;	//C9 Stop Time for FC950 Timer 62 (DBW106)
    C9_Time_ms : ARRAY  [0 .. 31 ] OF INT ;	//C9 Stop Time per Class [mS] - 0 = CONV_9_POS_mS x 10 (DBW108...170)
    C9_Pos_Bits : WORD ;	//C9 Drawing: One Bit ON = Copy Shown - Copy 0 = DBX173.0 ... 7 = DBX173.7, 8 = D
@@ -3007,7 +3009,7 @@ BEGIN
    FP_Tst_On := FALSE; 
    C9_FP_Plus := FALSE; 
    C9_FP_Minus := FALSE; 
-   Spare_12 := FALSE; 
+   Enabled_Memory := FALSE; 
    C9_Stop_S5T := S5T#0MS; 
    C9_Time_ms[0] := 0; 
    C9_Time_ms[1] := 0; 
@@ -7393,7 +7395,10 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Le
 //reset, VAT), when M140.3 (NS12 / LAUER in control) changes, or while
 //C7_Stop_S5T is 0. M140.3 last scan kept in DB15 Spare_12 (DBX104.7, was
 //unused). New TEMP #C7_CHG. C7 drawings unchanged. DB15 unchanged.
-VERSION : 2.8
+//v2.9 2026-12-22: (user) the C7 time used is also written to
+//"HMI_DB".CONV_7_POS_mS (on change), so the NS12 main screen reads only DB12.
+//DB15 Spare_12 renamed Enabled_Memory (DB15 v2.4).
+VERSION : 2.9
 
 
 VAR_TEMP
@@ -7651,20 +7656,22 @@ K031: T     #T_NEW; // Time Used This Scan
       =     #C7_CHG; 
 //;
       A     "M 140.3"; // M140.3 Changed (NS12 <-> LAUER in Control)
-      AN    "PACKET POSITION DB".Spare_12; // v2.8: M140.3 Last Scan (DBX104.7)
+      AN    "PACKET POSITION DB".Enabled_Memory; // v2.8: M140.3 Last Scan (DBX104.7)
       O     ; 
       AN    "M 140.3"; 
-      A     "PACKET POSITION DB".Spare_12; 
+      A     "PACKET POSITION DB".Enabled_Memory; 
       O     #C7_CHG; 
       =     #C7_CHG; 
       A     "M 140.3"; 
-      =     "PACKET POSITION DB".Spare_12; 
+      =     "PACKET POSITION DB".Enabled_Memory; 
 //;
       A     #C7_CHG; 
       JCN   K033; 
 
       L     #T_NEW; 
       T     "PACKET POSITION DB".C7_Time_Used_ms; // HMI (Preview When LAUER)
+      T     "HMI_DB".CONV_7_POS_mS; 
+//;
       A     "M 140.3"; // Machine: Table Only When NS12 in Control
       JC    K032; 
 
@@ -8481,7 +8488,10 @@ TITLE =Setup Values
 //v0.8 2026-12-04: C8 defaults in mS (FC948 v0.7): FWD 1000 mS, REV 300 mS (only
 //if 0).
 NAME : SETUP
-VERSION : 0.8
+//v0.9 2026-12-22: "CONV_7_POS_mS := 150" removed: CONV_7_POS_mS is now the C7
+//time used, written by FC1215 v2.9 (only on change), so a start no longer
+//shows 150 on the NS12 main screen until the next C7 change.
+VERSION : 0.9
 
 BEGIN
 NETWORK
@@ -8535,9 +8545,6 @@ TITLE =Counter Setup
 NETWORK
 TITLE =HMI - Conveyor Time
 
-      L     150; 
-      T     "HMI_DB".CONV_7_POS_mS; 
-//;
       L     "HMI_DB".CONV_8_POS_FWD_mS; // v0.7: Only if Not Set
       L     0; 
       >I    ; 
