@@ -16935,8 +16935,12 @@ TITLE =NEW FC942 (was FC1042) - Flipper Pos.9
 //K46.1), all modes (the flip already needs the belt stopped: both ways now).
 //SERVICE flip (maintenance: #FLIP_CW / #FLIP_CCW) no longer blocked by the flip
 //obstruct fault M42.7 (B7.4 / B8.2 blocked); auto and LAUER jog still are.
+//v1.8 2026-12-22: cleanup: network "Time Convertion - Lateral Packet Position
+//to Flipper - Adj.(HMI)" removed (CONV_7_POS_mS x 50 / 10 -> MW192 +
+//DELAY_DISPLAY_7, read by nothing: Timer 42 uses DB15 C7_Stop_S5T). TEMPs
+//W_ZOOLOO_1 / 2 removed. FP147.0 and MW192 now free. DB12 untouched.
 NAME : POS_9
-VERSION : 1.7
+VERSION : 1.8
 
 
 VAR_TEMP
@@ -16950,8 +16954,6 @@ VAR_TEMP
   INITIALISATION : BOOL ;	
   POSITION_TIME : S5TIME ;	
   T_ZOOLOO : TIME ;	
-  W_ZOOLOO_1 : WORD ;	
-  W_ZOOLOO_2 : WORD ;	
 END_VAR
 BEGIN
 NETWORK
@@ -17178,33 +17180,6 @@ TITLE =Step 8N5 - Flipper Conveyor 7 - Packet Edge Sens
       A     "M 42.2"; 
       A     "M 43.3"; 
       S     "M 43.4"; 
-NETWORK
-TITLE =Time Convertion - Lateral Packet Position to Flipper - Adj.(HMI)
-//   A     M    140.3
-      AN    "M 6.7"; 
-      FP    "FP 147.0"; 
-      JNB   BYP1; 
-      L     "HMI_DB".CONV_7_POS_mS; // Integer contains MILLISECOND seconds
-      L     50; // mS
-      *I    ; 
-      T     #W_ZOOLOO_1; 
-//;
-      L     #W_ZOOLOO_1; 
-      L     10; 
-      /I    ; 
-      T     #W_ZOOLOO_2; 
-//;
-      A(    ; 
-      L     #W_ZOOLOO_2; 
-      L     "MW 192"; 
-      <>I   ; 
-      )     ; 
-      JNB   BYP1; 
-      L     #W_ZOOLOO_2; // Simatic Time
-      T     "HMI_DB".DELAY_DISPLAY_7; 
-      T     "MW 192"; 
-
-BYP1: CLR   ; 
 NETWORK
 TITLE =Flipper Conveyor Stop - Packet in Position
 //     OPN   "DB LAUER"
