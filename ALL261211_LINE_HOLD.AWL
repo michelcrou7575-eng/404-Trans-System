@@ -7376,7 +7376,14 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Le
 //reads the time the LAUER really used: MW124 = FC950 Timer 50 preset (S5TIME,
 //10 mS base from "LAUER TIME"), not touched at the takeover. CONV_9_POS_mS =
 //that time / 10 as before. Still only the CURRENT length class (as v1.6).
-VERSION : 2.5
+//v2.6 2026-12-22: C9 ONE TIME FOR ALL LENGTHS. C9 is the lateral position on
+//C10 (B9 interrupt -> end of Timer 62), it has nothing to do with the packet
+//length. v2.5 picked C9_Time_ms[Class] from the C4 length class: a packet in
+//an empty class gave C9_Default_ms, so C9_Stop_S5T jumped setpoint <-> default
+//by itself. Now C9 reads / writes only C9_Time_ms[0] (DB15.DBW108); arrows,
+//cyan reset (default) and the NS12 takeover (LAUER time) work on it. C7
+//flipper unchanged (per length class). DB15 unchanged.
+VERSION : 2.6
 
 
 VAR_TEMP
@@ -7635,17 +7642,11 @@ K032: ITD   ;
       L     #S5; 
       T     "PACKET POSITION DB".C7_Stop_S5T; 
 NETWORK
-TITLE =C9 Pusher 2 - Read the Class Time (C9_Time_ms[Class], DB15.DBW10
+TITLE =C9 Pusher 2 - Read the ONE C9 Time (C9_Time_ms[0], DB15.DBW108)
+//v2.6: C9 = lateral position on C10 (B9 interrupt -> end of Timer 62),
+//NOT a packet length matter: one time for all lengths, class not used.
 
-      L     "PACKET POSITION DB".Class; 
-      T     #CLASS; 
-      SLW   1; 
-      L     108; 
-      +I    ; 
-      SLD   3; 
-      LAR1  ; 
-      OPN   "PACKET POSITION DB"; 
-      L     DBW [AR1,P#0.0]; 
+      L     "PACKET POSITION DB".C9_Time_ms[0]; // v2.6: One C9 Time (DBW108)
       T     #T_TAB; 
 //;
       L     "PACKET POSITION DB".C9_Default_ms; // C9 Default (DB15, 90 mS)
@@ -7774,15 +7775,8 @@ C020: A(    ;
       L     #T_NEW; 
       T     #T_TAB; 
 
-C021: L     #CLASS; 
-      SLW   1; 
-      L     108; 
-      +I    ; 
-      SLD   3; 
-      LAR1  ; 
-      OPN   "PACKET POSITION DB"; 
-      L     #T_TAB; 
-      T     DBW [AR1,P#0.0]; 
+C021: L     #T_TAB; // v2.6: One C9 Time (DBW108)
+      T     "PACKET POSITION DB".C9_Time_ms[0]; 
 
 C022: SET   ; // Momentary: Reset by the PLC
       R     "PACKET POSITION DB".C9_Reset_PB; 
