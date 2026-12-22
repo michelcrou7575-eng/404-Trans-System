@@ -56,7 +56,12 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Le
 //by itself. Now C9 reads / writes only C9_Time_ms[0] (DB15.DBW108); arrows,
 //cyan reset (default) and the NS12 takeover (LAUER time) work on it. C7
 //flipper unchanged (per length class). DB15 unchanged.
-VERSION : 2.6
+//v2.7 2026-12-22: SCAN TIME. The C9 S5TIME conversion (TIM_S5TI) and the C9
+//drawing run only when the C9 time used changes (arrow, cyan reset, NS12
+//takeover, VAT on DBW108 / C9_Default_ms / C9_Use_Table), or while
+//C9_Stop_S5T is 0 (first scan after a DB15 load). New TEMP #C9_CHG.
+//DB15 unchanged.
+VERSION : 2.7
 
 
 VAR_TEMP
@@ -80,6 +85,7 @@ VAR_TEMP
   C7_V : DINT ;	//C7: Value [mm]
   LAUER_MS : INT ;	//v2.5: LAUER C9 Time (MW124 BCD Value)
   LAUER_BASE : INT ;	//v2.5: MW124 S5TIME Time Base (0 = 10 mS, 1 = 100 mS)
+  C9_CHG : BOOL ;	//v2.7: C9 Time Used Changed -> Convert + Draw
 END_VAR
 BEGIN
 NETWORK
@@ -455,6 +461,7 @@ C022: SET   ; // Momentary: Reset by the PLC
       R     "PACKET POSITION DB".C9_Reset_PB; 
 NETWORK
 TITLE =C9 Pusher 2 - Stop Time Used -> S5TIME for FC950 Timer 62
+//v2.7: converted only when the time used changes (saves scan time).
 
       L     #T_TAB; 
       L     0; 
@@ -466,7 +473,19 @@ TITLE =C9 Pusher 2 - Stop Time Used -> S5TIME for FC950 Timer 62
       JU    C031; 
 
 C030: L     #T_TAB; 
-C031: T     "PACKET POSITION DB".C9_Time_Used_ms; 
+C031: T     #T_NEW; // Time Used This Scan
+      L     "PACKET POSITION DB".C9_Time_Used_ms; 
+      <>I   ; // Changed (Arrow, Reset, Takeover, VAT)
+      =     #C9_CHG; 
+      L     "PACKET POSITION DB".C9_Stop_S5T; 
+      L     0; 
+      ==I   ; // Never Converted (DB15 Load)
+      O     #C9_CHG; 
+      =     #C9_CHG; 
+      JCN   C032; 
+
+      L     #T_NEW; 
+      T     "PACKET POSITION DB".C9_Time_Used_ms; 
       ITD   ; 
       T     #T_TIME; 
 
@@ -476,8 +495,14 @@ C031: T     "PACKET POSITION DB".C9_Time_Used_ms;
 
       L     #S5; 
       T     "PACKET POSITION DB".C9_Stop_S5T; 
+
+C032: NOP   0; 
 NETWORK
 TITLE =C9 Pusher 2 - HMI Drawing: 1 of 16 Lateral Positions (Longer Tim
+//v2.7: only when the C9 time used changed.
+
+      AN    #C9_CHG; 
+      JC    C043; 
 
       L     "PACKET POSITION DB".C9_View_Step_ms; // Step 0 -> Copy 0
       L     0; 
@@ -513,6 +538,8 @@ C042: T     "PACKET POSITION DB".C9_Pos_Step;
       L     L#1; 
       SLD   ; 
       T     "PACKET POSITION DB".C9_Pos_Bits; 
+
+C043: NOP   0; 
 NETWORK
 TITLE =C7 Flipper - HMI Drawing: 1 of 16 Lateral Positions (Longer Time
 
