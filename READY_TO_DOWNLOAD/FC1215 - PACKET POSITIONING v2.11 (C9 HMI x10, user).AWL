@@ -73,7 +73,9 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Le
 //"HMI_DB".CONV_9_POS_mS (DB12.DBW166), only when it changes. The NS12
 //takeover no longer writes it in "x 10 mS" (no PLC reader; the new value is
 //written in mS the same scan).
-VERSION : 2.10
+//v2.11 2026-12-22: (user) CONV_9_POS_mS = C9_Time_Used_ms x 10, written after
+//the S5TIME conversion (NS12 main-screen field scaling).
+VERSION : 2.11
 
 
 VAR_TEMP
@@ -524,7 +526,6 @@ C031: T     #T_NEW; // Time Used This Scan
 
       L     #T_NEW; 
       T     "PACKET POSITION DB".C9_Time_Used_ms; 
-      T     "HMI_DB".CONV_9_POS_mS; // v2.10: NS12 Main Screen Reads DB12 Only [mS]
       ITD   ; 
       T     #T_TIME; 
 
@@ -534,6 +535,11 @@ C031: T     #T_NEW; // Time Used This Scan
 
       L     #S5; 
       T     "PACKET POSITION DB".C9_Stop_S5T; 
+//;
+      L     "PACKET POSITION DB".C9_Time_Used_ms; 
+      L     10; 
+      *I    ; 
+      T     "HMI_DB".CONV_9_POS_mS; // v2.10: NS12 Main Screen Reads DB12 Only [mS]
 
 C032: NOP   0; 
 NETWORK
