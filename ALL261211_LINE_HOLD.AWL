@@ -11240,7 +11240,11 @@ TITLE =General Faults
 //C13 / C23 (user: after a loader park, S2.6 ON, the RESET was needed but not
 //lit). Now: feeder ON (S2.6) + lift ready (M74.0) + AUTOMATIC FEEDER M74.2 OFF.
 //Faults keep the FAST blink. NS12 alarm 76 (DB13.DBX1.5) unchanged.
-VERSION : 0.5
+//v0.6 2026-12-22: cleanup: fault codes MB182 / MB183 (15 networks, "L code /
+//T MB18x") and the final "T MW182" removed: read by nothing (only MW180 /
+//MB181 goes to the LAUER, LAUER MESSAGE1). Every conditional BEC kept, so the
+//block flow is unchanged. MB182 / MB183 now free.
+VERSION : 0.6
 
 
 VAR_TEMP
@@ -12099,127 +12103,96 @@ TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 3.0"; 
-      L     W#16#0; 
-      T     "MB 183"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 3.1"; 
-      L     W#16#1; 
-      T     "MB 183"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 3.2"; 
-      L     W#16#2; 
-      T     "MB 183"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 3.3"; 
-      L     W#16#3; 
-      T     "MB 183"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 3.4"; 
-      L     W#16#4; 
-      T     "MB 183"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 3.5"; 
-      L     W#16#5; 
-      T     "MB 183"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 3.6"; 
-      L     W#16#6; 
-      T     "MB 183"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 3.7"; 
-      L     W#16#7; 
-      T     "MB 183"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 4.0"; 
-      L     W#16#8; 
-      T     "MB 182"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 4.1"; 
-      L     W#16#9; 
-      T     "MB 182"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 4.2"; 
-      L     W#16#10; 
-      T     "MB 182"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 4.3"; 
-      L     W#16#11; 
-      T     "MB 182"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 4.4"; 
-      L     W#16#12; 
-      T     "MB 182"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 4.5"; 
-      L     W#16#13; 
-      T     "MB 182"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       A     #FAULT_TRIGGERED; 
       A     "M 4.6"; 
-      L     W#16#14; 
-      T     "MB 182"; 
       BEC   ; 
 NETWORK
 TITLE =
 
       L     W#16#0; 
       T     "MW 180"; 
-      T     "MW 182"; 
 END_FUNCTION
 
 FUNCTION "BLINKER" : VOID
@@ -26628,7 +26601,9 @@ TITLE =HMI Alarms - NS12 (DB13)
 //v1.9 2026-12-17: + DB13.DBX1.7 (was spare) = PUSHER 2 NOT MOVING - CHECK
 //CONTACTOR (M50.2 from FC950 v1.9), a FAULT: red bar mask DW#16#FF87FF3F,
 //yellow mask DW#16#7800C0. NS12: add alarm text for DB0013_DBX00001.07.
-VERSION : 1.9
+//v2.0 2026-12-22: cleanup: "= M 22.5" (FL CONVEYORS FULL) removed, read by
+//nothing (NS12 uses DB13 TransSystem_Full, same Timer 22). M22.5 now free.
+VERSION : 2.0
 
 
 VAR_TEMP
@@ -26907,7 +26882,6 @@ TITLE =TS FULL - Elevator Waits at the Top, C1 Not Ready (v1.4)
       L     S5T#10S; 
       SD    "Timer 22"; 
       A     "Timer 22"; 
-      =     "M 22.5"; // FL CONVEYORS FULL
       =     "HMI ALARMS".TransSystem_Full; // TRANS-SYSTEM FULL - 2145 WAITS
 //;
       AN    "E 1.4"; // v1.5: Feeder Light Curtain Interrupted
