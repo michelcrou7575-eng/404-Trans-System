@@ -22,14 +22,19 @@ TITLE =General Faults
 //T MB18x") and the final "T MW182" removed: read by nothing (only MW180 /
 //MB181 goes to the LAUER, LAUER MESSAGE1). Every conditional BEC kept, so the
 //block flow is unchanged. MB182 / MB183 now free.
-VERSION : 0.6
+//v0.7 2026-12-22: the 15 networks "A #FAULT_TRIGGERED / A M3.0...M4.6 / BEC"
+//removed. Their only effect left: with an M3 / M4 fault they ended the block
+//before the last network (MW180 := 0), so MW180 kept 0x0C (the last overtemp
+//code, always written) and the LAUER got overtemp code 12 with no motor hot.
+//Overtemp networks + BEC unchanged. #FAULT_TRIGGERED (MD1 <> 0) and its
+//network removed (read by nothing any more).
+VERSION : 0.7
 
 
 VAR_TEMP
   INIT_DELAY : BOOL ;	
   CHECK_PULSE : BOOL ;	
   ELEVATOR_U42_0 : BOOL ;	//CO ELEVATOR VFD U42.0 - READY    POS.2
-  FAULT_TRIGGERED : BOOL ;	
   FAULT_REGISTER_1 : BOOL ;	
   FAULT_REGISTER_2 : BOOL ;	
   FAULT_REGISTER_3 : BOOL ;	
@@ -44,15 +49,6 @@ TITLE =Trigger Pulse
       A     "M 6.7"; 
       FP    "FP 148.5"; 
       =     #CHECK_PULSE; 
-NETWORK
-TITLE =Fault Status to Registers
-
-      A(    ; 
-      L     "MD 1"; 
-      L     0; 
-      <>D   ; 
-      )     ; 
-      =     #FAULT_TRIGGERED; 
 NETWORK
 TITLE =Fault Reset Push Buttons
 
@@ -875,96 +871,6 @@ TITLE =OverTemp
       A     "E 14.7"; 
       L     W#16#C; 
       T     "MB 181"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 3.0"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 3.1"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 3.2"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 3.3"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 3.4"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 3.5"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 3.6"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 3.7"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 4.0"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 4.1"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 4.2"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 4.3"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 4.4"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 4.5"; 
-      BEC   ; 
-NETWORK
-TITLE =
-
-      A     #FAULT_TRIGGERED; 
-      A     "M 4.6"; 
       BEC   ; 
 NETWORK
 TITLE =
