@@ -61,7 +61,12 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Le
 //takeover, VAT on DBW108 / C9_Default_ms / C9_Use_Table), or while
 //C9_Stop_S5T is 0 (first scan after a DB15 load). New TEMP #C9_CHG.
 //DB15 unchanged.
-VERSION : 2.7
+//v2.8 2026-12-22: SCAN TIME, C7 like C9: the C7 S5TIME conversion (TIM_S5TI)
+//runs only when the C7 time used changes (new length class, arrow, cyan
+//reset, VAT), when M140.3 (NS12 / LAUER in control) changes, or while
+//C7_Stop_S5T is 0. M140.3 last scan kept in DB15 Spare_12 (DBX104.7, was
+//unused). New TEMP #C7_CHG. C7 drawings unchanged. DB15 unchanged.
+VERSION : 2.8
 
 
 VAR_TEMP
@@ -86,6 +91,7 @@ VAR_TEMP
   LAUER_MS : INT ;	//v2.5: LAUER C9 Time (MW124 BCD Value)
   LAUER_BASE : INT ;	//v2.5: MW124 S5TIME Time Base (0 = 10 mS, 1 = 100 mS)
   C9_CHG : BOOL ;	//v2.7: C9 Time Used Changed -> Convert + Draw
+  C7_CHG : BOOL ;	//v2.8: C7 Time Used or M140.3 Changed -> Convert
 END_VAR
 BEGIN
 NETWORK
@@ -295,6 +301,7 @@ TITLE =HMI Packet Drawing - Length + Width Class (4 Pairs of Level Mete
       =     "PACKET POSITION DB".C7_Width_Class_4; 
 NETWORK
 TITLE =C7 Flipper - Stop Time Used -> S5TIME for FC942 Timer 42
+//v2.8: converted only when the time used or M140.3 changes (saves scan time).
 
       L     #T_TAB; 
       L     0; 
@@ -306,7 +313,31 @@ TITLE =C7 Flipper - Stop Time Used -> S5TIME for FC942 Timer 42
       JU    K031; 
 
 K030: L     #T_TAB; 
-K031: T     "PACKET POSITION DB".C7_Time_Used_ms; // HMI (Preview When LAUER)
+K031: T     #T_NEW; // Time Used This Scan
+      L     "PACKET POSITION DB".C7_Time_Used_ms; 
+      <>I   ; // Changed (Class, Arrow, Reset, VAT)
+      =     #C7_CHG; 
+      L     "PACKET POSITION DB".C7_Stop_S5T; 
+      L     0; 
+      ==I   ; // Never Converted (DB15 Load)
+      O     #C7_CHG; 
+      =     #C7_CHG; 
+//;
+      A     "M 140.3"; // M140.3 Changed (NS12 <-> LAUER in Control)
+      AN    "PACKET POSITION DB".Spare_12; // v2.8: M140.3 Last Scan (DBX104.7)
+      O     ; 
+      AN    "M 140.3"; 
+      A     "PACKET POSITION DB".Spare_12; 
+      O     #C7_CHG; 
+      =     #C7_CHG; 
+      A     "M 140.3"; 
+      =     "PACKET POSITION DB".Spare_12; 
+//;
+      A     #C7_CHG; 
+      JCN   K033; 
+
+      L     #T_NEW; 
+      T     "PACKET POSITION DB".C7_Time_Used_ms; // HMI (Preview When LAUER)
       A     "M 140.3"; // Machine: Table Only When NS12 in Control
       JC    K032; 
 
@@ -320,6 +351,8 @@ K032: ITD   ;
 
       L     #S5; 
       T     "PACKET POSITION DB".C7_Stop_S5T; 
+
+K033: NOP   0; 
 NETWORK
 TITLE =C9 Pusher 2 - Read the ONE C9 Time (C9_Time_ms[0], DB15.DBW108)
 //v2.6: C9 = lateral position on C10 (B9 interrupt -> end of Timer 62),
