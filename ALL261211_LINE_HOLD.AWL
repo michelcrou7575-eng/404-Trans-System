@@ -7398,7 +7398,11 @@ TITLE =Packet Positioning - Flipper C7 + Pusher 2 C9 - Stop Time per Le
 //v2.9 2026-12-22: (user) the C7 time used is also written to
 //"HMI_DB".CONV_7_POS_mS (on change), so the NS12 main screen reads only DB12.
 //DB15 Spare_12 renamed Enabled_Memory (DB15 v2.4).
-VERSION : 2.9
+//v2.10 2026-12-22: same for C9: the C9 time used [mS] is also written to
+//"HMI_DB".CONV_9_POS_mS (DB12.DBW166), only when it changes. The NS12
+//takeover no longer writes it in "x 10 mS" (no PLC reader; the new value is
+//written in mS the same scan).
+VERSION : 2.10
 
 
 VAR_TEMP
@@ -7799,11 +7803,7 @@ C025: T     #T_TAB;
       JC    C026; 
 C024: L     "PACKET POSITION DB".C9_Max_ms; 
       T     #T_TAB; 
-C026: L     #T_TAB; // NS12 "x 10 mS" Field (as Before)
-      L     10; 
-      /I    ; 
-      T     "HMI_DB".CONV_9_POS_mS; 
-      JU    C021; 
+C026: JU    C021; // v2.10: CONV_9_POS_mS Written With the Time Used (mS)
 
 C018: A     "PACKET POSITION DB".C9_Reset_PB; 
       JCN   C020; 
@@ -7853,6 +7853,7 @@ C031: T     #T_NEW; // Time Used This Scan
 
       L     #T_NEW; 
       T     "PACKET POSITION DB".C9_Time_Used_ms; 
+      T     "HMI_DB".CONV_9_POS_mS; // v2.10: NS12 Main Screen Reads DB12 Only [mS]
       ITD   ; 
       T     #T_TIME; 
 
@@ -8491,7 +8492,9 @@ NAME : SETUP
 //v0.9 2026-12-22: "CONV_7_POS_mS := 150" removed: CONV_7_POS_mS is now the C7
 //time used, written by FC1215 v2.9 (only on change), so a start no longer
 //shows 150 on the NS12 main screen until the next C7 change.
-VERSION : 0.9
+//v0.10 2026-12-22: "CONV_9_POS_mS := 15" removed too (C9 time used, written by
+//FC1215 v2.10 only on change).
+VERSION : 0.10
 
 BEGIN
 NETWORK
@@ -8558,9 +8561,6 @@ S003: L     "HMI_DB".CONV_8_POS_REV_mS;
       L     300; // C8 REV 300 mS (v0.8: mS)
       T     "HMI_DB".CONV_8_POS_REV_mS; 
 S004: NOP   0; 
-//;
-      L     15; 
-      T     "HMI_DB".CONV_9_POS_mS; 
 NETWORK
 TITLE =HMI Control - Reset
 
