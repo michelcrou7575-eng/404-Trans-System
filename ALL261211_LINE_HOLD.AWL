@@ -16833,9 +16833,9 @@ TITLE =NEW FC942 (was FC1042) - Flipper Pos.9
 //to Flipper - Adj.(HMI)" removed (CONV_7_POS_mS x 50 / 10 -> MW192 +
 //DELAY_DISPLAY_7, read by nothing: Timer 42 uses DB15 C7_Stop_S5T). TEMPs
 //W_ZOOLOO_1 / 2 removed. FP147.0 and MW192 now free. DB12 untouched.
-NAME : POS_9
 //v1.9 2026-12-22: cleanup: #TIME_SW (SERVICE_SW_2_TIME_ADJ copy, never read)
 //removed; unused TEMPs FLIP, POSITION_TIME, T_ZOOLOO removed.
+NAME : POS_9
 VERSION : 1.9
 
 
@@ -17176,8 +17176,6 @@ TITLE =Flipper Conveyor - VFD Release
 NETWORK
 TITLE =Flipper
 //Flipper Action
-
-
 NETWORK
 TITLE =Flipper Flip - Steps Register - Reset
 
@@ -18506,9 +18504,9 @@ TITLE =FC954 (was FC1054) - Pivot Conveyor 10 - Collator
 //v1.6 2026-12-12 (v1.6 "service belt run" withdrawn, never loaded): C10 also starts
 //collating (11N2) after a SERVICE push of pusher 2 (M133.7 + B10.3), not only after
 //an auto push (M51.7): a packet pushed by hand is collated / counted like any other.
-NAME : POS_12
 //v1.7 2026-12-22: cleanup: TEMP copies #FRAC_PACKET_WIDTH_10 /
 //#PACKET_WIDTH_FRAC_10 removed (never read; the COLLATORS DB values are used).
+NAME : POS_12
 VERSION : 1.7
 
 
@@ -22491,11 +22489,11 @@ TITLE =HMI Communications
 /// FC916 v1.3), so nothing can reach them any more: elevator and C1 black (8)
 //whenever empty during the clearing, C2 black when empty and C1 empty. C3...C23
 //unchanged (black after their last packet). Includes v1.7.
-NAME : HMI_COMM
 //v1.9 2026-12-22: cleanup: network "HMI - UpDate Timing" removed (Counter 11 +
 //#UPDATE_PULSE_0...5 (FP159.0...159.5) + #UPDATE_2 / #UPDATE_3, read by nothing).
 //#TICK2 and #SCR_3 (calculated, never used) removed. Counter 11 and FP159.0...5
 //now free.
+NAME : HMI_COMM
 VERSION : 1.9
 
 
