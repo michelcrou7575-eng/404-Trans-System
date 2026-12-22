@@ -8826,13 +8826,7 @@ TITLE =Sensor Check - Foul Switching Counters (DB3) - LEAN
 //(blank
 //line after each jump and before each label). Code unchanged. Called from OB1
 //v1.11. Needs DB3 v0.6 (in the PLC).
-//v0.9 2026-12-22: user gates kept (ALL261222_3): B5.1 Pusher 0 retract K62.3, B5.2
-//Pusher 1 extend K42.6, B9.7 / B10.3 Pusher 2 K47.6 / K47.7, B35.3 / B35.4 Pusher 0
-//K62.2 / K62.3. But a gate no longer forces the input OFF (a pusher starting < 500 mS
-//after a packet reached the sensor looked like a foul pulse): the input is read as
-//is and, while the gate is ON, the long-event bit (DBX n.2) is set, so an ON period
-//that overlaps a pusher move is never counted.
-VERSION : 0.9
+VERSION : 0.8
 
 
 VAR_TEMP
@@ -8863,6 +8857,7 @@ NETWORK
 TITLE =1 ELEV B5.1
 
       OPN   "DB SENSOR CHECK"; 
+      AN    "K 62.3"; 
       A     "B 5.1"; 
       =     #IN; 
       A     #IN; 
@@ -8916,13 +8911,11 @@ C01:  A     #IN; // Still ON: >= 10 s = Long Event
       S     DBX    0.2; 
 
 X01:  NOP   0; 
-      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
-      O     "K 62.3"; 
-      S     DBX    0.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =2 ELEV B5.2
 
       OPN   "DB SENSOR CHECK"; 
+      AN    "K 42.6"; 
       A     "B 5.2"; 
       =     #IN; 
       A     #IN; 
@@ -8976,9 +8969,6 @@ C02:  A     #IN; // Still ON: >= 10 s = Long Event
       S     DBX    6.2; 
 
 X02:  NOP   0; 
-      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
-      O     "K 42.6"; 
-      S     DBX    6.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =3 LB1 B5.4
 
@@ -9781,6 +9771,8 @@ NETWORK
 TITLE =17 LB15 B9.7
 
       OPN   "DB SENSOR CHECK"; 
+      AN    "K 47.6"; 
+      AN    "K 47.7"; 
       A     "B 9.7"; 
       =     #IN; 
       A     #IN; 
@@ -9834,14 +9826,12 @@ C17:  A     #IN; // Still ON: >= 10 s = Long Event
       S     DBX   96.2; 
 
 X17:  NOP   0; 
-      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
-      O     "K 47.6"; 
-      O     "K 47.7"; 
-      S     DBX   96.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =18 LB16 B10.3
 
       OPN   "DB SENSOR CHECK"; 
+      AN    "K 47.6"; 
+      AN    "K 47.7"; 
       A     "B 10.3"; 
       =     #IN; 
       A     #IN; 
@@ -9895,10 +9885,6 @@ C18:  A     #IN; // Still ON: >= 10 s = Long Event
       S     DBX  102.2; 
 
 X18:  NOP   0; 
-      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
-      O     "K 47.6"; 
-      O     "K 47.7"; 
-      S     DBX  102.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =19 LB17 B10.4
 
@@ -10644,6 +10630,8 @@ NETWORK
 TITLE =32 LB31 B35.3
 
       OPN   "DB SENSOR CHECK"; 
+      AN    "K 62.2"; 
+      AN    "K 62.3"; 
       A     "B 35.3"; 
       =     #IN; 
       A     #IN; 
@@ -10697,14 +10685,12 @@ C32:  A     #IN; // Still ON: >= 10 s = Long Event
       S     DBX  186.2; 
 
 X32:  NOP   0; 
-      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
-      O     "K 62.2"; 
-      O     "K 62.3"; 
-      S     DBX  186.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =33 LB32 B35.4
 
       OPN   "DB SENSOR CHECK"; 
+      AN    "K 62.2"; 
+      AN    "K 62.3"; 
       A     "B 35.4"; 
       =     #IN; 
       A     #IN; 
@@ -10758,10 +10744,6 @@ C33:  A     #IN; // Still ON: >= 10 s = Long Event
       S     DBX  192.2; 
 
 X33:  NOP   0; 
-      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
-      O     "K 62.2"; 
-      O     "K 62.3"; 
-      S     DBX  192.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =34 LB23 B11.2
 
@@ -30766,9 +30748,7 @@ TITLE =Main Cycle
 //skipped.
 //v1.11 2026-12-22: Sensor check ON again: CALL "SENSOR CHECK CALLS" (FC9 v0.8
 //lean, ~0.3 mS) un-commented. No other change.
-//v1.12 2026-12-22: (user) FC9 call only while M18.0 = 1 (sensor check ON / OFF
-//switch, VAT or NS12). Layout: blank lines around the jump. No other change.
-VERSION : 1.12
+VERSION : 1.11
 
 
 VAR_TEMP
@@ -30867,9 +30847,7 @@ TITLE =Sensor Check - Foul Switching Counters (FC9 -> FC3, DB3) (v1.6)
 
       A     "M 18.0"; // Sensors Check  FC9
       JCN   SOFF; 
-
       CALL "SENSOR CHECK CALLS" ;// FC9 v0.8 - Measurement Only (v1.11)
-
 
 SOFF: NOP   0; 
 NETWORK
