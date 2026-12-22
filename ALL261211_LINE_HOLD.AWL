@@ -8822,10 +8822,17 @@ TITLE =Sensor Check - Foul Switching Counters (DB3) - LEAN
 //P15.0 / P15.1 / P12.0 / P12.1, gated B5.2 / B9.7 / B35.3 / B35.4 as before).
 //Clear, total, worst, alarms, worst name + worst bits: every 100 mS (M6.0) only.
 //FC3 no longer called. Needs DB3 v0.6 in the PLC FIRST.
-//v0.8 2026-12-22: = v0.7 (never called in the PLC) with the STL layout rule (blank
+//v0.8 2026-12-22: = v0.7 (never called in the PLC) with the STL layout rule 
+//(blank
 //line after each jump and before each label). Code unchanged. Called from OB1
 //v1.11. Needs DB3 v0.6 (in the PLC).
-VERSION : 0.8
+//v0.9 2026-12-22: user gates kept (ALL261222_3): B5.1 Pusher 0 retract K62.3, B5.2
+//Pusher 1 extend K42.6, B9.7 / B10.3 Pusher 2 K47.6 / K47.7, B35.3 / B35.4 Pusher 0
+//K62.2 / K62.3. But a gate no longer forces the input OFF (a pusher starting < 500 mS
+//after a packet reached the sensor looked like a foul pulse): the input is read as
+//is and, while the gate is ON, the long-event bit (DBX n.2) is set, so an ON period
+//that overlaps a pusher move is never counted.
+VERSION : 0.9
 
 
 VAR_TEMP
@@ -8872,7 +8879,7 @@ TITLE =1 ELEV B5.1
       R     DBX    0.2; 
       JU    X01; 
 
-F01: CLR   ; // Falling: ON Time
+F01:  CLR   ; // Falling: ON Time
       =     DBX    0.0; 
       A     DBX    0.2; // Long Event: Not Counted
       JC    X01; 
@@ -8895,7 +8902,7 @@ F01: CLR   ; // Falling: ON Time
       T     DBW    4; 
       JU    X01; 
 
-C01: A     #IN; // Still ON: >= 10 s = Long Event
+C01:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X01; 
 
       L     #NOW; 
@@ -8908,13 +8915,15 @@ C01: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX    0.2; 
 
-X01: NOP   0; 
+X01:  NOP   0; 
+      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
+      O     "K 62.3"; 
+      S     DBX    0.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =2 ELEV B5.2
 
       OPN   "DB SENSOR CHECK"; 
-      AN "K 42.6"; 
-      A "B 5.2"; 
+      A     "B 5.2"; 
       =     #IN; 
       A     #IN; 
       X     DBX    6.0; // Changed Since Last Scan?
@@ -8930,7 +8939,7 @@ TITLE =2 ELEV B5.2
       R     DBX    6.2; 
       JU    X02; 
 
-F02: CLR   ; // Falling: ON Time
+F02:  CLR   ; // Falling: ON Time
       =     DBX    6.0; 
       A     DBX    6.2; // Long Event: Not Counted
       JC    X02; 
@@ -8953,7 +8962,7 @@ F02: CLR   ; // Falling: ON Time
       T     DBW   10; 
       JU    X02; 
 
-C02: A     #IN; // Still ON: >= 10 s = Long Event
+C02:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X02; 
 
       L     #NOW; 
@@ -8966,7 +8975,10 @@ C02: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX    6.2; 
 
-X02: NOP   0; 
+X02:  NOP   0; 
+      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
+      O     "K 42.6"; 
+      S     DBX    6.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =3 LB1 B5.4
 
@@ -8987,7 +8999,7 @@ TITLE =3 LB1 B5.4
       R     DBX   12.2; 
       JU    X03; 
 
-F03: CLR   ; // Falling: ON Time
+F03:  CLR   ; // Falling: ON Time
       =     DBX   12.0; 
       A     DBX   12.2; // Long Event: Not Counted
       JC    X03; 
@@ -9010,7 +9022,7 @@ F03: CLR   ; // Falling: ON Time
       T     DBW   16; 
       JU    X03; 
 
-C03: A     #IN; // Still ON: >= 10 s = Long Event
+C03:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X03; 
 
       L     #NOW; 
@@ -9023,7 +9035,7 @@ C03: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   12.2; 
 
-X03: NOP   0; 
+X03:  NOP   0; 
 NETWORK
 TITLE =4 LB2 B5.5
 
@@ -9044,7 +9056,7 @@ TITLE =4 LB2 B5.5
       R     DBX   18.2; 
       JU    X04; 
 
-F04: CLR   ; // Falling: ON Time
+F04:  CLR   ; // Falling: ON Time
       =     DBX   18.0; 
       A     DBX   18.2; // Long Event: Not Counted
       JC    X04; 
@@ -9067,7 +9079,7 @@ F04: CLR   ; // Falling: ON Time
       T     DBW   22; 
       JU    X04; 
 
-C04: A     #IN; // Still ON: >= 10 s = Long Event
+C04:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X04; 
 
       L     #NOW; 
@@ -9080,7 +9092,7 @@ C04: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   18.2; 
 
-X04: NOP   0; 
+X04:  NOP   0; 
 NETWORK
 TITLE =5 LB3 B6.0
 
@@ -9101,7 +9113,7 @@ TITLE =5 LB3 B6.0
       R     DBX   24.2; 
       JU    X05; 
 
-F05: CLR   ; // Falling: ON Time
+F05:  CLR   ; // Falling: ON Time
       =     DBX   24.0; 
       A     DBX   24.2; // Long Event: Not Counted
       JC    X05; 
@@ -9124,7 +9136,7 @@ F05: CLR   ; // Falling: ON Time
       T     DBW   28; 
       JU    X05; 
 
-C05: A     #IN; // Still ON: >= 10 s = Long Event
+C05:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X05; 
 
       L     #NOW; 
@@ -9137,7 +9149,7 @@ C05: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   24.2; 
 
-X05: NOP   0; 
+X05:  NOP   0; 
 NETWORK
 TITLE =6 LB4 B6.1
 
@@ -9158,7 +9170,7 @@ TITLE =6 LB4 B6.1
       R     DBX   30.2; 
       JU    X06; 
 
-F06: CLR   ; // Falling: ON Time
+F06:  CLR   ; // Falling: ON Time
       =     DBX   30.0; 
       A     DBX   30.2; // Long Event: Not Counted
       JC    X06; 
@@ -9181,7 +9193,7 @@ F06: CLR   ; // Falling: ON Time
       T     DBW   34; 
       JU    X06; 
 
-C06: A     #IN; // Still ON: >= 10 s = Long Event
+C06:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X06; 
 
       L     #NOW; 
@@ -9194,7 +9206,7 @@ C06: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   30.2; 
 
-X06: NOP   0; 
+X06:  NOP   0; 
 NETWORK
 TITLE =7 LB5 B6.2
 
@@ -9215,7 +9227,7 @@ TITLE =7 LB5 B6.2
       R     DBX   36.2; 
       JU    X07; 
 
-F07: CLR   ; // Falling: ON Time
+F07:  CLR   ; // Falling: ON Time
       =     DBX   36.0; 
       A     DBX   36.2; // Long Event: Not Counted
       JC    X07; 
@@ -9238,7 +9250,7 @@ F07: CLR   ; // Falling: ON Time
       T     DBW   40; 
       JU    X07; 
 
-C07: A     #IN; // Still ON: >= 10 s = Long Event
+C07:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X07; 
 
       L     #NOW; 
@@ -9251,7 +9263,7 @@ C07: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   36.2; 
 
-X07: NOP   0; 
+X07:  NOP   0; 
 NETWORK
 TITLE =8 LB6 B6.4
 
@@ -9272,7 +9284,7 @@ TITLE =8 LB6 B6.4
       R     DBX   42.2; 
       JU    X08; 
 
-F08: CLR   ; // Falling: ON Time
+F08:  CLR   ; // Falling: ON Time
       =     DBX   42.0; 
       A     DBX   42.2; // Long Event: Not Counted
       JC    X08; 
@@ -9295,7 +9307,7 @@ F08: CLR   ; // Falling: ON Time
       T     DBW   46; 
       JU    X08; 
 
-C08: A     #IN; // Still ON: >= 10 s = Long Event
+C08:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X08; 
 
       L     #NOW; 
@@ -9308,7 +9320,7 @@ C08: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   42.2; 
 
-X08: NOP   0; 
+X08:  NOP   0; 
 NETWORK
 TITLE =9 LB7 B6.7
 
@@ -9329,7 +9341,7 @@ TITLE =9 LB7 B6.7
       R     DBX   48.2; 
       JU    X09; 
 
-F09: CLR   ; // Falling: ON Time
+F09:  CLR   ; // Falling: ON Time
       =     DBX   48.0; 
       A     DBX   48.2; // Long Event: Not Counted
       JC    X09; 
@@ -9352,7 +9364,7 @@ F09: CLR   ; // Falling: ON Time
       T     DBW   52; 
       JU    X09; 
 
-C09: A     #IN; // Still ON: >= 10 s = Long Event
+C09:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X09; 
 
       L     #NOW; 
@@ -9365,7 +9377,7 @@ C09: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   48.2; 
 
-X09: NOP   0; 
+X09:  NOP   0; 
 NETWORK
 TITLE =10 LB8 B7.0
 
@@ -9386,7 +9398,7 @@ TITLE =10 LB8 B7.0
       R     DBX   54.2; 
       JU    X10; 
 
-F10: CLR   ; // Falling: ON Time
+F10:  CLR   ; // Falling: ON Time
       =     DBX   54.0; 
       A     DBX   54.2; // Long Event: Not Counted
       JC    X10; 
@@ -9409,7 +9421,7 @@ F10: CLR   ; // Falling: ON Time
       T     DBW   58; 
       JU    X10; 
 
-C10: A     #IN; // Still ON: >= 10 s = Long Event
+C10:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X10; 
 
       L     #NOW; 
@@ -9422,7 +9434,7 @@ C10: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   54.2; 
 
-X10: NOP   0; 
+X10:  NOP   0; 
 NETWORK
 TITLE =11 LB9 B7.1
 
@@ -9443,7 +9455,7 @@ TITLE =11 LB9 B7.1
       R     DBX   60.2; 
       JU    X11; 
 
-F11: CLR   ; // Falling: ON Time
+F11:  CLR   ; // Falling: ON Time
       =     DBX   60.0; 
       A     DBX   60.2; // Long Event: Not Counted
       JC    X11; 
@@ -9466,7 +9478,7 @@ F11: CLR   ; // Falling: ON Time
       T     DBW   64; 
       JU    X11; 
 
-C11: A     #IN; // Still ON: >= 10 s = Long Event
+C11:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X11; 
 
       L     #NOW; 
@@ -9479,7 +9491,7 @@ C11: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   60.2; 
 
-X11: NOP   0; 
+X11:  NOP   0; 
 NETWORK
 TITLE =12 LB10 B7.2
 
@@ -9500,7 +9512,7 @@ TITLE =12 LB10 B7.2
       R     DBX   66.2; 
       JU    X12; 
 
-F12: CLR   ; // Falling: ON Time
+F12:  CLR   ; // Falling: ON Time
       =     DBX   66.0; 
       A     DBX   66.2; // Long Event: Not Counted
       JC    X12; 
@@ -9523,7 +9535,7 @@ F12: CLR   ; // Falling: ON Time
       T     DBW   70; 
       JU    X12; 
 
-C12: A     #IN; // Still ON: >= 10 s = Long Event
+C12:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X12; 
 
       L     #NOW; 
@@ -9536,7 +9548,7 @@ C12: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   66.2; 
 
-X12: NOP   0; 
+X12:  NOP   0; 
 NETWORK
 TITLE =13 LB11 B7.3
 
@@ -9557,7 +9569,7 @@ TITLE =13 LB11 B7.3
       R     DBX   72.2; 
       JU    X13; 
 
-F13: CLR   ; // Falling: ON Time
+F13:  CLR   ; // Falling: ON Time
       =     DBX   72.0; 
       A     DBX   72.2; // Long Event: Not Counted
       JC    X13; 
@@ -9580,7 +9592,7 @@ F13: CLR   ; // Falling: ON Time
       T     DBW   76; 
       JU    X13; 
 
-C13: A     #IN; // Still ON: >= 10 s = Long Event
+C13:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X13; 
 
       L     #NOW; 
@@ -9593,7 +9605,7 @@ C13: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   72.2; 
 
-X13: NOP   0; 
+X13:  NOP   0; 
 NETWORK
 TITLE =14 LB12 B7.4
 
@@ -9614,7 +9626,7 @@ TITLE =14 LB12 B7.4
       R     DBX   78.2; 
       JU    X14; 
 
-F14: CLR   ; // Falling: ON Time
+F14:  CLR   ; // Falling: ON Time
       =     DBX   78.0; 
       A     DBX   78.2; // Long Event: Not Counted
       JC    X14; 
@@ -9637,7 +9649,7 @@ F14: CLR   ; // Falling: ON Time
       T     DBW   82; 
       JU    X14; 
 
-C14: A     #IN; // Still ON: >= 10 s = Long Event
+C14:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X14; 
 
       L     #NOW; 
@@ -9650,7 +9662,7 @@ C14: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   78.2; 
 
-X14: NOP   0; 
+X14:  NOP   0; 
 NETWORK
 TITLE =15 LB13 B8.2
 
@@ -9671,7 +9683,7 @@ TITLE =15 LB13 B8.2
       R     DBX   84.2; 
       JU    X15; 
 
-F15: CLR   ; // Falling: ON Time
+F15:  CLR   ; // Falling: ON Time
       =     DBX   84.0; 
       A     DBX   84.2; // Long Event: Not Counted
       JC    X15; 
@@ -9694,7 +9706,7 @@ F15: CLR   ; // Falling: ON Time
       T     DBW   88; 
       JU    X15; 
 
-C15: A     #IN; // Still ON: >= 10 s = Long Event
+C15:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X15; 
 
       L     #NOW; 
@@ -9707,7 +9719,7 @@ C15: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   84.2; 
 
-X15: NOP   0; 
+X15:  NOP   0; 
 NETWORK
 TITLE =16 LB14 B9.6
 
@@ -9728,7 +9740,7 @@ TITLE =16 LB14 B9.6
       R     DBX   90.2; 
       JU    X16; 
 
-F16: CLR   ; // Falling: ON Time
+F16:  CLR   ; // Falling: ON Time
       =     DBX   90.0; 
       A     DBX   90.2; // Long Event: Not Counted
       JC    X16; 
@@ -9751,7 +9763,7 @@ F16: CLR   ; // Falling: ON Time
       T     DBW   94; 
       JU    X16; 
 
-C16: A     #IN; // Still ON: >= 10 s = Long Event
+C16:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X16; 
 
       L     #NOW; 
@@ -9764,13 +9776,12 @@ C16: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   90.2; 
 
-X16: NOP   0; 
+X16:  NOP   0; 
 NETWORK
 TITLE =17 LB15 B9.7
 
       OPN   "DB SENSOR CHECK"; 
-      AN "K 47.7"; 
-      A "B 9.7"; 
+      A     "B 9.7"; 
       =     #IN; 
       A     #IN; 
       X     DBX   96.0; // Changed Since Last Scan?
@@ -9786,7 +9797,7 @@ TITLE =17 LB15 B9.7
       R     DBX   96.2; 
       JU    X17; 
 
-F17: CLR   ; // Falling: ON Time
+F17:  CLR   ; // Falling: ON Time
       =     DBX   96.0; 
       A     DBX   96.2; // Long Event: Not Counted
       JC    X17; 
@@ -9809,7 +9820,7 @@ F17: CLR   ; // Falling: ON Time
       T     DBW  100; 
       JU    X17; 
 
-C17: A     #IN; // Still ON: >= 10 s = Long Event
+C17:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X17; 
 
       L     #NOW; 
@@ -9822,7 +9833,11 @@ C17: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX   96.2; 
 
-X17: NOP   0; 
+X17:  NOP   0; 
+      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
+      O     "K 47.6"; 
+      O     "K 47.7"; 
+      S     DBX   96.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =18 LB16 B10.3
 
@@ -9843,7 +9858,7 @@ TITLE =18 LB16 B10.3
       R     DBX  102.2; 
       JU    X18; 
 
-F18: CLR   ; // Falling: ON Time
+F18:  CLR   ; // Falling: ON Time
       =     DBX  102.0; 
       A     DBX  102.2; // Long Event: Not Counted
       JC    X18; 
@@ -9866,7 +9881,7 @@ F18: CLR   ; // Falling: ON Time
       T     DBW  106; 
       JU    X18; 
 
-C18: A     #IN; // Still ON: >= 10 s = Long Event
+C18:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X18; 
 
       L     #NOW; 
@@ -9879,7 +9894,11 @@ C18: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  102.2; 
 
-X18: NOP   0; 
+X18:  NOP   0; 
+      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
+      O     "K 47.6"; 
+      O     "K 47.7"; 
+      S     DBX  102.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =19 LB17 B10.4
 
@@ -9900,7 +9919,7 @@ TITLE =19 LB17 B10.4
       R     DBX  108.2; 
       JU    X19; 
 
-F19: CLR   ; // Falling: ON Time
+F19:  CLR   ; // Falling: ON Time
       =     DBX  108.0; 
       A     DBX  108.2; // Long Event: Not Counted
       JC    X19; 
@@ -9923,7 +9942,7 @@ F19: CLR   ; // Falling: ON Time
       T     DBW  112; 
       JU    X19; 
 
-C19: A     #IN; // Still ON: >= 10 s = Long Event
+C19:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X19; 
 
       L     #NOW; 
@@ -9936,7 +9955,7 @@ C19: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  108.2; 
 
-X19: NOP   0; 
+X19:  NOP   0; 
 NETWORK
 TITLE =20 LB18 B10.5
 
@@ -9957,7 +9976,7 @@ TITLE =20 LB18 B10.5
       R     DBX  114.2; 
       JU    X20; 
 
-F20: CLR   ; // Falling: ON Time
+F20:  CLR   ; // Falling: ON Time
       =     DBX  114.0; 
       A     DBX  114.2; // Long Event: Not Counted
       JC    X20; 
@@ -9980,7 +9999,7 @@ F20: CLR   ; // Falling: ON Time
       T     DBW  118; 
       JU    X20; 
 
-C20: A     #IN; // Still ON: >= 10 s = Long Event
+C20:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X20; 
 
       L     #NOW; 
@@ -9993,7 +10012,7 @@ C20: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  114.2; 
 
-X20: NOP   0; 
+X20:  NOP   0; 
 NETWORK
 TITLE =21 LB19 B10.6
 
@@ -10014,7 +10033,7 @@ TITLE =21 LB19 B10.6
       R     DBX  120.2; 
       JU    X21; 
 
-F21: CLR   ; // Falling: ON Time
+F21:  CLR   ; // Falling: ON Time
       =     DBX  120.0; 
       A     DBX  120.2; // Long Event: Not Counted
       JC    X21; 
@@ -10037,7 +10056,7 @@ F21: CLR   ; // Falling: ON Time
       T     DBW  124; 
       JU    X21; 
 
-C21: A     #IN; // Still ON: >= 10 s = Long Event
+C21:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X21; 
 
       L     #NOW; 
@@ -10050,7 +10069,7 @@ C21: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  120.2; 
 
-X21: NOP   0; 
+X21:  NOP   0; 
 NETWORK
 TITLE =22 LB20 B10.7
 
@@ -10071,7 +10090,7 @@ TITLE =22 LB20 B10.7
       R     DBX  126.2; 
       JU    X22; 
 
-F22: CLR   ; // Falling: ON Time
+F22:  CLR   ; // Falling: ON Time
       =     DBX  126.0; 
       A     DBX  126.2; // Long Event: Not Counted
       JC    X22; 
@@ -10094,7 +10113,7 @@ F22: CLR   ; // Falling: ON Time
       T     DBW  130; 
       JU    X22; 
 
-C22: A     #IN; // Still ON: >= 10 s = Long Event
+C22:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X22; 
 
       L     #NOW; 
@@ -10107,7 +10126,7 @@ C22: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  126.2; 
 
-X22: NOP   0; 
+X22:  NOP   0; 
 NETWORK
 TITLE =23 LB21 B11.0
 
@@ -10128,7 +10147,7 @@ TITLE =23 LB21 B11.0
       R     DBX  132.2; 
       JU    X23; 
 
-F23: CLR   ; // Falling: ON Time
+F23:  CLR   ; // Falling: ON Time
       =     DBX  132.0; 
       A     DBX  132.2; // Long Event: Not Counted
       JC    X23; 
@@ -10151,7 +10170,7 @@ F23: CLR   ; // Falling: ON Time
       T     DBW  136; 
       JU    X23; 
 
-C23: A     #IN; // Still ON: >= 10 s = Long Event
+C23:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X23; 
 
       L     #NOW; 
@@ -10164,7 +10183,7 @@ C23: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  132.2; 
 
-X23: NOP   0; 
+X23:  NOP   0; 
 NETWORK
 TITLE =24 LB22 B11.1
 
@@ -10185,7 +10204,7 @@ TITLE =24 LB22 B11.1
       R     DBX  138.2; 
       JU    X24; 
 
-F24: CLR   ; // Falling: ON Time
+F24:  CLR   ; // Falling: ON Time
       =     DBX  138.0; 
       A     DBX  138.2; // Long Event: Not Counted
       JC    X24; 
@@ -10208,7 +10227,7 @@ F24: CLR   ; // Falling: ON Time
       T     DBW  142; 
       JU    X24; 
 
-C24: A     #IN; // Still ON: >= 10 s = Long Event
+C24:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X24; 
 
       L     #NOW; 
@@ -10221,7 +10240,7 @@ C24: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  138.2; 
 
-X24: NOP   0; 
+X24:  NOP   0; 
 NETWORK
 TITLE =25 LB24 B12.3
 
@@ -10242,7 +10261,7 @@ TITLE =25 LB24 B12.3
       R     DBX  144.2; 
       JU    X25; 
 
-F25: CLR   ; // Falling: ON Time
+F25:  CLR   ; // Falling: ON Time
       =     DBX  144.0; 
       A     DBX  144.2; // Long Event: Not Counted
       JC    X25; 
@@ -10265,7 +10284,7 @@ F25: CLR   ; // Falling: ON Time
       T     DBW  148; 
       JU    X25; 
 
-C25: A     #IN; // Still ON: >= 10 s = Long Event
+C25:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X25; 
 
       L     #NOW; 
@@ -10278,7 +10297,7 @@ C25: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  144.2; 
 
-X25: NOP   0; 
+X25:  NOP   0; 
 NETWORK
 TITLE =26 LB25 B13.0
 
@@ -10299,7 +10318,7 @@ TITLE =26 LB25 B13.0
       R     DBX  150.2; 
       JU    X26; 
 
-F26: CLR   ; // Falling: ON Time
+F26:  CLR   ; // Falling: ON Time
       =     DBX  150.0; 
       A     DBX  150.2; // Long Event: Not Counted
       JC    X26; 
@@ -10322,7 +10341,7 @@ F26: CLR   ; // Falling: ON Time
       T     DBW  154; 
       JU    X26; 
 
-C26: A     #IN; // Still ON: >= 10 s = Long Event
+C26:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X26; 
 
       L     #NOW; 
@@ -10335,7 +10354,7 @@ C26: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  150.2; 
 
-X26: NOP   0; 
+X26:  NOP   0; 
 NETWORK
 TITLE =27 LB26 B15.4
 
@@ -10356,7 +10375,7 @@ TITLE =27 LB26 B15.4
       R     DBX  156.2; 
       JU    X27; 
 
-F27: CLR   ; // Falling: ON Time
+F27:  CLR   ; // Falling: ON Time
       =     DBX  156.0; 
       A     DBX  156.2; // Long Event: Not Counted
       JC    X27; 
@@ -10379,7 +10398,7 @@ F27: CLR   ; // Falling: ON Time
       T     DBW  160; 
       JU    X27; 
 
-C27: A     #IN; // Still ON: >= 10 s = Long Event
+C27:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X27; 
 
       L     #NOW; 
@@ -10392,7 +10411,7 @@ C27: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  156.2; 
 
-X27: NOP   0; 
+X27:  NOP   0; 
 NETWORK
 TITLE =28 LB27 B15.5
 
@@ -10413,7 +10432,7 @@ TITLE =28 LB27 B15.5
       R     DBX  162.2; 
       JU    X28; 
 
-F28: CLR   ; // Falling: ON Time
+F28:  CLR   ; // Falling: ON Time
       =     DBX  162.0; 
       A     DBX  162.2; // Long Event: Not Counted
       JC    X28; 
@@ -10436,7 +10455,7 @@ F28: CLR   ; // Falling: ON Time
       T     DBW  166; 
       JU    X28; 
 
-C28: A     #IN; // Still ON: >= 10 s = Long Event
+C28:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X28; 
 
       L     #NOW; 
@@ -10449,7 +10468,7 @@ C28: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  162.2; 
 
-X28: NOP   0; 
+X28:  NOP   0; 
 NETWORK
 TITLE =29 LB28 B15.6
 
@@ -10470,7 +10489,7 @@ TITLE =29 LB28 B15.6
       R     DBX  168.2; 
       JU    X29; 
 
-F29: CLR   ; // Falling: ON Time
+F29:  CLR   ; // Falling: ON Time
       =     DBX  168.0; 
       A     DBX  168.2; // Long Event: Not Counted
       JC    X29; 
@@ -10493,7 +10512,7 @@ F29: CLR   ; // Falling: ON Time
       T     DBW  172; 
       JU    X29; 
 
-C29: A     #IN; // Still ON: >= 10 s = Long Event
+C29:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X29; 
 
       L     #NOW; 
@@ -10506,7 +10525,7 @@ C29: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  168.2; 
 
-X29: NOP   0; 
+X29:  NOP   0; 
 NETWORK
 TITLE =30 LB29 B15.7
 
@@ -10527,7 +10546,7 @@ TITLE =30 LB29 B15.7
       R     DBX  174.2; 
       JU    X30; 
 
-F30: CLR   ; // Falling: ON Time
+F30:  CLR   ; // Falling: ON Time
       =     DBX  174.0; 
       A     DBX  174.2; // Long Event: Not Counted
       JC    X30; 
@@ -10550,7 +10569,7 @@ F30: CLR   ; // Falling: ON Time
       T     DBW  178; 
       JU    X30; 
 
-C30: A     #IN; // Still ON: >= 10 s = Long Event
+C30:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X30; 
 
       L     #NOW; 
@@ -10563,7 +10582,7 @@ C30: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  174.2; 
 
-X30: NOP   0; 
+X30:  NOP   0; 
 NETWORK
 TITLE =31 LB30 B35.2
 
@@ -10584,7 +10603,7 @@ TITLE =31 LB30 B35.2
       R     DBX  180.2; 
       JU    X31; 
 
-F31: CLR   ; // Falling: ON Time
+F31:  CLR   ; // Falling: ON Time
       =     DBX  180.0; 
       A     DBX  180.2; // Long Event: Not Counted
       JC    X31; 
@@ -10607,7 +10626,7 @@ F31: CLR   ; // Falling: ON Time
       T     DBW  184; 
       JU    X31; 
 
-C31: A     #IN; // Still ON: >= 10 s = Long Event
+C31:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X31; 
 
       L     #NOW; 
@@ -10620,13 +10639,12 @@ C31: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  180.2; 
 
-X31: NOP   0; 
+X31:  NOP   0; 
 NETWORK
 TITLE =32 LB31 B35.3
 
       OPN   "DB SENSOR CHECK"; 
-      A "K 62.3"; 
-      A "B 35.3"; 
+      A     "B 35.3"; 
       =     #IN; 
       A     #IN; 
       X     DBX  186.0; // Changed Since Last Scan?
@@ -10642,7 +10660,7 @@ TITLE =32 LB31 B35.3
       R     DBX  186.2; 
       JU    X32; 
 
-F32: CLR   ; // Falling: ON Time
+F32:  CLR   ; // Falling: ON Time
       =     DBX  186.0; 
       A     DBX  186.2; // Long Event: Not Counted
       JC    X32; 
@@ -10665,7 +10683,7 @@ F32: CLR   ; // Falling: ON Time
       T     DBW  190; 
       JU    X32; 
 
-C32: A     #IN; // Still ON: >= 10 s = Long Event
+C32:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X32; 
 
       L     #NOW; 
@@ -10678,13 +10696,16 @@ C32: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  186.2; 
 
-X32: NOP   0; 
+X32:  NOP   0; 
+      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
+      O     "K 62.2"; 
+      O     "K 62.3"; 
+      S     DBX  186.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =33 LB32 B35.4
 
       OPN   "DB SENSOR CHECK"; 
-      A "K 62.3"; 
-      A "B 35.4"; 
+      A     "B 35.4"; 
       =     #IN; 
       A     #IN; 
       X     DBX  192.0; // Changed Since Last Scan?
@@ -10700,7 +10721,7 @@ TITLE =33 LB32 B35.4
       R     DBX  192.2; 
       JU    X33; 
 
-F33: CLR   ; // Falling: ON Time
+F33:  CLR   ; // Falling: ON Time
       =     DBX  192.0; 
       A     DBX  192.2; // Long Event: Not Counted
       JC    X33; 
@@ -10723,7 +10744,7 @@ F33: CLR   ; // Falling: ON Time
       T     DBW  196; 
       JU    X33; 
 
-C33: A     #IN; // Still ON: >= 10 s = Long Event
+C33:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X33; 
 
       L     #NOW; 
@@ -10736,7 +10757,11 @@ C33: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  192.2; 
 
-X33: NOP   0; 
+X33:  NOP   0; 
+      SET   ; // v0.9: Pusher Moving = This ON Never Counted (Was: Input Forced OFF)
+      O     "K 62.2"; 
+      O     "K 62.3"; 
+      S     DBX  192.2; // Long Event Bit = Not Counted
 NETWORK
 TITLE =34 LB23 B11.2
 
@@ -10757,7 +10782,7 @@ TITLE =34 LB23 B11.2
       R     DBX  198.2; 
       JU    X34; 
 
-F34: CLR   ; // Falling: ON Time
+F34:  CLR   ; // Falling: ON Time
       =     DBX  198.0; 
       A     DBX  198.2; // Long Event: Not Counted
       JC    X34; 
@@ -10780,7 +10805,7 @@ F34: CLR   ; // Falling: ON Time
       T     DBW  202; 
       JU    X34; 
 
-C34: A     #IN; // Still ON: >= 10 s = Long Event
+C34:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X34; 
 
       L     #NOW; 
@@ -10793,7 +10818,7 @@ C34: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  198.2; 
 
-X34: NOP   0; 
+X34:  NOP   0; 
 NETWORK
 TITLE =35 PROX1 P4.0
 
@@ -10814,7 +10839,7 @@ TITLE =35 PROX1 P4.0
       R     DBX  220.2; 
       JU    X35; 
 
-F35: CLR   ; // Falling: ON Time
+F35:  CLR   ; // Falling: ON Time
       =     DBX  220.0; 
       A     DBX  220.2; // Long Event: Not Counted
       JC    X35; 
@@ -10837,7 +10862,7 @@ F35: CLR   ; // Falling: ON Time
       T     DBW  224; 
       JU    X35; 
 
-C35: A     #IN; // Still ON: >= 10 s = Long Event
+C35:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X35; 
 
       L     #NOW; 
@@ -10850,7 +10875,7 @@ C35: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  220.2; 
 
-X35: NOP   0; 
+X35:  NOP   0; 
 NETWORK
 TITLE =36 PROX2 P4.1
 
@@ -10871,7 +10896,7 @@ TITLE =36 PROX2 P4.1
       R     DBX  226.2; 
       JU    X36; 
 
-F36: CLR   ; // Falling: ON Time
+F36:  CLR   ; // Falling: ON Time
       =     DBX  226.0; 
       A     DBX  226.2; // Long Event: Not Counted
       JC    X36; 
@@ -10894,7 +10919,7 @@ F36: CLR   ; // Falling: ON Time
       T     DBW  230; 
       JU    X36; 
 
-C36: A     #IN; // Still ON: >= 10 s = Long Event
+C36:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X36; 
 
       L     #NOW; 
@@ -10907,7 +10932,7 @@ C36: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  226.2; 
 
-X36: NOP   0; 
+X36:  NOP   0; 
 NETWORK
 TITLE =37 PROX3 P4.2
 
@@ -10928,7 +10953,7 @@ TITLE =37 PROX3 P4.2
       R     DBX  232.2; 
       JU    X37; 
 
-F37: CLR   ; // Falling: ON Time
+F37:  CLR   ; // Falling: ON Time
       =     DBX  232.0; 
       A     DBX  232.2; // Long Event: Not Counted
       JC    X37; 
@@ -10951,7 +10976,7 @@ F37: CLR   ; // Falling: ON Time
       T     DBW  236; 
       JU    X37; 
 
-C37: A     #IN; // Still ON: >= 10 s = Long Event
+C37:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X37; 
 
       L     #NOW; 
@@ -10964,7 +10989,7 @@ C37: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  232.2; 
 
-X37: NOP   0; 
+X37:  NOP   0; 
 NETWORK
 TITLE =38 PROX4 P4.3
 
@@ -10985,7 +11010,7 @@ TITLE =38 PROX4 P4.3
       R     DBX  238.2; 
       JU    X38; 
 
-F38: CLR   ; // Falling: ON Time
+F38:  CLR   ; // Falling: ON Time
       =     DBX  238.0; 
       A     DBX  238.2; // Long Event: Not Counted
       JC    X38; 
@@ -11008,7 +11033,7 @@ F38: CLR   ; // Falling: ON Time
       T     DBW  242; 
       JU    X38; 
 
-C38: A     #IN; // Still ON: >= 10 s = Long Event
+C38:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X38; 
 
       L     #NOW; 
@@ -11021,7 +11046,7 @@ C38: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  238.2; 
 
-X38: NOP   0; 
+X38:  NOP   0; 
 NETWORK
 TITLE =39 PROX5 P4.4
 
@@ -11042,7 +11067,7 @@ TITLE =39 PROX5 P4.4
       R     DBX  244.2; 
       JU    X39; 
 
-F39: CLR   ; // Falling: ON Time
+F39:  CLR   ; // Falling: ON Time
       =     DBX  244.0; 
       A     DBX  244.2; // Long Event: Not Counted
       JC    X39; 
@@ -11065,7 +11090,7 @@ F39: CLR   ; // Falling: ON Time
       T     DBW  248; 
       JU    X39; 
 
-C39: A     #IN; // Still ON: >= 10 s = Long Event
+C39:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X39; 
 
       L     #NOW; 
@@ -11078,7 +11103,7 @@ C39: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  244.2; 
 
-X39: NOP   0; 
+X39:  NOP   0; 
 NETWORK
 TITLE =40 PROX6 P4.5
 
@@ -11099,7 +11124,7 @@ TITLE =40 PROX6 P4.5
       R     DBX  250.2; 
       JU    X40; 
 
-F40: CLR   ; // Falling: ON Time
+F40:  CLR   ; // Falling: ON Time
       =     DBX  250.0; 
       A     DBX  250.2; // Long Event: Not Counted
       JC    X40; 
@@ -11122,7 +11147,7 @@ F40: CLR   ; // Falling: ON Time
       T     DBW  254; 
       JU    X40; 
 
-C40: A     #IN; // Still ON: >= 10 s = Long Event
+C40:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X40; 
 
       L     #NOW; 
@@ -11135,7 +11160,7 @@ C40: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  250.2; 
 
-X40: NOP   0; 
+X40:  NOP   0; 
 NETWORK
 TITLE =41 PROX7 P8.0
 
@@ -11156,7 +11181,7 @@ TITLE =41 PROX7 P8.0
       R     DBX  256.2; 
       JU    X41; 
 
-F41: CLR   ; // Falling: ON Time
+F41:  CLR   ; // Falling: ON Time
       =     DBX  256.0; 
       A     DBX  256.2; // Long Event: Not Counted
       JC    X41; 
@@ -11179,7 +11204,7 @@ F41: CLR   ; // Falling: ON Time
       T     DBW  260; 
       JU    X41; 
 
-C41: A     #IN; // Still ON: >= 10 s = Long Event
+C41:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X41; 
 
       L     #NOW; 
@@ -11192,7 +11217,7 @@ C41: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  256.2; 
 
-X41: NOP   0; 
+X41:  NOP   0; 
 NETWORK
 TITLE =42 PROX8 P8.1
 
@@ -11213,7 +11238,7 @@ TITLE =42 PROX8 P8.1
       R     DBX  262.2; 
       JU    X42; 
 
-F42: CLR   ; // Falling: ON Time
+F42:  CLR   ; // Falling: ON Time
       =     DBX  262.0; 
       A     DBX  262.2; // Long Event: Not Counted
       JC    X42; 
@@ -11236,7 +11261,7 @@ F42: CLR   ; // Falling: ON Time
       T     DBW  266; 
       JU    X42; 
 
-C42: A     #IN; // Still ON: >= 10 s = Long Event
+C42:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X42; 
 
       L     #NOW; 
@@ -11249,7 +11274,7 @@ C42: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  262.2; 
 
-X42: NOP   0; 
+X42:  NOP   0; 
 NETWORK
 TITLE =43 PROX9 P8.5
 
@@ -11270,7 +11295,7 @@ TITLE =43 PROX9 P8.5
       R     DBX  268.2; 
       JU    X43; 
 
-F43: CLR   ; // Falling: ON Time
+F43:  CLR   ; // Falling: ON Time
       =     DBX  268.0; 
       A     DBX  268.2; // Long Event: Not Counted
       JC    X43; 
@@ -11293,7 +11318,7 @@ F43: CLR   ; // Falling: ON Time
       T     DBW  272; 
       JU    X43; 
 
-C43: A     #IN; // Still ON: >= 10 s = Long Event
+C43:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X43; 
 
       L     #NOW; 
@@ -11306,7 +11331,7 @@ C43: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  268.2; 
 
-X43: NOP   0; 
+X43:  NOP   0; 
 NETWORK
 TITLE =44 PROX10 P8.6
 
@@ -11327,7 +11352,7 @@ TITLE =44 PROX10 P8.6
       R     DBX  274.2; 
       JU    X44; 
 
-F44: CLR   ; // Falling: ON Time
+F44:  CLR   ; // Falling: ON Time
       =     DBX  274.0; 
       A     DBX  274.2; // Long Event: Not Counted
       JC    X44; 
@@ -11350,7 +11375,7 @@ F44: CLR   ; // Falling: ON Time
       T     DBW  278; 
       JU    X44; 
 
-C44: A     #IN; // Still ON: >= 10 s = Long Event
+C44:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X44; 
 
       L     #NOW; 
@@ -11363,7 +11388,7 @@ C44: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  274.2; 
 
-X44: NOP   0; 
+X44:  NOP   0; 
 NETWORK
 TITLE =45 PROX11 P9.2
 
@@ -11384,7 +11409,7 @@ TITLE =45 PROX11 P9.2
       R     DBX  280.2; 
       JU    X45; 
 
-F45: CLR   ; // Falling: ON Time
+F45:  CLR   ; // Falling: ON Time
       =     DBX  280.0; 
       A     DBX  280.2; // Long Event: Not Counted
       JC    X45; 
@@ -11407,7 +11432,7 @@ F45: CLR   ; // Falling: ON Time
       T     DBW  284; 
       JU    X45; 
 
-C45: A     #IN; // Still ON: >= 10 s = Long Event
+C45:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X45; 
 
       L     #NOW; 
@@ -11420,7 +11445,7 @@ C45: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  280.2; 
 
-X45: NOP   0; 
+X45:  NOP   0; 
 NETWORK
 TITLE =46 PROX12 P9.3
 
@@ -11441,7 +11466,7 @@ TITLE =46 PROX12 P9.3
       R     DBX  286.2; 
       JU    X46; 
 
-F46: CLR   ; // Falling: ON Time
+F46:  CLR   ; // Falling: ON Time
       =     DBX  286.0; 
       A     DBX  286.2; // Long Event: Not Counted
       JC    X46; 
@@ -11464,7 +11489,7 @@ F46: CLR   ; // Falling: ON Time
       T     DBW  290; 
       JU    X46; 
 
-C46: A     #IN; // Still ON: >= 10 s = Long Event
+C46:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X46; 
 
       L     #NOW; 
@@ -11477,7 +11502,7 @@ C46: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  286.2; 
 
-X46: NOP   0; 
+X46:  NOP   0; 
 NETWORK
 TITLE =47 PROX13 P10.0
 
@@ -11498,7 +11523,7 @@ TITLE =47 PROX13 P10.0
       R     DBX  292.2; 
       JU    X47; 
 
-F47: CLR   ; // Falling: ON Time
+F47:  CLR   ; // Falling: ON Time
       =     DBX  292.0; 
       A     DBX  292.2; // Long Event: Not Counted
       JC    X47; 
@@ -11521,7 +11546,7 @@ F47: CLR   ; // Falling: ON Time
       T     DBW  296; 
       JU    X47; 
 
-C47: A     #IN; // Still ON: >= 10 s = Long Event
+C47:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X47; 
 
       L     #NOW; 
@@ -11534,7 +11559,7 @@ C47: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  292.2; 
 
-X47: NOP   0; 
+X47:  NOP   0; 
 NETWORK
 TITLE =48 PROX14 P10.1
 
@@ -11555,7 +11580,7 @@ TITLE =48 PROX14 P10.1
       R     DBX  298.2; 
       JU    X48; 
 
-F48: CLR   ; // Falling: ON Time
+F48:  CLR   ; // Falling: ON Time
       =     DBX  298.0; 
       A     DBX  298.2; // Long Event: Not Counted
       JC    X48; 
@@ -11578,7 +11603,7 @@ F48: CLR   ; // Falling: ON Time
       T     DBW  302; 
       JU    X48; 
 
-C48: A     #IN; // Still ON: >= 10 s = Long Event
+C48:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X48; 
 
       L     #NOW; 
@@ -11591,7 +11616,7 @@ C48: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  298.2; 
 
-X48: NOP   0; 
+X48:  NOP   0; 
 NETWORK
 TITLE =49 PROX15 P15.0
 
@@ -11612,7 +11637,7 @@ TITLE =49 PROX15 P15.0
       R     DBX  304.2; 
       JU    X49; 
 
-F49: CLR   ; // Falling: ON Time
+F49:  CLR   ; // Falling: ON Time
       =     DBX  304.0; 
       A     DBX  304.2; // Long Event: Not Counted
       JC    X49; 
@@ -11635,7 +11660,7 @@ F49: CLR   ; // Falling: ON Time
       T     DBW  308; 
       JU    X49; 
 
-C49: A     #IN; // Still ON: >= 10 s = Long Event
+C49:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X49; 
 
       L     #NOW; 
@@ -11648,7 +11673,7 @@ C49: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  304.2; 
 
-X49: NOP   0; 
+X49:  NOP   0; 
 NETWORK
 TITLE =50 PROX16 P15.1
 
@@ -11669,7 +11694,7 @@ TITLE =50 PROX16 P15.1
       R     DBX  310.2; 
       JU    X50; 
 
-F50: CLR   ; // Falling: ON Time
+F50:  CLR   ; // Falling: ON Time
       =     DBX  310.0; 
       A     DBX  310.2; // Long Event: Not Counted
       JC    X50; 
@@ -11692,7 +11717,7 @@ F50: CLR   ; // Falling: ON Time
       T     DBW  314; 
       JU    X50; 
 
-C50: A     #IN; // Still ON: >= 10 s = Long Event
+C50:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X50; 
 
       L     #NOW; 
@@ -11705,7 +11730,7 @@ C50: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  310.2; 
 
-X50: NOP   0; 
+X50:  NOP   0; 
 NETWORK
 TITLE =51 PROX17 P13.2
 
@@ -11726,7 +11751,7 @@ TITLE =51 PROX17 P13.2
       R     DBX  316.2; 
       JU    X51; 
 
-F51: CLR   ; // Falling: ON Time
+F51:  CLR   ; // Falling: ON Time
       =     DBX  316.0; 
       A     DBX  316.2; // Long Event: Not Counted
       JC    X51; 
@@ -11749,7 +11774,7 @@ F51: CLR   ; // Falling: ON Time
       T     DBW  320; 
       JU    X51; 
 
-C51: A     #IN; // Still ON: >= 10 s = Long Event
+C51:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X51; 
 
       L     #NOW; 
@@ -11762,7 +11787,7 @@ C51: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  316.2; 
 
-X51: NOP   0; 
+X51:  NOP   0; 
 NETWORK
 TITLE =52 PROX18 P13.1
 
@@ -11783,7 +11808,7 @@ TITLE =52 PROX18 P13.1
       R     DBX  322.2; 
       JU    X52; 
 
-F52: CLR   ; // Falling: ON Time
+F52:  CLR   ; // Falling: ON Time
       =     DBX  322.0; 
       A     DBX  322.2; // Long Event: Not Counted
       JC    X52; 
@@ -11806,7 +11831,7 @@ F52: CLR   ; // Falling: ON Time
       T     DBW  326; 
       JU    X52; 
 
-C52: A     #IN; // Still ON: >= 10 s = Long Event
+C52:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X52; 
 
       L     #NOW; 
@@ -11819,7 +11844,7 @@ C52: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  322.2; 
 
-X52: NOP   0; 
+X52:  NOP   0; 
 NETWORK
 TITLE =53 PROX19 P11.4
 
@@ -11840,7 +11865,7 @@ TITLE =53 PROX19 P11.4
       R     DBX  328.2; 
       JU    X53; 
 
-F53: CLR   ; // Falling: ON Time
+F53:  CLR   ; // Falling: ON Time
       =     DBX  328.0; 
       A     DBX  328.2; // Long Event: Not Counted
       JC    X53; 
@@ -11863,7 +11888,7 @@ F53: CLR   ; // Falling: ON Time
       T     DBW  332; 
       JU    X53; 
 
-C53: A     #IN; // Still ON: >= 10 s = Long Event
+C53:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X53; 
 
       L     #NOW; 
@@ -11876,7 +11901,7 @@ C53: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  328.2; 
 
-X53: NOP   0; 
+X53:  NOP   0; 
 NETWORK
 TITLE =54 PROX20 P11.5
 
@@ -11897,7 +11922,7 @@ TITLE =54 PROX20 P11.5
       R     DBX  334.2; 
       JU    X54; 
 
-F54: CLR   ; // Falling: ON Time
+F54:  CLR   ; // Falling: ON Time
       =     DBX  334.0; 
       A     DBX  334.2; // Long Event: Not Counted
       JC    X54; 
@@ -11920,7 +11945,7 @@ F54: CLR   ; // Falling: ON Time
       T     DBW  338; 
       JU    X54; 
 
-C54: A     #IN; // Still ON: >= 10 s = Long Event
+C54:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X54; 
 
       L     #NOW; 
@@ -11933,7 +11958,7 @@ C54: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  334.2; 
 
-X54: NOP   0; 
+X54:  NOP   0; 
 NETWORK
 TITLE =55 PROX21 P11.6
 
@@ -11954,7 +11979,7 @@ TITLE =55 PROX21 P11.6
       R     DBX  340.2; 
       JU    X55; 
 
-F55: CLR   ; // Falling: ON Time
+F55:  CLR   ; // Falling: ON Time
       =     DBX  340.0; 
       A     DBX  340.2; // Long Event: Not Counted
       JC    X55; 
@@ -11977,7 +12002,7 @@ F55: CLR   ; // Falling: ON Time
       T     DBW  344; 
       JU    X55; 
 
-C55: A     #IN; // Still ON: >= 10 s = Long Event
+C55:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X55; 
 
       L     #NOW; 
@@ -11990,7 +12015,7 @@ C55: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  340.2; 
 
-X55: NOP   0; 
+X55:  NOP   0; 
 NETWORK
 TITLE =56 PROX22 P11.7
 
@@ -12011,7 +12036,7 @@ TITLE =56 PROX22 P11.7
       R     DBX  346.2; 
       JU    X56; 
 
-F56: CLR   ; // Falling: ON Time
+F56:  CLR   ; // Falling: ON Time
       =     DBX  346.0; 
       A     DBX  346.2; // Long Event: Not Counted
       JC    X56; 
@@ -12034,7 +12059,7 @@ F56: CLR   ; // Falling: ON Time
       T     DBW  350; 
       JU    X56; 
 
-C56: A     #IN; // Still ON: >= 10 s = Long Event
+C56:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X56; 
 
       L     #NOW; 
@@ -12047,7 +12072,7 @@ C56: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  346.2; 
 
-X56: NOP   0; 
+X56:  NOP   0; 
 NETWORK
 TITLE =57 PROX23 P12.0
 
@@ -12068,7 +12093,7 @@ TITLE =57 PROX23 P12.0
       R     DBX  352.2; 
       JU    X57; 
 
-F57: CLR   ; // Falling: ON Time
+F57:  CLR   ; // Falling: ON Time
       =     DBX  352.0; 
       A     DBX  352.2; // Long Event: Not Counted
       JC    X57; 
@@ -12091,7 +12116,7 @@ F57: CLR   ; // Falling: ON Time
       T     DBW  356; 
       JU    X57; 
 
-C57: A     #IN; // Still ON: >= 10 s = Long Event
+C57:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X57; 
 
       L     #NOW; 
@@ -12104,7 +12129,7 @@ C57: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  352.2; 
 
-X57: NOP   0; 
+X57:  NOP   0; 
 NETWORK
 TITLE =58 PROX24 P12.1
 
@@ -12125,7 +12150,7 @@ TITLE =58 PROX24 P12.1
       R     DBX  358.2; 
       JU    X58; 
 
-F58: CLR   ; // Falling: ON Time
+F58:  CLR   ; // Falling: ON Time
       =     DBX  358.0; 
       A     DBX  358.2; // Long Event: Not Counted
       JC    X58; 
@@ -12148,7 +12173,7 @@ F58: CLR   ; // Falling: ON Time
       T     DBW  362; 
       JU    X58; 
 
-C58: A     #IN; // Still ON: >= 10 s = Long Event
+C58:  A     #IN; // Still ON: >= 10 s = Long Event
       JCN   X58; 
 
       L     #NOW; 
@@ -12161,7 +12186,7 @@ C58: A     #IN; // Still ON: >= 10 s = Long Event
       SET   ; 
       S     DBX  358.2; 
 
-X58: NOP   0; 
+X58:  NOP   0; 
 NETWORK
 TITLE =NS12 - CLEAR COUNTERS (DB3.DBX204.0) (v0.2)
 //All 34 + 24 Word_Result (DBW4 / DBW224, then every 6 bytes) set to 0.
@@ -13442,119 +13467,6 @@ TITLE =Controls
 VERSION : 0.1
 
 BEGIN
-NETWORK
-TITLE =Qty Accumulation Conveyor
-//  A     "M 0.3"
-//      A     "M 92.0"
-//      AN    "M 14.4"
-//      CU    "COUNTER 4"
-////;
-//      A     "M 0.3"
-//      A     "B 6.4"
-//      CD    "COUNTER 4"
-////;
-//      A     "M 161.0"
-//      A     "M 161.1"
-//      A(
-//      ON    "S 2.1"
-//      O     "S 2.2"
-//      )
-//      R     "COUNTER 4"
-//
-
-
-NETWORK
-TITLE =Qty Accumulation Conveyor
-//      A     "M 0.3"
-//      AN    "B 6.7"
-//      CU    "COUNTER 5"
-//      A     "M 0.3"
-//      AN    "B 7.2"
-//      CD    "COUNTER 5"
-//      A     "M 161.0"
-//      A     "M 161.1"
-//      A(
-//      ON    "S 2.1"
-//      O     "S 2.2"
-//      )
-//      R     "COUNTER 5"
-//
-
-
-NETWORK
-TITLE =Qty Flipper to Pusher
-//      A     "M 0.3"
-//      AN    "B 7.4"
-//      CU    "COUNTER 6"
-//      A     "M 0.3"
-//      AN    "B 10.4"
-//      CD    "COUNTER 6"
-//      A     "M 161.0"
-//      A     "M 161.1"
-//      A(
-//      ON    "S 2.1"
-//      O     "S 2.2"
-//      )
-//      R     "COUNTER 6"
-//
-
-
-NETWORK
-TITLE =Qty Pivot / Collator Conveyor
-//      A     "M 0.3"
-//      AN    "B 10.4"
-//      CU    "COUNTER 7"
-//      A     "M 0.3"
-//      AN    "B 10.5"
-//      CD    "COUNTER 7"
-//      A     "M 161.0"
-//      A     "M 161.1"
-//      A(
-//      ON    "S 2.1"
-//      O     "S 2.2"
-//      )
-//      R     "COUNTER 7"
-//
-
-
-NETWORK
-TITLE =Qty Bottom Accumulator
-//      A     "M 0.3"
-//      A     "B 10.6"
-//      A     "P 15.1"
-//      CU    "COUNTER 8"
-//      A     "M 0.3"
-//      AN    "B 11.2"
-//      CD    "COUNTER 8"
-//      A     "M 161.0"
-//      A     "M 161.1"
-//      A(
-//      ON    "S 2.1"
-//      O     "S 2.2"
-//      )
-//      R     "COUNTER 8"
-//
-
-
-NETWORK
-TITLE =Qty Top Accumulator
-//      A     "M 0.3"
-//      A     "B 10.6"
-//      A     "P 15.0"
-//      CU    "COUNTER 9"
-//      A     "M 0.3"
-//      AN    "B 15.6"
-//      CD    "COUNTER 9"
-//      A     "M 161.1"
-//      A     "M 161.1"
-//      A(
-//      ON    "S 2.1"
-//      O     "S 2.2"
-//      )
-//      R     "COUNTER 9"
-//
-
-
 NETWORK
 TITLE =Start Signal
 
@@ -30854,7 +30766,9 @@ TITLE =Main Cycle
 //skipped.
 //v1.11 2026-12-22: Sensor check ON again: CALL "SENSOR CHECK CALLS" (FC9 v0.8
 //lean, ~0.3 mS) un-commented. No other change.
-VERSION : 1.11
+//v1.12 2026-12-22: (user) FC9 call only while M18.0 = 1 (sensor check ON / OFF
+//switch, VAT or NS12). Layout: blank lines around the jump. No other change.
+VERSION : 1.12
 
 
 VAR_TEMP
@@ -30950,9 +30864,14 @@ TITLE =Program Blocks
       CALL "NEW C23 - DELIV. HI" ;// FC986
 NETWORK
 TITLE =Sensor Check - Foul Switching Counters (FC9 -> FC3, DB3) (v1.6)
+
+      A     "M 18.0"; // Sensors Check  FC9
+      JCN   SOFF; 
+
       CALL "SENSOR CHECK CALLS" ;// FC9 v0.8 - Measurement Only (v1.11)
 
 
+SOFF: NOP   0; 
 NETWORK
 TITLE =Program Init - Switch ON
 
@@ -31016,8 +30935,8 @@ TITLE =Elevator / Pusher 0 Shadow Test (FC1310 -> DB19, Measurement Onl
 
 NETWORK
 TITLE =
-
 //      CALL  "HMI CHANGE RECORDER"
+
 
 END_ORGANIZATION_BLOCK
 
